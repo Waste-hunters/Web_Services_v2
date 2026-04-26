@@ -30,55 +30,53 @@ export default function DriverAssignment() {
     }
   };
 
-  return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-      <h2 className="text-xl font-bold text-gray-900 mb-4">Driver Assignment</h2>
+  const statusStyle = (status: string) => {
+    if (status === 'available') return 'bg-emerald-50 text-emerald-700';
+    if (status === 'on-route') return 'bg-blue-50 text-blue-700';
+    return 'bg-gray-100 text-gray-500';
+  };
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Available Drivers */}
+  return (
+    <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
+      <div className="px-6 py-4 border-b border-gray-100">
+        <h2 className="text-base font-semibold text-gray-900">Driver Assignment</h2>
+        <p className="text-xs text-gray-500 mt-0.5">Assign available drivers to collection tasks</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6">
+        {/* Driver list */}
         <div>
-          <h3 className="font-semibold text-gray-900 mb-3">Available Drivers</h3>
-          <div className="space-y-2 max-h-64 overflow-y-auto">
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Available Drivers</p>
+          <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
             {drivers.map((driver) => (
               <div
                 key={driver.id}
                 onClick={() => driver.status === 'available' && setSelectedDriver(driver.name)}
-                className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                className={`p-3 border rounded-lg transition-all ${
                   selectedDriver === driver.name
-                    ? 'border-green-500 bg-green-50'
+                    ? 'border-emerald-500 bg-emerald-50'
                     : driver.status === 'available'
-                    ? 'border-gray-200 hover:border-green-300'
-                    : 'border-gray-200 opacity-50 cursor-not-allowed'
+                    ? 'border-gray-200 hover:border-emerald-300 cursor-pointer'
+                    : 'border-gray-100 opacity-50 cursor-not-allowed'
                 }`}
               >
-                <div className="flex justify-between items-start">
+                <div className="flex justify-between items-center">
                   <div>
-                    <p className="font-semibold text-gray-900">{driver.name}</p>
-                    <p className="text-sm text-gray-600">Truck: {driver.truck}</p>
+                    <p className="text-sm font-semibold text-gray-900">{driver.name}</p>
+                    <p className="text-xs text-gray-500">{driver.truck}</p>
                   </div>
-                  <span
-                    className={`text-xs px-2 py-1 rounded-full font-medium ${
-                      driver.status === 'available'
-                        ? 'bg-green-100 text-green-700'
-                        : driver.status === 'on-route'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'bg-gray-100 text-gray-700'
-                    }`}
-                  >
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusStyle(driver.status)}`}>
                     {driver.status}
                   </span>
                 </div>
                 {driver.status === 'on-route' && (
                   <div className="mt-2">
-                    <div className="flex justify-between text-xs text-gray-600 mb-1">
-                      <span>Current Load</span>
+                    <div className="flex justify-between text-xs text-gray-500 mb-1">
+                      <span>Load</span>
                       <span>{driver.currentLoad}</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-1.5">
-                      <div
-                        className="bg-blue-600 h-1.5 rounded-full"
-                        style={{ width: driver.currentLoad }}
-                      ></div>
+                    <div className="w-full bg-gray-100 rounded-full h-1">
+                      <div className="bg-blue-500 h-1 rounded-full" style={{ width: driver.currentLoad }} />
                     </div>
                   </div>
                 )}
@@ -87,67 +85,53 @@ export default function DriverAssignment() {
           </div>
         </div>
 
-        {/* Assignment Form */}
+        {/* Assignment form */}
         <div>
-          <h3 className="font-semibold text-gray-900 mb-3">Assign Collection Task</h3>
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Assign Task</p>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Selected Driver
-              </label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Selected Driver</label>
               <input
                 type="text"
                 value={selectedDriver}
                 readOnly
                 placeholder="Click a driver to select"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-700"
               />
             </div>
-
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Collection Location
-              </label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Collection Location</label>
               <select
                 value={selectedLocation}
                 onChange={(e) => setSelectedLocation(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
               >
                 <option value="">Select location</option>
-                {locations.map((location) => (
-                  <option key={location} value={location}>
-                    {location}
-                  </option>
+                {locations.map((loc) => (
+                  <option key={loc} value={loc}>{loc}</option>
                 ))}
               </select>
             </div>
-
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Priority Level
-              </label>
-              <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+              <label className="block text-xs font-medium text-gray-600 mb-1">Priority Level</label>
+              <select className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
                 <option>Normal</option>
                 <option>High</option>
                 <option>Urgent</option>
               </select>
             </div>
-
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Notes (Optional)
-              </label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Notes (Optional)</label>
               <textarea
                 rows={3}
                 placeholder="Add any special instructions..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-              ></textarea>
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm resize-none"
+              />
             </div>
-
             <button
               onClick={handleAssign}
               disabled={!selectedDriver || !selectedLocation}
-              className="w-full bg-green-700 text-white font-medium py-3 px-4 rounded-lg hover:bg-green-800 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+              className="w-full bg-emerald-600 text-white font-medium py-2.5 px-4 rounded-lg hover:bg-emerald-700 transition-colors disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed text-sm"
             >
               Assign Collection Task
             </button>

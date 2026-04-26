@@ -1,84 +1,73 @@
 export default function DistrictMap() {
   const regions = [
-    { name: 'Kigali North', waste: 45.2, status: 'good', color: 'bg-green-500' },
-    { name: 'Kigali South', waste: 38.7, status: 'good', color: 'bg-green-500' },
-    { name: 'Kigali East', waste: 52.3, status: 'warning', color: 'bg-yellow-500' },
-    { name: 'Kigali West', waste: 20.6, status: 'good', color: 'bg-green-500' },
+    { name: 'Kigali North', waste: 45.2, status: 'good', position: 'top-6 left-6' },
+    { name: 'Kigali South', waste: 38.7, status: 'good', position: 'bottom-6 left-6' },
+    { name: 'Kigali East', waste: 52.3, status: 'warning', position: 'top-6 right-6' },
+    { name: 'Kigali West', waste: 20.6, status: 'good', position: 'bottom-6 right-6' },
   ];
 
+  const regionStyle = (status: string) =>
+    status === 'warning'
+      ? 'bg-yellow-100 border-yellow-300 text-yellow-900'
+      : 'bg-emerald-100 border-emerald-300 text-emerald-900';
+
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-      <div className="flex justify-between items-center mb-4">
+    <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
+      <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">District Waste Map</h2>
-          <p className="text-sm text-gray-600">Real-time waste distribution</p>
+          <h2 className="text-base font-semibold text-gray-900">District Waste Map</h2>
+          <p className="text-xs text-gray-500 mt-0.5">Real-time waste distribution — Kigali District</p>
         </div>
         <div className="flex gap-2">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
+          <button className="px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium text-gray-600">
             Export
           </button>
-          <button className="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors text-sm">
+          <button className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-xs font-medium">
             Refresh
           </button>
         </div>
       </div>
 
-      {/* Map Visualization */}
-      <div className="relative bg-gradient-to-br from-green-50 to-blue-50 rounded-lg h-96 mb-4 overflow-hidden">
-        {/* Grid Background */}
+      {/* Map visualization */}
+      <div className="relative bg-gradient-to-br from-emerald-50 to-gray-100 mx-6 mt-4 rounded-lg h-72 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full">
-            <pattern id="district-grid" width="50" height="50" patternUnits="userSpaceOnUse">
-              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="gray" strokeWidth="1"/>
-            </pattern>
+            <defs>
+              <pattern id="district-grid" width="50" height="50" patternUnits="userSpaceOnUse">
+                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#059669" strokeWidth="0.8" />
+              </pattern>
+            </defs>
             <rect width="100%" height="100%" fill="url(#district-grid)" />
           </svg>
         </div>
 
-        {/* Region Zones */}
-        <div className="absolute top-10 left-10 w-64 h-32 bg-green-200 rounded-lg opacity-60 flex items-center justify-center border-2 border-green-400">
-          <div className="text-center">
-            <p className="font-bold text-green-900">Kigali North</p>
-            <p className="text-sm text-green-800">45.2 tons</p>
+        {regions.map((region) => (
+          <div
+            key={region.name}
+            className={`absolute w-44 h-20 rounded-lg border-2 flex items-center justify-center ${regionStyle(region.status)} ${region.position}`}
+          >
+            <div className="text-center">
+              <p className="font-semibold text-sm">{region.name}</p>
+              <p className="text-xs mt-0.5">{region.waste} tons</p>
+            </div>
           </div>
-        </div>
+        ))}
 
-        <div className="absolute bottom-10 left-10 w-64 h-32 bg-green-200 rounded-lg opacity-60 flex items-center justify-center border-2 border-green-400">
-          <div className="text-center">
-            <p className="font-bold text-green-900">Kigali South</p>
-            <p className="text-sm text-green-800">38.7 tons</p>
-          </div>
-        </div>
-
-        <div className="absolute top-10 right-10 w-64 h-32 bg-yellow-200 rounded-lg opacity-60 flex items-center justify-center border-2 border-yellow-400">
-          <div className="text-center">
-            <p className="font-bold text-yellow-900">Kigali East</p>
-            <p className="text-sm text-yellow-800">52.3 tons ⚠️</p>
-          </div>
-        </div>
-
-        <div className="absolute bottom-10 right-10 w-64 h-32 bg-green-200 rounded-lg opacity-60 flex items-center justify-center border-2 border-green-400">
-          <div className="text-center">
-            <p className="font-bold text-green-900">Kigali West</p>
-            <p className="text-sm text-green-800">20.6 tons</p>
-          </div>
-        </div>
-
-        {/* Center Info */}
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg p-4 shadow-lg">
-          <p className="text-center font-bold text-gray-900">Kigali District</p>
-          <p className="text-center text-2xl font-bold text-green-700">156.8 tons</p>
-          <p className="text-center text-xs text-gray-600">Total Waste</p>
+        {/* Center badge */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl px-5 py-3 shadow-lg text-center">
+          <p className="text-xs text-gray-500 font-medium">Kigali District</p>
+          <p className="text-2xl font-bold text-emerald-700">156.8t</p>
+          <p className="text-xs text-gray-400">Total Waste</p>
         </div>
       </div>
 
-      {/* Region Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {/* Region stats */}
+      <div className="grid grid-cols-4 divide-x divide-gray-100 border-t border-gray-100 mt-4">
         {regions.map((region) => (
-          <div key={region.name} className="text-center p-3 bg-gray-50 rounded-lg">
-            <div className={`w-3 h-3 ${region.color} rounded-full mx-auto mb-2`}></div>
-            <p className="text-sm font-semibold text-gray-900">{region.name}</p>
-            <p className="text-lg font-bold text-gray-900">{region.waste}t</p>
+          <div key={region.name} className="text-center py-3">
+            <div className={`w-2 h-2 rounded-full mx-auto mb-1 ${region.status === 'warning' ? 'bg-yellow-400' : 'bg-emerald-500'}`} />
+            <p className="text-xs font-medium text-gray-700">{region.name.replace('Kigali ', '')}</p>
+            <p className="text-sm font-bold text-gray-900">{region.waste}t</p>
           </div>
         ))}
       </div>

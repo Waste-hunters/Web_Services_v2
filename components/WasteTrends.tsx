@@ -12,82 +12,68 @@ export default function WasteTrends({ period }: WasteTrendsProps) {
     { month: 'Jun', collected: 157, recycled: 55 },
   ];
 
-  const maxValue = Math.max(...monthlyData.map(d => d.collected));
+  const maxValue = Math.max(...monthlyData.map((d) => d.collected));
 
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-      <div className="mb-6">
-        <h2 className="text-xl font-bold text-gray-900">Waste Collection Trends</h2>
-        <p className="text-sm text-gray-600">Track collection over time - {period}</p>
+    <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
+      <div className="px-6 py-4 border-b border-gray-100">
+        <h2 className="text-base font-semibold text-gray-900">Waste Collection Trends</h2>
+        <p className="text-xs text-gray-500 mt-0.5">{period}</p>
       </div>
 
-      {/* Chart */}
-      <div className="mb-6">
-        <div className="flex items-end justify-between h-64 gap-4">
+      <div className="px-6 pt-4 pb-2">
+        <div className="flex items-end justify-between h-40 gap-3">
           {monthlyData.map((data, index) => {
-            const collectedHeight = (data.collected / maxValue) * 100;
-            const recycledHeight = (data.recycled / maxValue) * 100;
-
+            const collectedH = (data.collected / maxValue) * 100;
+            const recycledH = (data.recycled / maxValue) * 100;
             return (
-              <div key={index} className="flex-1 flex flex-col items-center gap-2">
-                <div className="w-full flex items-end justify-center gap-1 h-48">
-                  {/* Collected Bar */}
-                  <div className="relative flex-1 bg-gray-100 rounded-t-lg overflow-hidden">
+              <div key={index} className="flex-1 flex flex-col items-center gap-1">
+                <div className="w-full flex items-end justify-center gap-0.5 h-32">
+                  <div className="relative flex-1 flex items-end">
                     <div
-                      className="absolute bottom-0 w-full bg-green-700 rounded-t-lg transition-all duration-500 hover:bg-green-800 group"
-                      style={{ height: `${collectedHeight}%` }}
-                    >
-                      <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                        {data.collected}t
-                      </div>
-                    </div>
+                      className="w-full bg-[#0d2b1e] rounded-t hover:opacity-80 transition-opacity"
+                      style={{ height: `${collectedH}%` }}
+                      title={`${data.collected}t collected`}
+                    />
                   </div>
-
-                  {/* Recycled Bar */}
-                  <div className="relative flex-1 bg-gray-100 rounded-t-lg overflow-hidden">
+                  <div className="relative flex-1 flex items-end">
                     <div
-                      className="absolute bottom-0 w-full bg-green-400 rounded-t-lg transition-all duration-500 hover:bg-green-500 group"
-                      style={{ height: `${recycledHeight}%` }}
-                    >
-                      <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                        {data.recycled}t
-                      </div>
-                    </div>
+                      className="w-full bg-emerald-400 rounded-t hover:opacity-80 transition-opacity"
+                      style={{ height: `${recycledH}%` }}
+                      title={`${data.recycled}t recycled`}
+                    />
                   </div>
                 </div>
-
-                <p className="text-xs font-medium text-gray-600">{data.month}</p>
+                <p className="text-xs text-gray-500">{data.month}</p>
               </div>
             );
           })}
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="flex items-center justify-center gap-6">
+      <div className="flex items-center justify-center gap-6 pb-4">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-green-700 rounded"></div>
-          <span className="text-sm text-gray-600">Total Collected</span>
+          <div className="w-3 h-3 bg-[#0d2b1e] rounded-sm" />
+          <span className="text-xs text-gray-500">Total Collected</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-green-400 rounded"></div>
-          <span className="text-sm text-gray-600">Recycled</span>
+          <div className="w-3 h-3 bg-emerald-400 rounded-sm" />
+          <span className="text-xs text-gray-500">Recycled</span>
         </div>
       </div>
 
-      {/* Stats Summary */}
-      <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-gray-200">
-        <div className="text-center">
-          <p className="text-2xl font-bold text-gray-900">157t</p>
-          <p className="text-xs text-gray-600">This Month</p>
+      <div className="grid grid-cols-3 divide-x divide-gray-100 border-t border-gray-100">
+        <div className="text-center py-3">
+          <p className="text-lg font-bold text-gray-900">157t</p>
+          <p className="text-xs text-gray-500">This Month</p>
         </div>
-        <div className="text-center">
-          <p className="text-2xl font-bold text-green-600">+8.2%</p>
-          <p className="text-xs text-gray-600">Growth</p>
+        <div className="text-center py-3">
+          <p className="text-lg font-bold text-emerald-600">+8.2%</p>
+          <p className="text-xs text-gray-500">Growth</p>
         </div>
-        <div className="text-center">
-          <p className="text-2xl font-bold text-gray-900">35%</p>
-          <p className="text-xs text-gray-600">Recycled</p>
+        <div className="text-center py-3">
+          <p className="text-lg font-bold text-gray-900">35%</p>
+          <p className="text-xs text-gray-500">Recycled</p>
         </div>
       </div>
     </div>

@@ -1,3 +1,5 @@
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+
 interface WasteHotspotsProps {
   onRegionSelect: (region: string) => void;
 }
@@ -11,76 +13,55 @@ export default function WasteHotspots({ onRegionSelect }: WasteHotspotsProps) {
     { name: 'Kacyiru Office', waste: '1.2 tons', level: 28, trend: 'down' },
   ];
 
+  const levelColor = (level: number) =>
+    level >= 80 ? 'bg-red-500' : level >= 60 ? 'bg-orange-400' : level >= 40 ? 'bg-yellow-400' : 'bg-emerald-500';
+
+  const badgeColor = (level: number) =>
+    level >= 80 ? 'bg-red-50 text-red-600' : level >= 60 ? 'bg-orange-50 text-orange-600' : 'bg-emerald-50 text-emerald-600';
+
+  const badgeLabel = (level: number) =>
+    level >= 80 ? 'Urgent' : level >= 60 ? 'High Priority' : 'Normal';
+
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-      <div className="mb-4">
-        <h2 className="text-xl font-bold text-gray-900">Waste Hotspots</h2>
-        <p className="text-sm text-gray-600">Areas requiring immediate attention</p>
+    <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
+      <div className="px-6 py-4 border-b border-gray-100">
+        <h2 className="text-base font-semibold text-gray-900">Waste Hotspots</h2>
+        <p className="text-xs text-gray-500 mt-0.5">Areas requiring immediate attention</p>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-gray-50">
         {hotspots.map((hotspot, index) => (
           <div
             key={index}
             onClick={() => onRegionSelect(hotspot.name)}
-            className="p-4 border border-gray-200 rounded-lg hover:border-green-500 hover:shadow-md transition-all cursor-pointer"
+            className="px-6 py-4 hover:bg-gray-50 transition-colors cursor-pointer"
           >
             <div className="flex justify-between items-start mb-2">
               <div>
-                <h3 className="font-semibold text-gray-900">{hotspot.name}</h3>
-                <p className="text-sm text-gray-600">{hotspot.waste}</p>
+                <p className="text-sm font-semibold text-gray-900">{hotspot.name}</p>
+                <p className="text-xs text-gray-500">{hotspot.waste}</p>
               </div>
-              <span
-                className={`text-xl ${
-                  hotspot.trend === 'up'
-                    ? '📈'
-                    : hotspot.trend === 'down'
-                    ? '📉'
-                    : '➡️'
-                }`}
-              >
-                {hotspot.trend === 'up' ? '📈' : hotspot.trend === 'down' ? '📉' : '➡️'}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${badgeColor(hotspot.level)}`}>
+                  {badgeLabel(hotspot.level)}
+                </span>
+                {hotspot.trend === 'up' ? (
+                  <TrendingUp className="w-3.5 h-3.5 text-red-500" />
+                ) : hotspot.trend === 'down' ? (
+                  <TrendingDown className="w-3.5 h-3.5 text-emerald-500" />
+                ) : (
+                  <Minus className="w-3.5 h-3.5 text-gray-400" />
+                )}
+              </div>
             </div>
-
-            {/* Progress Bar */}
-            <div className="mb-2">
-              <div className="flex justify-between text-xs text-gray-600 mb-1">
-                <span>Fill Level</span>
-                <span>{hotspot.level}%</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
+            <div className="flex items-center gap-2">
+              <div className="flex-1 bg-gray-100 rounded-full h-1.5">
                 <div
-                  className={`h-2 rounded-full ${
-                    hotspot.level >= 80
-                      ? 'bg-red-600'
-                      : hotspot.level >= 60
-                      ? 'bg-orange-500'
-                      : hotspot.level >= 40
-                      ? 'bg-yellow-500'
-                      : 'bg-green-500'
-                  }`}
+                  className={`h-1.5 rounded-full ${levelColor(hotspot.level)}`}
                   style={{ width: `${hotspot.level}%` }}
-                ></div>
+                />
               </div>
-            </div>
-
-            {/* Status Badge */}
-            <div className="flex justify-between items-center">
-              <span
-                className={`text-xs px-2 py-1 rounded-full font-medium ${
-                  hotspot.level >= 80
-                    ? 'bg-red-100 text-red-700'
-                    : hotspot.level >= 60
-                    ? 'bg-orange-100 text-orange-700'
-                    : 'bg-green-100 text-green-700'
-                }`}
-              >
-                {hotspot.level >= 80 ? 'Urgent' : hotspot.level >= 60 ? 'High Priority' : 'Normal'}
-              </span>
-              <button className="text-xs text-green-700 hover:text-green-800 font-medium">
-                Assign →
-              </button>
+              <span className="text-xs text-gray-500 w-8 text-right">{hotspot.level}%</span>
             </div>
           </div>
         ))}

@@ -4,118 +4,96 @@ interface WasteMapProps {
 
 export default function WasteMap({ selectedRegion }: WasteMapProps) {
   const wastePoints = [
-    { id: 1, name: 'Kimironko Market', lat: -1.9536, lng: 30.1047, level: 85, status: 'critical' },
-    { id: 2, name: 'Nyabugogo Station', lat: -1.9403, lng: 30.0588, level: 72, status: 'high' },
-    { id: 3, name: 'Remera Sector', lat: -1.9578, lng: 30.1132, level: 45, status: 'medium' },
-    { id: 4, name: 'Kacyiru Office', lat: -1.9489, lng: 30.0944, level: 28, status: 'low' },
-    { id: 5, name: 'Gikondo Industrial', lat: -1.9833, lng: 30.0667, level: 91, status: 'critical' },
+    { id: 1, name: 'Kimironko Market', level: 85, status: 'critical' },
+    { id: 2, name: 'Nyabugogo Station', level: 72, status: 'high' },
+    { id: 3, name: 'Remera Sector', level: 45, status: 'medium' },
+    { id: 4, name: 'Kacyiru Office', level: 28, status: 'low' },
+    { id: 5, name: 'Gikondo Industrial', level: 91, status: 'critical' },
+  ];
+
+  const statusConfig: Record<string, { color: string; label: string; dot: string }> = {
+    critical: { color: 'bg-red-500', label: 'Critical (80%+)', dot: 'bg-red-500' },
+    high:     { color: 'bg-orange-400', label: 'High (60–79%)', dot: 'bg-orange-400' },
+    medium:   { color: 'bg-yellow-400', label: 'Medium (40–59%)', dot: 'bg-yellow-400' },
+    low:      { color: 'bg-emerald-500', label: 'Low (0–39%)', dot: 'bg-emerald-500' },
+  };
+
+  const positions = [
+    { left: '18%', top: '28%' },
+    { left: '34%', top: '52%' },
+    { left: '52%', top: '35%' },
+    { left: '66%', top: '58%' },
+    { left: '78%', top: '30%' },
   ];
 
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-      <div className="flex justify-between items-center mb-4">
+    <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Waste Collection Map</h2>
-          <p className="text-sm text-gray-600">Region: {selectedRegion}</p>
+          <h2 className="text-base font-semibold text-gray-900">Waste Collection Map</h2>
+          <p className="text-xs text-gray-500 mt-0.5">Region: {selectedRegion}</p>
         </div>
-        <button className="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
-          Refresh Map
+        <button className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-xs font-medium">
+          Refresh
         </button>
       </div>
 
-      {/* Map Placeholder */}
-      <div className="relative bg-gray-100 rounded-lg h-96 mb-4 overflow-hidden">
-        {/* Simulated Map Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-green-50 to-green-100">
-          <div className="absolute inset-0 opacity-20">
-            <svg className="w-full h-full">
-              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="gray" strokeWidth="0.5"/>
+      {/* Map area */}
+      <div className="relative bg-gradient-to-br from-emerald-50 to-gray-100 h-72 mx-6 mt-4 rounded-lg overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <svg className="w-full h-full">
+            <defs>
+              <pattern id="map-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#059669" strokeWidth="0.5" />
               </pattern>
-              <rect width="100%" height="100%" fill="url(#grid)" />
-            </svg>
-          </div>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#map-grid)" />
+          </svg>
         </div>
 
-        {/* Waste Points */}
         {wastePoints.map((point, index) => (
           <div
             key={point.id}
-            className="absolute"
-            style={{
-              left: `${20 + index * 15}%`,
-              top: `${30 + (index % 3) * 20}%`,
-            }}
+            className="absolute group cursor-pointer"
+            style={{ left: positions[index].left, top: positions[index].top }}
           >
-            <div className="relative group cursor-pointer">
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-bold shadow-lg ${
-                  point.status === 'critical'
-                    ? 'bg-red-600 animate-pulse'
-                    : point.status === 'high'
-                    ? 'bg-orange-500'
-                    : point.status === 'medium'
-                    ? 'bg-yellow-500'
-                    : 'bg-green-500'
-                }`}
-              >
-                🗑️
-              </div>
-              
-              {/* Tooltip */}
-              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10">
-                <div className="bg-gray-900 text-white text-xs rounded-lg py-2 px-3 whitespace-nowrap">
-                  <p className="font-semibold">{point.name}</p>
-                  <p>Fill Level: {point.level}%</p>
-                  <p className="capitalize">Status: {point.status}</p>
-                </div>
+            <div className={`w-5 h-5 rounded-full ${statusConfig[point.status].color} shadow-md ${point.status === 'critical' ? 'animate-pulse' : ''} border-2 border-white`} />
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
+              <div className="bg-gray-900 text-white text-xs rounded-lg py-2 px-3 whitespace-nowrap">
+                <p className="font-semibold">{point.name}</p>
+                <p>Fill Level: {point.level}%</p>
               </div>
             </div>
           </div>
         ))}
 
         {/* Legend */}
-        <div className="absolute bottom-4 left-4 bg-white rounded-lg p-3 shadow-lg">
-          <p className="text-xs font-semibold text-gray-700 mb-2">Fill Level</p>
+        <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow text-xs">
+          <p className="font-semibold text-gray-700 mb-1.5">Fill Level</p>
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-red-600 rounded-full"></div>
-              <span className="text-xs text-gray-600">Critical (80%+)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
-              <span className="text-xs text-gray-600">High (60-79%)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-              <span className="text-xs text-gray-600">Medium (40-59%)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-              <span className="text-xs text-gray-600">Low (0-39%)</span>
-            </div>
+            {Object.entries(statusConfig).map(([key, val]) => (
+              <div key={key} className="flex items-center gap-2">
+                <div className={`w-2.5 h-2.5 rounded-full ${val.dot}`} />
+                <span className="text-gray-600">{val.label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-4 gap-4">
-        <div className="text-center">
-          <p className="text-2xl font-bold text-red-600">2</p>
-          <p className="text-xs text-gray-600">Critical</p>
-        </div>
-        <div className="text-center">
-          <p className="text-2xl font-bold text-orange-500">1</p>
-          <p className="text-xs text-gray-600">High</p>
-        </div>
-        <div className="text-center">
-          <p className="text-2xl font-bold text-yellow-500">1</p>
-          <p className="text-xs text-gray-600">Medium</p>
-        </div>
-        <div className="text-center">
-          <p className="text-2xl font-bold text-green-500">1</p>
-          <p className="text-xs text-gray-600">Low</p>
-        </div>
+      {/* Quick stats */}
+      <div className="grid grid-cols-4 gap-0 divide-x divide-gray-100 border-t border-gray-100 mt-4">
+        {[
+          { label: 'Critical', value: 2, color: 'text-red-500' },
+          { label: 'High', value: 1, color: 'text-orange-400' },
+          { label: 'Medium', value: 1, color: 'text-yellow-500' },
+          { label: 'Low', value: 1, color: 'text-emerald-500' },
+        ].map((s) => (
+          <div key={s.label} className="text-center py-3">
+            <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
+            <p className="text-xs text-gray-500">{s.label}</p>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -120,7 +120,7 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 gap-3">
-            <button onClick={() => setDummyAccount('district@gmail.com')} className="flex items-center gap-3 p-3 border border-slate-200 rounded-xl hover:border-emerald-500 hover:bg-emerald-50 fade-in transition-all text-left">
+            <button onClick={() => setDummyAccount('district@gmail.com')} className="flex items-center gap-3 p-3 border border-slate-200 rounded-xl hover:border-emerald-500 hover:bg-emerald-50 transition-all text-left">
               <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center shrink-0">
                 <Shield className="w-5 h-5" />
               </div>

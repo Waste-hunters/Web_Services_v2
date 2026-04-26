@@ -10,273 +10,181 @@ export default function CompaniesPage() {
 
   const companies = [
     {
-      id: 'COMP-001',
-      name: 'EcoClean Rwanda',
-      logo: '🌿',
-      collections: 1247,
-      rating: 4.8,
-      onTime: 96,
-      trucks: 12,
-      drivers: 18,
-      regions: ['Kigali North', 'Kigali East'],
-      status: 'active',
-      contact: '+250 788 111 222',
-      email: 'info@ecoclean.rw',
-      wasteCollected: '45.2t',
-      efficiency: 96,
-      complaints: 3,
-      contractEnd: '2027-12-31'
+      id: 'COMP-001', name: 'EcoClean Rwanda', collections: 1247, rating: 4.8, onTime: 96,
+      trucks: 12, drivers: 18, regions: ['Kigali North', 'Kigali East'], status: 'active',
+      contact: '+250 788 111 222', email: 'info@ecoclean.rw', wasteCollected: '45.2t',
+      efficiency: 96, complaints: 3, contractEnd: '2027-12-31',
     },
     {
-      id: 'COMP-002',
-      name: 'Green Solutions',
-      logo: '♻️',
-      collections: 1089,
-      rating: 4.6,
-      onTime: 94,
-      trucks: 10,
-      drivers: 15,
-      regions: ['Kigali North', 'Kigali West'],
-      status: 'active',
-      contact: '+250 788 222 333',
-      email: 'contact@greensolutions.rw',
-      wasteCollected: '38.7t',
-      efficiency: 94,
-      complaints: 5,
-      contractEnd: '2026-08-15'
+      id: 'COMP-002', name: 'Green Solutions', collections: 1089, rating: 4.6, onTime: 94,
+      trucks: 10, drivers: 15, regions: ['Kigali North', 'Kigali West'], status: 'active',
+      contact: '+250 788 222 333', email: 'contact@greensolutions.rw', wasteCollected: '38.7t',
+      efficiency: 94, complaints: 5, contractEnd: '2026-08-15',
     },
     {
-      id: 'COMP-003',
-      name: 'Waste Masters',
-      logo: '🚛',
-      collections: 892,
-      rating: 4.4,
-      onTime: 89,
-      trucks: 8,
-      drivers: 12,
-      regions: ['Kigali South'],
-      status: 'active',
-      contact: '+250 788 333 444',
-      email: 'hello@wastemasters.rw',
-      wasteCollected: '28.3t',
-      efficiency: 89,
-      complaints: 8,
-      contractEnd: '2026-11-20'
+      id: 'COMP-003', name: 'Waste Masters', collections: 892, rating: 4.4, onTime: 89,
+      trucks: 8, drivers: 12, regions: ['Kigali South'], status: 'active',
+      contact: '+250 788 333 444', email: 'hello@wastemasters.rw', wasteCollected: '28.3t',
+      efficiency: 89, complaints: 8, contractEnd: '2026-11-20',
     },
     {
-      id: 'COMP-004',
-      name: 'City Clean Co',
-      logo: '🏢',
-      collections: 756,
-      rating: 4.2,
-      onTime: 87,
-      trucks: 7,
-      drivers: 10,
-      regions: ['Kigali South'],
-      status: 'active',
-      contact: '+250 788 444 555',
-      email: 'support@cityclean.rw',
-      wasteCollected: '24.1t',
-      efficiency: 87,
-      complaints: 12,
-      contractEnd: '2027-03-10'
+      id: 'COMP-004', name: 'City Clean Co', collections: 756, rating: 4.2, onTime: 87,
+      trucks: 7, drivers: 10, regions: ['Kigali South'], status: 'active',
+      contact: '+250 788 444 555', email: 'support@cityclean.rw', wasteCollected: '24.1t',
+      efficiency: 87, complaints: 12, contractEnd: '2027-03-10',
     },
     {
-      id: 'COMP-005',
-      name: 'Rapid Waste',
-      logo: '⚡',
-      collections: 623,
-      rating: 3.9,
-      onTime: 82,
-      trucks: 6,
-      drivers: 9,
-      regions: ['Kigali East'],
-      status: 'warning',
-      contact: '+250 788 555 666',
-      email: 'info@rapidwaste.rw',
-      wasteCollected: '20.5t',
-      efficiency: 82,
-      complaints: 18,
-      contractEnd: '2026-06-30'
+      id: 'COMP-005', name: 'Rapid Waste', collections: 623, rating: 3.9, onTime: 82,
+      trucks: 6, drivers: 9, regions: ['Kigali East'], status: 'warning',
+      contact: '+250 788 555 666', email: 'info@rapidwaste.rw', wasteCollected: '20.5t',
+      efficiency: 82, complaints: 18, contractEnd: '2026-06-30',
     },
   ];
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active': return 'bg-green-100 text-green-700';
-      case 'warning': return 'bg-yellow-100 text-yellow-700';
-      case 'suspended': return 'bg-red-100 text-red-700';
-      default: return 'bg-gray-100 text-gray-700';
-    }
+  const statusStyle = (status: string) => {
+    if (status === 'active') return 'bg-emerald-50 text-emerald-700';
+    if (status === 'warning') return 'bg-yellow-50 text-yellow-700';
+    return 'bg-red-50 text-red-700';
   };
+
+  const barColor = (eff: number) =>
+    eff >= 95 ? 'bg-emerald-500' : eff >= 85 ? 'bg-blue-500' : 'bg-yellow-400';
 
   const totalCollections = companies.reduce((sum, c) => sum + c.collections, 0);
   const avgRating = (companies.reduce((sum, c) => sum + c.rating, 0) / companies.length).toFixed(1);
   const totalTrucks = companies.reduce((sum, c) => sum + c.trucks, 0);
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="h-screen bg-[#0d2b1e] flex overflow-hidden">
       <Sidebar role="district" />
-      
-      <div className="flex-1 p-8">
-        <div className="mb-8 flex justify-between items-center">
+
+      <div className="flex-1 p-4 h-full">
+        <div className="bg-gray-50 rounded-2xl h-full overflow-y-auto p-8">
+        <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Company Management</h1>
-            <p className="text-gray-600">Monitor collection company performance</p>
+            <h1 className="text-2xl font-bold text-gray-900">Company Management</h1>
+            <p className="text-sm text-gray-500 mt-0.5">Monitor collection company performance</p>
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => setViewMode('grid')}
-              className={`px-4 py-2 rounded-lg transition-colors ${
-                viewMode === 'grid' ? 'bg-green-700 text-white' : 'bg-white border border-gray-300 text-gray-700'
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                viewMode === 'grid' ? 'bg-[#0d2b1e] text-white' : 'bg-white border border-gray-200 text-gray-600'
               }`}
             >
-              Grid View
+              Grid
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`px-4 py-2 rounded-lg transition-colors ${
-                viewMode === 'table' ? 'bg-green-700 text-white' : 'bg-white border border-gray-300 text-gray-700'
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                viewMode === 'table' ? 'bg-[#0d2b1e] text-white' : 'bg-white border border-gray-200 text-gray-600'
               }`}
             >
-              Table View
+              Table
             </button>
           </div>
         </div>
 
-        {/* Stats Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <StatsCard
-            title="Total Companies"
-            value={companies.length.toString()}
-            change="0"
-            positive={true}
-            icon="🏢"
-          />
-          <StatsCard
-            title="Total Collections"
-            value={totalCollections.toString()}
-            change="+156"
-            positive={true}
-            icon="📦"
-          />
-          <StatsCard
-            title="Avg Rating"
-            value={avgRating}
-            change="+0.1"
-            positive={true}
-            icon="⭐"
-          />
-          <StatsCard
-            title="Total Fleet"
-            value={`${totalTrucks} trucks`}
-            change="+2"
-            positive={true}
-            icon="🚛"
-          />
+        {/* Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
+          <StatsCard title="Total Companies" value={companies.length.toString()} change="0" positive={true} />
+          <StatsCard title="Total Collections" value={totalCollections.toString()} change="+156" positive={true} />
+          <StatsCard title="Avg Rating" value={avgRating} change="+0.1" positive={true} />
+          <StatsCard title="Total Fleet" value={`${totalTrucks} trucks`} change="+2" positive={true} />
         </div>
 
-        {/* Grid View */}
+        {/* Grid view */}
         {viewMode === 'grid' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {companies.map((company) => (
               <div
                 key={company.id}
-                className={`bg-white rounded-xl p-6 shadow-sm border-2 transition-all cursor-pointer ${
-                  selectedCompany === company.id ? 'border-green-500' : 'border-gray-100 hover:border-green-300'
-                }`}
                 onClick={() => setSelectedCompany(company.id)}
+                className={`bg-white rounded-xl border-2 p-6 cursor-pointer transition-all shadow-sm ${
+                  selectedCompany === company.id ? 'border-emerald-500' : 'border-gray-100 hover:border-emerald-200'
+                }`}
               >
-                {/* Company Header */}
+                {/* Header */}
                 <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center text-3xl">
-                      {company.logo}
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-700 font-bold text-sm">
+                      {company.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold text-gray-900">{company.name}</h3>
-                      <p className="text-sm text-gray-600">{company.id}</p>
-                      <div className="flex items-center gap-1 mt-1">
-                        <span className="text-yellow-500">⭐</span>
-                        <span className="text-sm font-semibold text-gray-900">{company.rating}</span>
-                        <span className="text-xs text-gray-500">({company.collections} collections)</span>
-                      </div>
+                      <h3 className="font-semibold text-gray-900">{company.name}</h3>
+                      <p className="text-xs text-gray-500">{company.id}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{company.rating} rating · {company.collections} collections</p>
                     </div>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${getStatusColor(company.status)}`}>
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusStyle(company.status)}`}>
                     {company.status}
                   </span>
                 </div>
 
-                {/* Key Metrics */}
-                <div className="grid grid-cols-3 gap-4 mb-4 p-4 bg-gray-50 rounded-lg">
+                {/* Metrics */}
+                <div className="grid grid-cols-3 gap-3 mb-4 p-3 bg-gray-50 rounded-lg">
                   <div className="text-center">
-                    <p className="text-xl font-bold text-gray-900">{company.wasteCollected}</p>
-                    <p className="text-xs text-gray-600">Waste</p>
+                    <p className="text-base font-bold text-gray-900">{company.wasteCollected}</p>
+                    <p className="text-xs text-gray-500">Waste</p>
                   </div>
                   <div className="text-center">
-                    <p className="text-xl font-bold text-gray-900">{company.efficiency}%</p>
-                    <p className="text-xs text-gray-600">Efficiency</p>
+                    <p className="text-base font-bold text-gray-900">{company.efficiency}%</p>
+                    <p className="text-xs text-gray-500">Efficiency</p>
                   </div>
                   <div className="text-center">
-                    <p className="text-xl font-bold text-gray-900">{company.complaints}</p>
-                    <p className="text-xs text-gray-600">Complaints</p>
+                    <p className="text-base font-bold text-gray-900">{company.complaints}</p>
+                    <p className="text-xs text-gray-500">Complaints</p>
                   </div>
                 </div>
 
-                {/* Company Details */}
-                <div className="space-y-2 mb-4">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Fleet Size</span>
-                    <span className="font-semibold text-gray-900">{company.trucks} trucks, {company.drivers} drivers</span>
+                {/* Details */}
+                <div className="space-y-2 mb-4 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Fleet</span>
+                    <span className="font-medium text-gray-900">{company.trucks} trucks, {company.drivers} drivers</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">On-Time Rate</span>
-                    <span className="font-semibold text-gray-900">{company.onTime}%</span>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">On-Time Rate</span>
+                    <span className="font-medium text-gray-900">{company.onTime}%</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Contract Ends</span>
-                    <span className="font-semibold text-gray-900">{company.contractEnd}</span>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Contract Ends</span>
+                    <span className="font-medium text-gray-900">{company.contractEnd}</span>
                   </div>
                 </div>
 
                 {/* Regions */}
                 <div className="mb-4">
-                  <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Assigned Regions</p>
-                  <div className="flex flex-wrap gap-2">
-                    {company.regions.map((region, index) => (
-                      <span
-                        key={index}
-                        className="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs font-medium"
-                      >
-                        {region}
+                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Assigned Regions</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {company.regions.map((r, i) => (
+                      <span key={i} className="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-md text-xs font-medium">
+                        {r}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                {/* Performance Bar */}
+                {/* Performance bar */}
                 <div className="mb-4">
-                  <div className="flex justify-between text-xs text-gray-600 mb-1">
+                  <div className="flex justify-between text-xs text-gray-500 mb-1">
                     <span>Overall Performance</span>
                     <span>{company.efficiency}%</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="w-full bg-gray-100 rounded-full h-1.5">
                     <div
-                      className={`h-2 rounded-full transition-all ${
-                        company.efficiency >= 95 ? 'bg-green-600' : company.efficiency >= 85 ? 'bg-blue-600' : 'bg-yellow-600'
-                      }`}
+                      className={`h-1.5 rounded-full ${barColor(company.efficiency)}`}
                       style={{ width: `${company.efficiency}%` }}
-                    ></div>
+                    />
                   </div>
                 </div>
 
-                {/* Action Buttons */}
+                {/* Actions */}
                 <div className="flex gap-2">
-                  <button className="flex-1 py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+                  <button className="flex-1 py-2 px-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium text-gray-700">
                     View Details
                   </button>
-                  <button className="flex-1 py-2 px-4 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors text-sm font-medium">
+                  <button className="flex-1 py-2 px-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-xs font-medium">
                     Contact
                   </button>
                 </div>
@@ -285,52 +193,41 @@ export default function CompaniesPage() {
           </div>
         )}
 
-        {/* Table View */}
+        {/* Table view */}
         {viewMode === 'table' && (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+                <thead className="bg-gray-50 border-b border-gray-100">
                   <tr>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Company</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Rating</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Collections</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">On-Time</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Fleet</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Regions</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                    {['Company', 'Rating', 'Collections', 'On-Time', 'Fleet', 'Regions', 'Status', 'Actions'].map((h) => (
+                      <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                        {h}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-gray-50">
                   {companies.map((company) => (
                     <tr key={company.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <span className="text-2xl">{company.logo}</span>
-                          <div>
-                            <p className="font-semibold text-gray-900">{company.name}</p>
-                            <p className="text-xs text-gray-500">{company.id}</p>
-                          </div>
+                      <td className="px-5 py-4">
+                        <div>
+                          <p className="font-semibold text-sm text-gray-900">{company.name}</p>
+                          <p className="text-xs text-gray-400">{company.id}</p>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-1">
-                          <span className="text-yellow-500">⭐</span>
-                          <span className="font-semibold text-gray-900">{company.rating}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-gray-900">{company.collections}</td>
-                      <td className="px-6 py-4 font-semibold text-gray-900">{company.onTime}%</td>
-                      <td className="px-6 py-4 text-sm text-gray-700">{company.trucks} trucks</td>
-                      <td className="px-6 py-4 text-sm text-gray-700">{company.regions.length}</td>
-                      <td className="px-6 py-4">
-                        <span className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${getStatusColor(company.status)}`}>
+                      <td className="px-5 py-4 text-sm font-semibold text-gray-900">{company.rating}</td>
+                      <td className="px-5 py-4 text-sm font-semibold text-gray-900">{company.collections}</td>
+                      <td className="px-5 py-4 text-sm text-gray-700">{company.onTime}%</td>
+                      <td className="px-5 py-4 text-sm text-gray-700">{company.trucks} trucks</td>
+                      <td className="px-5 py-4 text-sm text-gray-700">{company.regions.length}</td>
+                      <td className="px-5 py-4">
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusStyle(company.status)}`}>
                           {company.status}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
-                        <button className="text-green-700 hover:text-green-800 text-sm font-medium">
+                      <td className="px-5 py-4">
+                        <button className="text-emerald-600 hover:text-emerald-700 text-sm font-medium">
                           View
                         </button>
                       </td>
@@ -341,6 +238,7 @@ export default function CompaniesPage() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
