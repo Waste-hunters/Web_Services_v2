@@ -2,153 +2,114 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Leaf, ArrowRight, Building2, Truck, Shield } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
+import Image from 'next/image';
 
 export default function Home() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (email === 'district@gmail.com') router.push('/district');
     else if (email === 'company@gmail.com') router.push('/company');
     else if (email === 'org@gmail.com') router.push('/organization');
-    else alert('Invalid credentials. Please use the dummy accounts below.');
-  };
-
-  const setDummyAccount = (accountEmail: string) => {
-    setEmail(accountEmail);
-    setPassword('12345678');
+    else alert('Invalid credentials.');
   };
 
   return (
-    <div className="min-h-screen flex text-slate-900 bg-white">
-      {/* Left Pane - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-emerald-950 overflow-hidden flex-col justify-between p-12">
-        <div className="absolute inset-0 opacity-20">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-emerald-500" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#grid-pattern)" />
-          </svg>
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-pulse"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-teal-500 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-pulse" style={{ animationDelay: '2s' }}></div>
-        </div>
+    <div className="h-screen bg-[#0d2b1e] flex items-center justify-center p-3">
 
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-12 h-12 bg-emerald-500/20 backdrop-blur-md rounded-xl flex items-center justify-center border border-emerald-500/30">
-            <Leaf className="w-6 h-6 text-emerald-400" />
-          </div>
-          <span className="text-2xl font-bold text-white tracking-tight">GreenIQ</span>
-        </div>
+      {/* White card — fills screen with small gap */}
+      <div className="w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex" style={{ height: 'calc(100vh - 24px)' }}>
 
-        <div className="relative z-10 space-y-6 max-w-lg">
-          <h1 className="text-5xl font-bold text-white leading-tight">
-            Smart Waste Logistics Management.
-          </h1>
-          <p className="text-emerald-100 text-lg leading-relaxed">
-            Monitor fill levels, optimize collection routes, and manage resources efficiently with our comprehensive district and company dashboards.
-          </p>
-        </div>
+        {/* Left — Form, centered tightly */}
+        <div className="flex-1 flex items-center justify-center">
+          {/* Compact form box — fixed width, no stretching */}
+          <div className="w-full max-w-xs">
+            <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h1>
+            <p className="text-sm text-gray-400 mb-6">Please enter your details.</p>
 
-        <div className="relative z-10 text-emerald-400 text-sm font-medium">
-          Hult Prize Nationals - Rwanda 2026
-        </div>
-      </div>
-
-      {/* Right Pane - Login */}
-      <div className="flex-1 flex flex-col justify-center items-center p-8 sm:p-12">
-        <div className="w-full max-w-md space-y-8">
-          <div className="lg:hidden flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
-              <Leaf className="w-6 h-6 text-emerald-600" />
-            </div>
-            <span className="text-2xl font-bold tracking-tight">GreenIQ</span>
-          </div>
-
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight mb-2">Welcome back</h2>
-            <p className="text-slate-500">Sign in to access your dashboard.</p>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Email address</label>
+            <form onSubmit={handleLogin} className="space-y-3">
+              {/* Email */}
+              <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all bg-slate-50/50"
-                  placeholder="name@example.com"
+                  placeholder="Email"
                   required
+                  className="w-full pl-11 pr-4 py-2.5 border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-gray-50 placeholder-gray-300"
+                  style={{ borderRadius: '20px' }}
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
+
+              {/* Password */}
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all bg-slate-50/50"
-                  placeholder="••••••••"
+                  placeholder="Password"
                   required
+                  className="w-full pl-11 pr-11 py-2.5 border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-gray-50 placeholder-gray-300"
+                  style={{ borderRadius: '20px' }}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              className="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-medium transition-all flex items-center justify-center gap-2 group"
-            >
-              Sign In
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </form>
+              {/* Remember + Forgot */}
+              <div className="flex items-center justify-between text-xs text-gray-400 px-1">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" className="rounded accent-emerald-600" />
+                  Remember for 30 days
+                </label>
+                <button type="button" className="hover:text-emerald-600 transition-colors">
+                  Forgot password?
+                </button>
+              </div>
 
-          <div className="relative pt-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200"></div>
-            </div>
-            <div className="relative flex justify-center text-sm font-medium">
-              <span className="bg-white px-4 text-slate-400">Or use demo accounts</span>
-            </div>
-          </div>
+              {/* Submit */}
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors"
+                style={{ borderRadius: '20px' }}
+              >
+                Log In
+              </button>
+            </form>
 
-          <div className="grid grid-cols-1 gap-3">
-            <button onClick={() => setDummyAccount('district@gmail.com')} className="flex items-center gap-3 p-3 border border-slate-200 rounded-xl hover:border-emerald-500 hover:bg-emerald-50 transition-all text-left">
-              <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center shrink-0">
-                <Shield className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="font-semibold text-sm">District Admin</p>
-                <p className="text-xs text-slate-500">district@gmail.com</p>
-              </div>
-            </button>
-            <button onClick={() => setDummyAccount('company@gmail.com')} className="flex items-center gap-3 p-3 border border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all text-left">
-              <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center shrink-0">
-                <Truck className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="font-semibold text-sm">Waste Company</p>
-                <p className="text-xs text-slate-500">company@gmail.com</p>
-              </div>
-            </button>
-            <button onClick={() => setDummyAccount('org@gmail.com')} className="flex items-center gap-3 p-3 border border-slate-200 rounded-xl hover:border-violet-500 hover:bg-violet-50 transition-all text-left">
-              <div className="w-10 h-10 bg-violet-100 text-violet-600 rounded-lg flex items-center justify-center shrink-0">
-                <Building2 className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="font-semibold text-sm">Organization</p>
-                <p className="text-xs text-slate-500">org@gmail.com</p>
-              </div>
-            </button>
+            <p className="text-center text-xs text-gray-400 mt-5">
+              Don&apos;t have an account?{' '}
+              <a href="#" className="font-semibold text-gray-800 hover:text-emerald-600 transition-colors">
+                Sign Up
+              </a>
+            </p>
           </div>
         </div>
+
+        {/* Right — Image */}
+        <div className="hidden md:block w-[52%] relative m-3 rounded-2xl overflow-hidden">
+          <Image
+            src="/login-image.png"
+            alt="GreenIQ"
+            fill
+            sizes="52vw"
+            className="object-cover"
+            priority
+          />
+        </div>
+
       </div>
     </div>
   );
