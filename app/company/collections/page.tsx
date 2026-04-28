@@ -1,26 +1,81 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
 import { Search } from 'lucide-react';
 
+interface Collection {
+  _id: string;
+  sector: string;
+  driverId: { fullName: string; truckPlate: string } | null;
+  status: string;
+  estimatedWeight: number;
+  scheduledDate: string;
+}
+
 export default function CollectionsPage() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [collections, setCollections] = useState<Collection[]>([]);
+  const [stats, setStats] = useState({ pending: 0, inProgress: 0, completed: 0 });
+  const [loading, setLoading] = useState(true);
 
-  const collections = [
-    { id: 'COL-001', location: 'Kimironko Market', driver: 'Jean Mugabo', truck: 'RW-001-A', status: 'completed', waste: '3.8t', time: '08:30 AM' },
-    { id: 'COL-002', location: 'Nyabugogo Station', driver: 'Marie Uwase', truck: 'RW-002-B', status: 'in-progress', waste: '2.1t', time: '09:15 AM' },
-    { id: 'COL-003', location: 'Gikondo Industrial', driver: 'Patrick Nkusi', truck: 'RW-003-C', status: 'pending', waste: '4.2t', time: '10:00 AM' },
-    { id: 'COL-004', location: 'Remera Sector', driver: 'Eric Habimana', truck: 'RW-005-E', status: 'completed', waste: '1.9t', time: '07:45 AM' },
-    { id: 'COL-005', location: 'Kacyiru Office', driver: 'Jean Mugabo', truck: 'RW-001-A', status: 'completed', waste: '1.2t', time: '11:30 AM' },
-    { id: 'COL-006', location: 'Kimironko Market', driver: 'Patrick Nkusi', truck: 'RW-003-C', status: 'scheduled', waste: '3.5t', time: '02:00 PM' },
-    { id: 'COL-007', location: 'Nyabugogo Station', driver: 'Marie Uwase', truck: 'RW-002-B', status: 'in-progress', waste: '3.1t', time: '12:45 PM' },
-    { id: 'COL-008', location: 'Gikondo Industrial', driver: 'Eric Habimana', truck: 'RW-005-E', status: 'pending', waste: '4.0t', time: '03:30 PM' },
-  ];
+  useEffect(() => {
+    const fetchCollections = async () => {
+      try {
+        const token = localStorage.getItem('greeniq_token');
+        if (!token || token.startsWith('demo_')) {
+          // Demo data
+          setCollections([
+            { _id: '1', sector: 'Kimironko', driverId: { fullName: 'Jean Mugabo', truckPlate: 'RW-001-A' }, status: 'completed', estimatedWeight: 3.8, scheduledDate: '2026-04-20T08:30:00Z' },
+            { _id: '2', sector: 'Nyabugogo', driverId: { fullName: 'Marie Uwase', truckPlate: 'RW-002-B' }, status: 'in_progress', estimatedWeight: 2.1, scheduledDate: '2026-04-20T09:15:00Z' },
+            { _id: '3', sector: 'Gikondo', driverId: null, status: 'assigned_to_company', estimatedWeight: 4.2, scheduledDate: '2026-04-20T10:00:00Z' },
+            { _id: '4', sector: 'Remera', driverId: { fullName: 'Eric Habimana', truckPlate: 'RW-005-E' }, status: 'completed', estimatedWeight: 1.9, scheduledDate: '2026-04-20T07:45:00Z' },
+            { _id: '5', sector: 'Kacyiru', driverId: { fullName: 'Jean Mugabo', truckPlate: 'RW-001-A' }, status: 'completed', estimatedWeight: 1.2, scheduledDate: '2026-04-20T11:30:00Z' },
+          ]);
+          setStats({ pending: 1, inProgress: 1, completed: 3 });
+          return;
+        }
 
-  const filteredCollections = collections.filter((col) => {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+        const res = await fetch(`${apiUrl}/api/collections/company`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setCollections(data.collections);
+          setStats(data.stats);
+        }
+      } catch {
+        setCollections([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCollections();
+  }, []);
+
+  const statusMap: Record<string, string> = {
+    'completed': 'completed',
+    'in_progress': 'in-progress',
+    'assigned_to_company': 'pending',
+    'assigned_to_driver': 'scheduled',
+    'cancelled': 'cancelled'
+  };
+
+  const displayCollections = collections.map(c => ({
+    id: c._id.slice(-6).toUpperCase(),
+    location: c.sector,
+    driver: c.driverId?.fullName || 'Unassigned',
+    truck: c.driverId?.truckPlate || 'N/A',
+    status: statusMap[c.status] || c.status,
+    waste: `${c.estimatedWeight}t`,
+    time: new Date(c.scheduledDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+  }));
+
+  const filteredCollections = displayCollections.filter((col) => {
     const matchesStatus = filterStatus === 'all' || col.status === filterStatus;
     const matchesSearch =
       col.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -54,10 +109,10 @@ export default function CollectionsPage() {
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
-          <StatsCard title="Total Collections" value="8" change="+2" positive={true} />
-          <StatsCard title="Completed" value="3" change="+1" positive={true} />
-          <StatsCard title="In Progress" value="2" change="0" positive={true} />
-          <StatsCard title="Pending" value="3" change="+1" positive={false} />
+          <StatsCard title="Total Collections" value={loading ? '...' : collections.length.toString()} change="+2" positive={true} />
+          <StatsCard title="Completed" value={loading ? '...' : stats.completed.toString()} change="+1" positive={true} />
+          <StatsCard title="In Progress" value={loading ? '...' : stats.inProgress.toString()} change="0" positive={true} />
+          <StatsCard title="Pending" value={loading ? '...' : stats.pending.toString()} change="+1" positive={false} />
         </div>
 
         {/* Filters */}
@@ -105,7 +160,9 @@ export default function CollectionsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {filteredCollections.map((col) => (
+                {loading ? (
+                  <tr><td colSpan={8} className="px-5 py-8 text-center text-sm text-gray-400">Loading collections...</td></tr>
+                ) : filteredCollections.map((col) => (
                   <tr key={col.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3.5 text-sm font-medium text-gray-900">{col.id}</td>
                     <td className="px-5 py-3.5 text-sm text-gray-700">{col.location}</td>

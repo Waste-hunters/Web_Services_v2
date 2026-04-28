@@ -1,53 +1,69 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
 
-export default function DriversPage() {
-  const [selectedDriver, setSelectedDriver] = useState<number | null>(null);
+interface Driver {
+  _id: string;
+  fullName: string;
+  truckPlate: string | null;
+  status: string;
+  phoneNumber: string;
+  email: string;
+  totalCollections: number;
+  rating: number;
+  licenseNumber: string;
+}
 
-  const drivers = [
-    {
-      id: 1, name: 'Jean Mugabo', truck: 'RW-001-A', status: 'available',
-      phone: '+250 788 123 456', email: 'jean.mugabo@greeniq.rw',
-      totalCollections: 247, rating: 4.8, currentLoad: '0%',
-      location: 'Kigali North', experience: '5 years',
-    },
-    {
-      id: 2, name: 'Marie Uwase', truck: 'RW-002-B', status: 'on-route',
-      phone: '+250 788 234 567', email: 'marie.uwase@greeniq.rw',
-      totalCollections: 198, rating: 4.6, currentLoad: '65%',
-      location: 'Nyabugogo Station', experience: '3 years',
-    },
-    {
-      id: 3, name: 'Patrick Nkusi', truck: 'RW-003-C', status: 'available',
-      phone: '+250 788 345 678', email: 'patrick.nkusi@greeniq.rw',
-      totalCollections: 312, rating: 4.9, currentLoad: '0%',
-      location: 'Kigali South', experience: '7 years',
-    },
-    {
-      id: 4, name: 'Grace Mukamana', truck: 'RW-004-D', status: 'maintenance',
-      phone: '+250 788 456 789', email: 'grace.mukamana@greeniq.rw',
-      totalCollections: 156, rating: 4.5, currentLoad: '0%',
-      location: 'Maintenance Bay', experience: '2 years',
-    },
-    {
-      id: 5, name: 'Eric Habimana', truck: 'RW-005-E', status: 'available',
-      phone: '+250 788 567 890', email: 'eric.habimana@greeniq.rw',
-      totalCollections: 289, rating: 4.7, currentLoad: '0%',
-      location: 'Kigali East', experience: '6 years',
-    },
-  ];
+export default function DriversPage() {
+  const [selectedDriver, setSelectedDriver] = useState<string | null>(null);
+  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAddModal, setShowAddModal] = useState(false);
+
+  const fetchDrivers = async () => {
+    try {
+      const token = localStorage.getItem('greeniq_token');
+      if (!token || token.startsWith('demo_')) {
+        setDrivers([
+          { _id: '1', fullName: 'Jean Mugabo', truckPlate: 'RW-001-A', status: 'available', phoneNumber: '+250 788 123 456', email: 'jean.mugabo@greeniq.rw', totalCollections: 247, rating: 4.8, licenseNumber: 'RW-DL-001' },
+          { _id: '2', fullName: 'Marie Uwase', truckPlate: 'RW-002-B', status: 'on_route', phoneNumber: '+250 788 234 567', email: 'marie.uwase@greeniq.rw', totalCollections: 198, rating: 4.6, licenseNumber: 'RW-DL-002' },
+          { _id: '3', fullName: 'Patrick Nkusi', truckPlate: 'RW-003-C', status: 'available', phoneNumber: '+250 788 345 678', email: 'patrick.nkusi@greeniq.rw', totalCollections: 312, rating: 4.9, licenseNumber: 'RW-DL-003' },
+          { _id: '4', fullName: 'Grace Mukamana', truckPlate: 'RW-004-D', status: 'maintenance', phoneNumber: '+250 788 456 789', email: 'grace.mukamana@greeniq.rw', totalCollections: 156, rating: 4.5, licenseNumber: 'RW-DL-004' },
+          { _id: '5', fullName: 'Eric Habimana', truckPlate: 'RW-005-E', status: 'available', phoneNumber: '+250 788 567 890', email: 'eric.habimana@greeniq.rw', totalCollections: 289, rating: 4.7, licenseNumber: 'RW-DL-005' },
+        ]);
+        return;
+      }
+
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+      const res = await fetch(`${apiUrl}/api/drivers`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setDrivers(data.drivers);
+      }
+    } catch {
+      setDrivers([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchDrivers(); }, []);
 
   const statusStyle = (status: string) => {
     if (status === 'available') return 'bg-emerald-50 text-emerald-700';
-    if (status === 'on-route') return 'bg-blue-50 text-blue-700';
+    if (status === 'on_route' || status === 'on-route') return 'bg-blue-50 text-blue-700';
     return 'bg-gray-100 text-gray-500';
   };
 
   const availableCount = drivers.filter((d) => d.status === 'available').length;
-  const onRouteCount = drivers.filter((d) => d.status === 'on-route').length;
+  const onRouteCount = drivers.filter((d) => d.status === 'on_route' || d.status === 'on-route').length;
+  const avgRating = drivers.length > 0
+    ? (drivers.reduce((sum, d) => sum + d.rating, 0) / drivers.length).toFixed(1)
+    : '0.0';
 
   return (
     <div className="h-screen bg-[#0d2b1e] flex overflow-hidden">
@@ -62,36 +78,38 @@ export default function DriversPage() {
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
-          <StatsCard title="Total Drivers" value={drivers.length.toString()} change="+1" positive={true} />
-          <StatsCard title="Available" value={availableCount.toString()} change="0" positive={true} />
-          <StatsCard title="On Route" value={onRouteCount.toString()} change="+1" positive={true} />
-          <StatsCard title="Avg Rating" value="4.7" change="+0.2" positive={true} />
+          <StatsCard title="Total Drivers" value={loading ? '...' : drivers.length.toString()} change="+1" positive={true} />
+          <StatsCard title="Available" value={loading ? '...' : availableCount.toString()} change="0" positive={true} />
+          <StatsCard title="On Route" value={loading ? '...' : onRouteCount.toString()} change="+1" positive={true} />
+          <StatsCard title="Avg Rating" value={loading ? '...' : avgRating} change="+0.2" positive={true} />
         </div>
 
         {/* Driver cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {drivers.map((driver) => (
+          {loading ? (
+            <div className="col-span-2 py-12 text-center text-gray-400">Loading drivers...</div>
+          ) : drivers.map((driver) => (
             <div
-              key={driver.id}
-              onClick={() => setSelectedDriver(driver.id)}
+              key={driver._id}
+              onClick={() => setSelectedDriver(driver._id)}
               className={`bg-white rounded-xl border-2 p-6 cursor-pointer transition-all shadow-sm ${
-                selectedDriver === driver.id ? 'border-emerald-500' : 'border-gray-100 hover:border-emerald-200'
+                selectedDriver === driver._id ? 'border-emerald-500' : 'border-gray-100 hover:border-emerald-200'
               }`}
             >
               {/* Header */}
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 font-bold text-sm">
-                    {driver.name.split(' ').map((n) => n[0]).join('')}
+                    {driver.fullName.split(' ').map((n: string) => n[0]).join('')}
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900">{driver.name}</h3>
-                    <p className="text-xs text-gray-500">{driver.truck}</p>
+                    <h3 className="font-semibold text-gray-900">{driver.fullName}</h3>
+                    <p className="text-xs text-gray-500">{driver.truckPlate || 'No truck assigned'}</p>
                     <p className="text-xs text-gray-500 mt-0.5">{driver.rating} rating · {driver.totalCollections} collections</p>
                   </div>
                 </div>
                 <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusStyle(driver.status)}`}>
-                  {driver.status}
+                  {driver.status.replace('_', ' ')}
                 </span>
               </div>
 
@@ -99,34 +117,17 @@ export default function DriversPage() {
               <div className="grid grid-cols-2 gap-3 mb-4 text-sm">
                 <div>
                   <p className="text-xs text-gray-400 mb-0.5">Phone</p>
-                  <p className="font-medium text-gray-800">{driver.phone}</p>
+                  <p className="font-medium text-gray-800">{driver.phoneNumber}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400 mb-0.5">Experience</p>
-                  <p className="font-medium text-gray-800">{driver.experience}</p>
+                  <p className="text-xs text-gray-400 mb-0.5">License</p>
+                  <p className="font-medium text-gray-800">{driver.licenseNumber}</p>
                 </div>
-                <div>
-                  <p className="text-xs text-gray-400 mb-0.5">Location</p>
-                  <p className="font-medium text-gray-800">{driver.location}</p>
-                </div>
-                <div>
+                <div className="col-span-2">
                   <p className="text-xs text-gray-400 mb-0.5">Email</p>
                   <p className="font-medium text-gray-800 truncate">{driver.email}</p>
                 </div>
               </div>
-
-              {/* Load bar */}
-              {driver.status === 'on-route' && (
-                <div className="mb-4">
-                  <div className="flex justify-between text-xs text-gray-500 mb-1">
-                    <span>Current Load</span>
-                    <span>{driver.currentLoad}</span>
-                  </div>
-                  <div className="w-full bg-gray-100 rounded-full h-1.5">
-                    <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: driver.currentLoad }} />
-                  </div>
-                </div>
-              )}
 
               {/* Actions */}
               <div className="flex gap-2">
@@ -143,11 +144,123 @@ export default function DriversPage() {
 
         {/* Add driver */}
         <div className="mt-5">
-          <button className="w-full py-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-emerald-400 hover:bg-emerald-50 transition-all text-gray-500 hover:text-emerald-700 font-medium text-sm">
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="w-full py-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-emerald-400 hover:bg-emerald-50 transition-all text-gray-500 hover:text-emerald-700 font-medium text-sm"
+          >
             + Add New Driver
           </button>
         </div>
+
+        {/* Add Driver Modal */}
+        {showAddModal && (
+          <AddDriverModal
+            onClose={() => setShowAddModal(false)}
+            onSuccess={() => { setShowAddModal(false); fetchDrivers(); }}
+          />
+        )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function AddDriverModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+  const [form, setForm] = useState({
+    fullName: '', email: '', phoneNumber: '', licenseNumber: '', truckPlate: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const token = localStorage.getItem('greeniq_token');
+      if (!token || token.startsWith('demo_')) {
+        // Demo mode — just close
+        setTimeout(onSuccess, 500);
+        return;
+      }
+
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+      const res = await fetch(`${apiUrl}/api/drivers`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(form)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message || 'Failed to add driver');
+        return;
+      }
+
+      onSuccess();
+    } catch {
+      setError('Failed to connect to server');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        <div className="px-6 py-5 border-b border-gray-100">
+          <h3 className="text-lg font-bold text-gray-900">Add New Driver</h3>
+          <p className="text-sm text-gray-500 mt-0.5">Register a new driver to your fleet</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {error && (
+            <div className="p-3 bg-red-50 rounded-lg text-xs text-red-600">{error}</div>
+          )}
+
+          {[
+            { label: 'Full Name', key: 'fullName', type: 'text', placeholder: 'Jean Mugabo' },
+            { label: 'Email', key: 'email', type: 'email', placeholder: 'jean@company.rw' },
+            { label: 'Phone Number', key: 'phoneNumber', type: 'tel', placeholder: '+250 788 123 456' },
+            { label: 'License Number', key: 'licenseNumber', type: 'text', placeholder: 'RW-DL-12345' },
+            { label: 'Truck Plate (Optional)', key: 'truckPlate', type: 'text', placeholder: 'RW-001-A' },
+          ].map(field => (
+            <div key={field.key}>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">{field.label}</label>
+              <input
+                type={field.type}
+                value={form[field.key as keyof typeof form]}
+                onChange={(e) => setForm(prev => ({ ...prev, [field.key]: e.target.value }))}
+                placeholder={field.placeholder}
+                required={field.key !== 'truckPlate'}
+                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-gray-900"
+              />
+            </div>
+          ))}
+
+          <div className="flex gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex-1 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Adding...</>
+              ) : 'Add Driver'}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
