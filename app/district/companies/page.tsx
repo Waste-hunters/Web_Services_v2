@@ -7,6 +7,9 @@ import StatsCard from '@/components/StatsCard';
 export default function CompaniesPage() {
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [modalCompany, setModalCompany] = useState<any | null>(null);
+  const [contactMode, setContactMode] = useState(false);
+  const [contactMsg, setContactMsg] = useState('');
 
   const companies = [
     {
@@ -181,10 +184,10 @@ export default function CompaniesPage() {
 
                 {/* Actions */}
                 <div className="flex gap-2">
-                  <button className="flex-1 py-2 px-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium text-gray-700">
+                  <button onClick={(e) => { e.stopPropagation(); setModalCompany(company); setContactMode(false); }} className="flex-1 py-2 px-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium text-gray-700">
                     View Details
                   </button>
-                  <button className="flex-1 py-2 px-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-xs font-medium">
+                  <button onClick={(e) => { e.stopPropagation(); setModalCompany(company); setContactMode(true); }} className="flex-1 py-2 px-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-xs font-medium">
                     Contact
                   </button>
                 </div>
@@ -227,7 +230,7 @@ export default function CompaniesPage() {
                         </span>
                       </td>
                       <td className="px-5 py-4">
-                        <button className="text-emerald-600 hover:text-emerald-700 text-sm font-medium">
+                        <button onClick={() => { setModalCompany(company); setContactMode(false); }} className="text-emerald-600 hover:text-emerald-700 text-sm font-medium">
                           View
                         </button>
                       </td>
@@ -240,6 +243,43 @@ export default function CompaniesPage() {
         )}
         </div>
       </div>
+
+      {/* Details/Contact Modal */}
+      {modalCompany && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setModalCompany(null)}>
+          <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden" onClick={e => e.stopPropagation()}>
+            <div className="p-6 border-b border-gray-100 flex justify-between items-center">
+               <h2 className="text-lg font-bold text-gray-900">{contactMode ? `Contact ${modalCompany.name}` : `${modalCompany.name} Details`}</h2>
+               <button onClick={() => setModalCompany(null)} className="text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+            
+            <div className="p-6">
+              {contactMode ? (
+                <div>
+                   <p className="text-sm text-gray-600 mb-4">Send a message to {modalCompany.email}</p>
+                   <textarea rows={4} value={contactMsg} onChange={e => setContactMsg(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm mb-4 outline-none focus:border-emerald-500" placeholder="Type your message here..."></textarea>
+                   <button onClick={() => { alert('Message sent!'); setModalCompany(null); setContactMsg(''); }} className="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700">Send Message</button>
+                </div>
+              ) : (
+                <div className="space-y-4 text-sm">
+                   <div className="grid grid-cols-2 gap-4">
+                      <div><p className="text-gray-500 text-xs">Rating</p><p className="font-semibold text-gray-900">{modalCompany.rating}</p></div>
+                      <div><p className="text-gray-500 text-xs">On-Time</p><p className="font-semibold text-gray-900">{modalCompany.onTime}%</p></div>
+                      <div><p className="text-gray-500 text-xs">Trucks</p><p className="font-semibold text-gray-900">{modalCompany.trucks}</p></div>
+                      <div><p className="text-gray-500 text-xs">Drivers</p><p className="font-semibold text-gray-900">{modalCompany.drivers}</p></div>
+                      <div><p className="text-gray-500 text-xs">Total Waste</p><p className="font-semibold text-gray-900">{modalCompany.wasteCollected}</p></div>
+                      <div><p className="text-gray-500 text-xs">Contract Until</p><p className="font-semibold text-gray-900">{modalCompany.contractEnd}</p></div>
+                   </div>
+                   <div className="pt-4 border-t border-gray-100 flex gap-3">
+                      <button onClick={() => setContactMode(true)} className="flex-1 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700">Message Company</button>
+                   </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

@@ -1,15 +1,25 @@
+'use client';
+
+import { useJsApiLoader, GoogleMap, Marker, InfoWindow } from '@react-google-maps/api';
+import { useMemo, useState } from 'react';
+
 export default function DistrictMap() {
+  const [activeMarker, setActiveMarker] = useState<string | null>(null);
+
   const regions = [
-    { name: 'Kigali North', waste: 45.2, status: 'good', position: 'top-6 left-6' },
-    { name: 'Kigali South', waste: 38.7, status: 'good', position: 'bottom-6 left-6' },
-    { name: 'Kigali East', waste: 52.3, status: 'warning', position: 'top-6 right-6' },
-    { name: 'Kigali West', waste: 20.6, status: 'good', position: 'bottom-6 right-6' },
+    { name: 'Kigali North', waste: 45.2, status: 'good', position: { lat: -1.930, lng: 30.060 } },
+    { name: 'Kigali South', waste: 38.7, status: 'good', position: { lat: -1.960, lng: 30.070 } },
+    { name: 'Kigali East', waste: 52.3, status: 'warning', position: { lat: -1.950, lng: 30.120 } },
+    { name: 'Kigali West', waste: 20.6, status: 'good', position: { lat: -1.950, lng: 30.040 } },
   ];
 
-  const regionStyle = (status: string) =>
-    status === 'warning'
-      ? 'bg-yellow-100 border-yellow-300 text-yellow-900'
-      : 'bg-emerald-100 border-emerald-300 text-emerald-900';
+  const { isLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
+  });
+
+  const center = useMemo(() => ({ lat: -1.9441, lng: 30.0619 }), []); // Kigali center
+  const mapContainerStyle = { width: '100%', height: '100%' };
 
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
@@ -29,36 +39,42 @@ export default function DistrictMap() {
       </div>
 
       {/* Map visualization */}
-      <div className="relative bg-gradient-to-br from-emerald-50 to-gray-100 mx-6 mt-4 rounded-lg h-72 overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full">
-            <defs>
-              <pattern id="district-grid" width="50" height="50" patternUnits="userSpaceOnUse">
-                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#059669" strokeWidth="0.8" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#district-grid)" />
-          </svg>
-        </div>
-
-        {regions.map((region) => (
-          <div
-            key={region.name}
-            className={`absolute w-44 h-20 rounded-lg border-2 flex items-center justify-center ${regionStyle(region.status)} ${region.position}`}
-          >
-            <div className="text-center">
-              <p className="font-semibold text-sm">{region.name}</p>
-              <p className="text-xs mt-0.5">{region.waste} tons</p>
-            </div>
-          </div>
-        ))}
-
-        {/* Center badge */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl px-5 py-3 shadow-lg text-center">
-          <p className="text-xs text-gray-500 font-medium">Kigali District</p>
-          <p className="text-2xl font-bold text-emerald-700">156.8t</p>
-          <p className="text-xs text-gray-400">Total Waste</p>
-        </div>
+      <div className="relative bg-gradient-to-br from-emerald-50 to-gray-100 mx-6 mt-4 rounded-lg h-72 overflow-hidden border border-gray-200">
+        {!isLoaded ? (
+            <div className="w-full h-full flex items-center justify-center text-sm text-gray-500">Loading Map...</div>
+        ) : (
+            <GoogleMap
+                mapContainerStyle={mapContainerStyle}
+                center={center}
+                zoom={12}
+                options={{ disableDefaultUI: true, zoomControl: true }}
+            >
+                {regions.map((region) => (
+                    <Marker 
+                        key={region.name} 
+                        position={region.position}
+                        onClick={() => setActiveMarker(region.name)}
+                        icon={{
+                            path: google.maps.SymbolPath.CIRCLE,
+                            scale: 8,
+                            fillColor: region.status === 'warning' ? '#FBBF24' : '#10B981',
+                            fillOpacity: 1,
+                            strokeWeight: 2,
+                            strokeColor: '#ffffff',
+                        }}
+                    >
+                        {activeMarker === region.name && (
+                            <InfoWindow onCloseClick={() => setActiveMarker(null)}>
+                                <div className="text-center p-1">
+                                    <p className="font-semibold text-sm text-gray-900">{region.name}</p>
+                                    <p className="text-xs text-gray-700 mt-1">{region.waste} tons pending</p>
+                                </div>
+                            </InfoWindow>
+                        )}
+                    </Marker>
+                ))}
+            </GoogleMap>
+        )}
       </div>
 
       {/* Region stats */}

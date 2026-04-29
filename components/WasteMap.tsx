@@ -1,30 +1,37 @@
+'use client';
+
+import { useJsApiLoader, GoogleMap, Marker, InfoWindow } from '@react-google-maps/api';
+import { useMemo, useState } from 'react';
+
 interface WasteMapProps {
   selectedRegion: string;
 }
 
 export default function WasteMap({ selectedRegion }: WasteMapProps) {
+  const [activeMarker, setActiveMarker] = useState<number | null>(null);
+
   const wastePoints = [
-    { id: 1, name: 'Kimironko Market', level: 85, status: 'critical' },
-    { id: 2, name: 'Nyabugogo Station', level: 72, status: 'high' },
-    { id: 3, name: 'Remera Sector', level: 45, status: 'medium' },
-    { id: 4, name: 'Kacyiru Office', level: 28, status: 'low' },
-    { id: 5, name: 'Gikondo Industrial', level: 91, status: 'critical' },
+    { id: 1, name: 'Kimironko Market', level: 85, status: 'critical', pos: { lat: -1.935, lng: 30.122 } },
+    { id: 2, name: 'Nyabugogo Station', level: 72, status: 'high', pos: { lat: -1.938, lng: 30.046 } },
+    { id: 3, name: 'Remera Sector', level: 45, status: 'medium', pos: { lat: -1.958, lng: 30.110 } },
+    { id: 4, name: 'Kacyiru Office', level: 28, status: 'low', pos: { lat: -1.939, lng: 30.075 } },
+    { id: 5, name: 'Gikondo Industrial', level: 91, status: 'critical', pos: { lat: -1.965, lng: 30.072 } },
   ];
 
-  const statusConfig: Record<string, { color: string; label: string; dot: string }> = {
-    critical: { color: 'bg-red-500', label: 'Critical (80%+)', dot: 'bg-red-500' },
-    high:     { color: 'bg-orange-400', label: 'High (60–79%)', dot: 'bg-orange-400' },
-    medium:   { color: 'bg-yellow-400', label: 'Medium (40–59%)', dot: 'bg-yellow-400' },
-    low:      { color: 'bg-emerald-500', label: 'Low (0–39%)', dot: 'bg-emerald-500' },
+  const statusConfig: Record<string, { color: string; label: string; dot: string; hex: string }> = {
+    critical: { color: 'bg-red-500', label: 'Critical (80%+)', dot: 'bg-red-500', hex: '#EF4444' },
+    high:     { color: 'bg-orange-400', label: 'High (60–79%)', dot: 'bg-orange-400', hex: '#F97316' },
+    medium:   { color: 'bg-yellow-400', label: 'Medium (40–59%)', dot: 'bg-yellow-400', hex: '#EAB308' },
+    low:      { color: 'bg-emerald-500', label: 'Low (0–39%)', dot: 'bg-emerald-500', hex: '#10B981' },
   };
 
-  const positions = [
-    { left: '18%', top: '28%' },
-    { left: '34%', top: '52%' },
-    { left: '52%', top: '35%' },
-    { left: '66%', top: '58%' },
-    { left: '78%', top: '30%' },
-  ];
+  const { isLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
+  });
+
+  const center = useMemo(() => ({ lat: -1.9441, lng: 30.0619 }), []);
+  const mapContainerStyle = { width: '100%', height: '100%' };
 
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
@@ -39,36 +46,45 @@ export default function WasteMap({ selectedRegion }: WasteMapProps) {
       </div>
 
       {/* Map area */}
-      <div className="relative bg-gradient-to-br from-emerald-50 to-gray-100 h-72 mx-6 mt-4 rounded-lg overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full">
-            <defs>
-              <pattern id="map-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#059669" strokeWidth="0.5" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#map-grid)" />
-          </svg>
-        </div>
-
-        {wastePoints.map((point, index) => (
-          <div
-            key={point.id}
-            className="absolute group cursor-pointer"
-            style={{ left: positions[index].left, top: positions[index].top }}
-          >
-            <div className={`w-5 h-5 rounded-full ${statusConfig[point.status].color} shadow-md ${point.status === 'critical' ? 'animate-pulse' : ''} border-2 border-white`} />
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-              <div className="bg-gray-900 text-white text-xs rounded-lg py-2 px-3 whitespace-nowrap">
-                <p className="font-semibold">{point.name}</p>
-                <p>Fill Level: {point.level}%</p>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="relative bg-gradient-to-br from-emerald-50 to-gray-100 h-72 mx-6 mt-4 rounded-lg overflow-hidden border border-gray-200">
+        {!isLoaded ? (
+           <div className="w-full h-full flex items-center justify-center text-sm text-gray-500">Loading Map...</div>
+        ) : (
+            <GoogleMap
+                mapContainerStyle={mapContainerStyle}
+                center={center}
+                zoom={12}
+                options={{ disableDefaultUI: true, zoomControl: true }}
+            >
+                {wastePoints.map((point) => (
+                    <Marker 
+                        key={point.id} 
+                        position={point.pos}
+                        onClick={() => setActiveMarker(point.id)}
+                        icon={{
+                            path: google.maps.SymbolPath.CIRCLE,
+                            scale: 8,
+                            fillColor: statusConfig[point.status].hex,
+                            fillOpacity: 1,
+                            strokeWeight: 2,
+                            strokeColor: '#ffffff',
+                        }}
+                    >
+                        {activeMarker === point.id && (
+                            <InfoWindow onCloseClick={() => setActiveMarker(null)}>
+                                <div className="text-center p-1">
+                                    <p className="font-semibold text-sm text-gray-900">{point.name}</p>
+                                    <p className="text-xs text-gray-700 mt-1">Fill Level: {point.level}%</p>
+                                </div>
+                            </InfoWindow>
+                        )}
+                    </Marker>
+                ))}
+            </GoogleMap>
+        )}
 
         {/* Legend */}
-        <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow text-xs">
+        <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow text-xs pointer-events-none">
           <p className="font-semibold text-gray-700 mb-1.5">Fill Level</p>
           <div className="space-y-1">
             {Object.entries(statusConfig).map(([key, val]) => (

@@ -10,9 +10,11 @@ export default function WasteTrends({ period }: WasteTrendsProps) {
     { month: 'Apr', collected: 148, recycled: 50 },
     { month: 'May', collected: 162, recycled: 58 },
     { month: 'Jun', collected: 157, recycled: 55 },
+    { month: 'Jun', collected: 157, recycled: 55 },
   ];
 
-  const maxValue = Math.max(...monthlyData.map((d) => d.collected));
+  const isEmpty = period === 'This Year' ? true : false; // Mock empty state demonstration
+  const maxValue = isEmpty ? 0 : Math.max(...monthlyData.map((d) => d.collected));
 
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
@@ -23,7 +25,9 @@ export default function WasteTrends({ period }: WasteTrendsProps) {
 
       <div className="px-6 pt-4 pb-2">
         <div className="flex items-end justify-between h-40 gap-3">
-          {monthlyData.map((data, index) => {
+          {isEmpty ? (
+             <div className="w-full h-full flex items-center justify-center text-sm text-gray-500 italic">No data available for this period.</div>
+          ) : monthlyData.map((data, index) => {
             const collectedH = (data.collected / maxValue) * 100;
             const recycledH = (data.recycled / maxValue) * 100;
             return (

@@ -21,6 +21,8 @@ export default function DriversPage() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [actionDriver, setActionDriver] = useState<Driver | null>(null);
+  const [actionType, setActionType] = useState<'assign' | 'history' | null>(null);
 
   const fetchDrivers = async () => {
     try {
@@ -131,10 +133,10 @@ export default function DriversPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 py-2 px-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium text-gray-700">
+                <button onClick={(e) => { e.stopPropagation(); setActionDriver(driver); setActionType('history'); }} className="flex-1 py-2 px-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium text-gray-700">
                   View History
                 </button>
-                <button className="flex-1 py-2 px-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-xs font-medium">
+                <button onClick={(e) => { e.stopPropagation(); setActionDriver(driver); setActionType('assign'); }} className="flex-1 py-2 px-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-xs font-medium">
                   Assign Task
                 </button>
               </div>
@@ -159,6 +161,64 @@ export default function DriversPage() {
             onSuccess={() => { setShowAddModal(false); fetchDrivers(); }}
           />
         )}
+
+        {/* Action Modals */}
+        {actionDriver && actionType === 'history' && (
+           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setActionType(null)}>
+              <div className="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-xl" onClick={e => e.stopPropagation()}>
+                 <div className="p-6 border-b border-gray-100 flex justify-between items-center">
+                    <h2 className="text-lg font-bold text-gray-900">{actionDriver.fullName}&apos;s Route History</h2>
+                    <button onClick={() => setActionType(null)} className="text-gray-400 hover:text-gray-600">&times;</button>
+                 </div>
+                 <div className="p-6">
+                    <ul className="space-y-4">
+                       <li className="flex items-center justify-between text-sm">
+                          <div><p className="font-semibold text-gray-900">Kigali North Collection</p><p className="text-xs text-gray-500">2026-04-20 14:00</p></div>
+                          <span className="text-emerald-600 font-medium">Completed</span>
+                       </li>
+                       <li className="flex items-center justify-between text-sm">
+                          <div><p className="font-semibold text-gray-900">Remera Sector Routine</p><p className="text-xs text-gray-500">2026-04-19 09:30</p></div>
+                          <span className="text-emerald-600 font-medium">Completed</span>
+                       </li>
+                       <li className="flex items-center justify-between text-sm">
+                          <div><p className="font-semibold text-gray-900">Gikondo Industrial</p><p className="text-xs text-gray-500">2026-04-18 11:15</p></div>
+                          <span className="text-emerald-600 font-medium">Completed</span>
+                       </li>
+                    </ul>
+                 </div>
+              </div>
+           </div>
+        )}
+
+        {actionDriver && actionType === 'assign' && (
+           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setActionType(null)}>
+              <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-xl" onClick={e => e.stopPropagation()}>
+                 <div className="p-6 border-b border-gray-100 flex justify-between items-center">
+                    <h2 className="text-lg font-bold text-gray-900">Assign Task to {actionDriver.fullName}</h2>
+                    <button onClick={() => setActionType(null)} className="text-gray-400 hover:text-gray-600">&times;</button>
+                 </div>
+                 <div className="p-6 space-y-4">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Select Location</label>
+                      <select className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none">
+                         <option>Gikondo Industrial</option>
+                         <option>Kimironko Market</option>
+                         <option>Nyabugogo Station</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Priority</label>
+                      <select className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none">
+                         <option>Normal</option>
+                         <option>Urgent</option>
+                      </select>
+                    </div>
+                    <button onClick={() => { alert('Task assigned successfully!'); setActionType(null); }} className="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700">Assign Driver</button>
+                 </div>
+              </div>
+           </div>
+        )}
+
         </div>
       </div>
     </div>

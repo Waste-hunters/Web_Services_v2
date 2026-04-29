@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 
 interface SidebarProps {
-  role: 'company' | 'district';
+  role: 'company' | 'district' | 'admin';
 }
 
 export default function Sidebar({ role }: SidebarProps) {
@@ -30,13 +30,18 @@ export default function Sidebar({ role }: SidebarProps) {
     { name: 'Reports',    icon: BarChart2,       href: '/district/reports' },
   ];
 
-  const supportItems = [
-    { name: 'Settings',  icon: Settings,      href: '#' },
-    { name: 'Feedback',  icon: MessageSquare, href: '#' },
-    { name: 'Help',      icon: HelpCircle,    href: '#' },
+  const adminMenuItems = [
+    { name: 'Dashboard',  icon: LayoutDashboard, href: '/admin' },
+    { name: 'Manage Users', icon: Users,         href: '/admin/users' },
+    { name: 'Manage Areas', icon: Map,           href: '/admin/areas' },
+    { name: 'System Settings', icon: Settings,   href: '/admin/settings' },
   ];
 
-  const menuItems = role === 'company' ? companyMenuItems : districtMenuItems;
+  const supportItems = [
+    { name: 'Settings',  icon: Settings,      href: role === 'district' ? '/district/settings' : '#' }
+  ];
+
+  const menuItems = role === 'admin' ? adminMenuItems : (role === 'company' ? companyMenuItems : districtMenuItems);
 
   const handleLogout = () => {
     localStorage.removeItem('greeniq_token');
@@ -98,14 +103,14 @@ export default function Sidebar({ role }: SidebarProps) {
         <div className="px-3 pb-4">
           <div className="flex items-center gap-3 px-2 py-3">
             <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
-              {role === 'company' ? 'WC' : 'DA'}
+              {role === 'admin' ? 'AD' : (role === 'company' ? 'WC' : 'DA')}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-white text-xs font-semibold truncate">
-                {role === 'company' ? 'Waste Company' : 'District Admin'}
+                {role === 'admin' ? 'System Admin' : (role === 'company' ? 'Waste Company' : 'District Admin')}
               </p>
               <p className="text-white/40 text-xs truncate">
-                {role === 'company' ? 'company@greeniq.rw' : 'district@greeniq.rw'}
+                {role === 'admin' ? 'admin@greeniq.rw' : (role === 'company' ? 'company@greeniq.rw' : 'district@greeniq.rw')}
               </p>
             </div>
           </div>

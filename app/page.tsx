@@ -51,13 +51,20 @@ export default function Home() {
       // Store token
       localStorage.setItem('greeniq_token', data.token);
 
-      // Route based on user role
       const role = data.user?.userRole;
-      if (role === 'district') {
-        localStorage.setItem('greeniq_role', 'district');
+      localStorage.setItem('greeniq_role', role || 'unknown');
+
+      if (data.user?.isGeneratedPassword) {
+        router.push('/auth/change-password');
+        return;
+      }
+
+      // Route based on user role
+      if (role === 'admin') {
+        router.push('/admin');
+      } else if (role === 'district') {
         router.push('/district');
       } else if (role === 'company') {
-        localStorage.setItem('greeniq_role', 'company');
         router.push('/company');
       } else {
         // Default routing based on email domain for demo
@@ -168,7 +175,7 @@ export default function Home() {
 
             <p className="text-center text-xs text-gray-400 mt-5">
               Don&apos;t have an account?{' '}
-              <a href="#" className="font-semibold text-gray-800 hover:text-emerald-600 transition-colors">
+              <a href="/contact" className="font-semibold text-gray-800 hover:text-emerald-600 transition-colors">
                 Contact Admin
               </a>
             </p>

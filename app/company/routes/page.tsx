@@ -6,8 +6,10 @@ import StatsCard from '@/components/StatsCard';
 
 export default function RoutesPage() {
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newRouteName, setNewRouteName] = useState('');
 
-  const routes = [
+  const [routes, setRoutes] = useState([
     {
       id: 'RT-001', name: 'North Circuit', driver: 'Jean Mugabo', truck: 'RW-001-A',
       status: 'active', stops: 8, distance: '24.5 km', duration: '3h 15m', completed: 5, efficiency: 92,
@@ -33,7 +35,19 @@ export default function RoutesPage() {
       status: 'pending', stops: 5, distance: '14.7 km', duration: '2h 00m', completed: 0, efficiency: 0,
       locations: ['Nyagatare', 'Rubavu', 'Karongi', 'Rusizi', 'Nyamasheke'],
     },
-  ];
+  ]);
+
+  const handleCreateRoute = () => {
+     if (!newRouteName) return;
+     const newRoute = {
+        id: `RT-00${routes.length + 1}`, name: newRouteName, driver: 'Unassigned', truck: 'N/A',
+        status: 'pending', stops: 0, distance: '0.0 km', duration: '0h 00m', completed: 0, efficiency: 0,
+        locations: []
+     };
+     setRoutes([newRoute, ...routes]);
+     setShowCreateModal(false);
+     setNewRouteName('');
+  };
 
   const statusStyle = (status: string) => {
     switch (status) {
@@ -160,10 +174,29 @@ export default function RoutesPage() {
         </div>
 
         <div className="mt-5">
-          <button className="w-full py-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-emerald-400 hover:bg-emerald-50 transition-all text-gray-500 hover:text-emerald-700 font-medium text-sm">
+          <button onClick={() => setShowCreateModal(true)} className="w-full py-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-emerald-400 hover:bg-emerald-50 transition-all text-gray-500 hover:text-emerald-700 font-medium text-sm">
             + Create New Route
           </button>
         </div>
+
+        {showCreateModal && (
+           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowCreateModal(false)}>
+              <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-xl" onClick={e => e.stopPropagation()}>
+                 <div className="p-6 border-b border-gray-100 flex justify-between items-center">
+                    <h2 className="text-lg font-bold text-gray-900">Create New Route</h2>
+                    <button onClick={() => setShowCreateModal(false)} className="text-gray-400 hover:text-gray-600">&times;</button>
+                 </div>
+                 <div className="p-6 space-y-4">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Route Name</label>
+                      <input type="text" value={newRouteName} onChange={e => setNewRouteName(e.target.value)} placeholder="E.g. Central Business District" className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none" />
+                    </div>
+                    <button onClick={handleCreateRoute} className="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700">Create Route</button>
+                 </div>
+              </div>
+           </div>
+        )}
+
         </div>
       </div>
     </div>
