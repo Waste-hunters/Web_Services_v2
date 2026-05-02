@@ -1,50 +1,112 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
-import { MapPin, Plus, X } from 'lucide-react';
-
-interface BinArea {
-  id: string;
-  name: string;
-  location: string;
-  totalBins: number;
-  assignedCompany: string;
-  status: 'active' | 'inactive';
-  avgFillLevel: number;
-}
-
-const DEMO_AREAS: BinArea[] = [
-  { id: 'AREA-001', name: 'Kimironko Market Zone', location: 'Kimironko, Kigali', totalBins: 48, assignedCompany: 'EcoClean Rwanda', status: 'active', avgFillLevel: 85 },
-  { id: 'AREA-002', name: 'Gikondo Industrial', location: 'Gikondo, Kigali', totalBins: 52, assignedCompany: 'Waste Masters', status: 'active', avgFillLevel: 91 },
-  { id: 'AREA-003', name: 'Remera Commercial', location: 'Remera, Kigali', totalBins: 36, assignedCompany: 'Green Solutions', status: 'active', avgFillLevel: 72 },
-  { id: 'AREA-004', name: 'Nyabugogo Transport Hub', location: 'Nyabugogo, Kigali', totalBins: 41, assignedCompany: 'EcoClean Rwanda', status: 'active', avgFillLevel: 68 },
-  { id: 'AREA-005', name: 'Kacyiru Government', location: 'Kacyiru, Kigali', totalBins: 28, assignedCompany: 'Green Solutions', status: 'active', avgFillLevel: 45 },
-  { id: 'AREA-006', name: 'Kicukiro Residential', location: 'Kicukiro, Kigali', totalBins: 33, assignedCompany: 'City Clean Co', status: 'inactive', avgFillLevel: 38 },
-];
+import { Search, X, Plus, MapPin, Edit2, Trash2 } from 'lucide-react';
+import { getAllBinAreas, createBinArea, updateBinArea, deleteBinArea } from '@/lib/api';
+import type { BinArea } from '@/lib/api';
 
 export default function AdminAreasPage() {
-  const [areas, setAreas] = useState<BinArea[]>(DEMO_AREAS);
+  const [areas, setAreas] = useState<BinArea[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterDistrict, setFilterDistrict] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
-  const [detailArea, setDetailArea] = useState<BinArea | null>(null);
+  const [editArea, setEditArea] = useState<BinArea | null>(null);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
-  const fillBarColor = (level: number) => {
-    if (level >= 80) return 'bg-rose-500';
-    if (level >= 60) return 'bg-amber-400';
-    return 'bg-emerald-500';
+  const fetchAreas = async () => {
+    try {
+      setLoading(true);
+      const token = localStorage.getItem('greeniq_token');
+      if (!token) return;
+
+      const params: any = { page, limit: 20 };
+      if (filterDistrict !== 'all') params.district = filterDistrict;
+
+      const data = await getAllBinAreas(token, params);
+      setAreas(data.binAreas);
+      setTotal(data.total);
+    } catch (error) {
+      console.error('Error fetching areas:', error);
+      alert('Failed to load bin areas');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const fillTextColor = (level: number) => {
-    if (level >= 80) return 'text-rose-600';
-    if (level >= 60) return 'text-amber-500';
-    return 'text-emerald-600';
+  useEffect(() => {
+    fetchAreas();
+  }, [page, filterDistrict]);
+
+  const filtered = areas.filter(a =>
+    a.areaName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    a.sector.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    
+    try {
+      const token = localStorage.getItem('greeniq_token');
+      if (!token) return;
+
+      await createBinArea(token, {
+        areaName: formData.get('areaName') as string,
+        district: formData.get('district') as string,
+        sector: formData.get('sector') as string,
+        description: formData.get('description') as string,
+      });
+
+      alert('Bin area created successfully!');
+      setShowAddModal(false);
+      fetchAreas();
+    } catch (error: any) {
+      alert('Error: ' + error.message);
+    }
   };
 
-  const totalBins = areas.reduce((s, a) => s + a.totalBins, 0);
-  const activeAreas = areas.filter(a => a.status === 'active').length;
+  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editArea) return;
 
-  const addArea = (a: BinArea) => { setAreas(prev => [a, ...prev]); setShowAddModal(false); };
+    const formData = new FormData(e.currentTarget);
+    
+    try {
+      const token = localStorage.getItem('greeniq_token');
+      if (!token) return;
+
+      await updateBinArea(token, editArea._id, {
+        areaName: formData.get('areaName') as string,
+        description: formData.get('description') as string,
+        isActive: formData.get('isActive') === 'true',
+      });
+
+      alert('Bin area updated successfully!');
+      setEditArea(null);
+      fetchAreas();
+    } catch (error: any) {
+      alert('Error: ' + error.message);
+    }
+  };
+
+  const handleDelete = async (id: string, name: string) => {
+    if (!confirm(`Are you sure you want to delete "${name}"?`)) return;
+
+    try {
+      const token = localStorage.getItem('greeniq_token');
+      if (!token) return;
+
+      await deleteBinArea(token, id);
+      alert('Bin area deleted successfully!');
+      fetchAreas();
+    } catch (error: any) {
+      alert('Error: ' + error.message);
+    }
+  };
 
   return (
     <div className="h-screen bg-[#0d2b1e] flex overflow-hidden">
@@ -55,73 +117,106 @@ export default function AdminAreasPage() {
           <div className="flex items-center justify-between mb-8">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Bin Area Management</h1>
-              <p className="text-sm text-gray-500 mt-0.5">Manage collection zones and bin deployments</p>
+              <p className="text-sm text-gray-500 mt-0.5">Manage bin collection areas and zones</p>
             </div>
             <button onClick={() => setShowAddModal(true)} className="flex items-center gap-2 px-4 py-2 bg-[#0d2b1e] text-white rounded-lg text-sm font-medium hover:bg-[#1a3d2b] transition-colors">
-              <Plus className="w-4 h-4" /> Add Area
+              <Plus className="w-4 h-4" /> Add Bin Area
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
-            <StatsCard title="Total Areas" value={areas.length.toString()} change="+3" positive={true} />
-            <StatsCard title="Active Areas" value={activeAreas.toString()} change="+2" positive={true} />
-            <StatsCard title="Total Bins" value={totalBins.toString()} change="+12" positive={true} />
-            <StatsCard title="Avg Fill Level" value={`${Math.round(areas.reduce((s, a) => s + a.avgFillLevel, 0) / areas.length)}%`} change="+5%" positive={false} />
+            <StatsCard title="Total Areas" value={total.toString()} change="+3" positive={true} />
+            <StatsCard title="Active Areas" value={areas.filter(a => a.isActive).length.toString()} change="+2" positive={true} />
+            <StatsCard title="Districts" value={[...new Set(areas.map(a => a.district))].length.toString()} change="0" positive={true} />
+            <StatsCard title="Sectors" value={[...new Set(areas.map(a => a.sector))].length.toString()} change="+1" positive={true} />
           </div>
 
-          {/* Area Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {areas.map(area => (
-              <div key={area.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center"><MapPin className="w-5 h-5 text-emerald-600" /></div>
-                    <div>
-                      <h3 className="font-semibold text-gray-900">{area.name}</h3>
-                      <p className="text-xs text-gray-500">{area.location} · {area.id}</p>
-                    </div>
-                  </div>
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${area.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>{area.status}</span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-3 mb-4 p-3 bg-gray-50 rounded-lg">
-                  <div className="text-center"><p className="text-lg font-bold text-gray-900">{area.totalBins}</p><p className="text-xs text-gray-500">Bins</p></div>
-                  <div className="text-center"><p className={`text-lg font-bold ${fillTextColor(area.avgFillLevel)}`}>{area.avgFillLevel}%</p><p className="text-xs text-gray-500">Fill Level</p></div>
-                  <div className="text-center"><p className="text-sm font-semibold text-gray-900">{area.assignedCompany}</p><p className="text-xs text-gray-500">Company</p></div>
-                </div>
-
-                <div className="mb-4">
-                  <div className="w-full bg-gray-100 rounded-full h-1.5">
-                    <div className={`h-1.5 rounded-full ${fillBarColor(area.avgFillLevel)}`} style={{ width: `${area.avgFillLevel}%` }} />
-                  </div>
-                </div>
-
-                <div className="flex gap-2">
-                  <button onClick={() => setDetailArea(area)} className="flex-1 py-2 px-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium text-gray-700">View Details</button>
-                  <button className="flex-1 py-2 px-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-xs font-medium">Edit Area</button>
-                </div>
+          {/* Filters */}
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 mb-5">
+            <div className="flex flex-col md:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input type="text" placeholder="Search by area name or sector..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
+                  className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
-            ))}
+              <select value={filterDistrict} onChange={e => setFilterDistrict(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white">
+                <option value="all">All Districts</option>
+                <option value="Kigali">Kigali</option>
+                <option value="Musanze">Musanze</option>
+                <option value="Rubavu">Rubavu</option>
+              </select>
+            </div>
           </div>
 
-          {/* Detail Modal */}
-          {detailArea && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setDetailArea(null)}>
-              <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-                <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
-                  <h2 className="text-lg font-bold text-gray-900">{detailArea.name}</h2>
-                  <button onClick={() => setDetailArea(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
-                </div>
-                <div className="p-6 space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500 mb-1">Location</p><p className="font-semibold text-gray-900">{detailArea.location}</p></div>
-                    <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500 mb-1">Total Bins</p><p className="font-semibold text-gray-900">{detailArea.totalBins}</p></div>
-                    <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500 mb-1">Avg Fill Level</p><p className={`font-semibold ${fillTextColor(detailArea.avgFillLevel)}`}>{detailArea.avgFillLevel}%</p></div>
-                    <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500 mb-1">Assigned Company</p><p className="font-semibold text-gray-900">{detailArea.assignedCompany}</p></div>
-                  </div>
-                  <div className="pt-2 border-t border-gray-100"><button onClick={() => setDetailArea(null)} className="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 transition-colors">Close</button></div>
-                </div>
+          {/* Table */}
+          {loading ? (
+            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
+              <div className="inline-block w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+              <p className="text-gray-500 mt-4">Loading bin areas...</p>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
+              <MapPin className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+              <p className="text-gray-500">No bin areas found</p>
+            </div>
+          ) : (
+            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                      {['Area Name', 'District', 'Sector', 'Description', 'Status', 'Actions'].map(h => (
+                        <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {filtered.map(area => (
+                      <tr key={area._id} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700">
+                              <MapPin className="w-4 h-4" />
+                            </div>
+                            <p className="text-sm font-semibold text-gray-900">{area.areaName}</p>
+                          </div>
+                        </td>
+                        <td className="px-5 py-3.5 text-sm text-gray-700">{area.district}</td>
+                        <td className="px-5 py-3.5 text-sm text-gray-700">{area.sector}</td>
+                        <td className="px-5 py-3.5 text-sm text-gray-500 max-w-xs truncate">{area.description || 'No description'}</td>
+                        <td className="px-5 py-3.5">
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${area.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                            {area.isActive ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="flex gap-2">
+                            <button onClick={() => setEditArea(area)} className="text-emerald-600 hover:text-emerald-700 text-sm font-medium flex items-center gap-1">
+                              <Edit2 className="w-3.5 h-3.5" /> Edit
+                            </button>
+                            <button onClick={() => handleDelete(area._id, area.areaName)} className="text-rose-600 hover:text-rose-700 text-sm font-medium flex items-center gap-1">
+                              <Trash2 className="w-3.5 h-3.5" /> Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
+            </div>
+          )}
+
+          {/* Pagination */}
+          {total > 20 && (
+            <div className="flex justify-center gap-2 mt-6">
+              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                Previous
+              </button>
+              <span className="px-4 py-2 text-sm text-gray-700">Page {page} of {Math.ceil(total / 20)}</span>
+              <button onClick={() => setPage(p => p + 1)} disabled={page >= Math.ceil(total / 20)} className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                Next
+              </button>
             </div>
           )}
 
@@ -133,18 +228,64 @@ export default function AdminAreasPage() {
                   <h3 className="text-lg font-bold text-gray-900">Add New Bin Area</h3>
                   <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
                 </div>
-                <form onSubmit={e => { e.preventDefault(); const fd = new FormData(e.currentTarget); addArea({ id: `AREA-${Date.now().toString().slice(-3)}`, name: fd.get('name') as string, location: fd.get('location') as string, totalBins: parseInt(fd.get('bins') as string) || 0, assignedCompany: fd.get('company') as string, status: 'active', avgFillLevel: 0 }); }} className="p-6 space-y-4">
-                  <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Area Name</label><input name="name" required placeholder="e.g. Kimironko Market Zone" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
-                  <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Location</label><input name="location" required placeholder="e.g. Kimironko, Kigali" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
-                  <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Number of Bins</label><input name="bins" type="number" required placeholder="e.g. 24" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
-                  <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Assigned Company</label>
-                    <select name="company" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white">
-                      <option>EcoClean Rwanda</option><option>Green Solutions</option><option>Waste Masters</option><option>City Clean Co</option><option>Rapid Waste</option>
+                <form onSubmit={handleCreate} className="p-6 space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Area Name</label>
+                    <input name="areaName" required placeholder="e.g., Kimironko Zone A" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">District</label>
+                    <select name="district" required className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white">
+                      <option value="">Select District</option>
+                      <option value="Kigali">Kigali</option>
+                      <option value="Musanze">Musanze</option>
+                      <option value="Rubavu">Rubavu</option>
                     </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Sector</label>
+                    <input name="sector" required placeholder="e.g., Kimironko" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Description (Optional)</label>
+                    <textarea name="description" rows={3} placeholder="Describe this bin area..." className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white resize-none"></textarea>
                   </div>
                   <div className="flex gap-3 pt-2">
                     <button type="button" onClick={() => setShowAddModal(false)} className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
-                    <button type="submit" className="flex-1 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700">Add Area</button>
+                    <button type="submit" className="flex-1 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700">Create Area</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* Edit Modal */}
+          {editArea && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setEditArea(null)}>
+              <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+                <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
+                  <h3 className="text-lg font-bold text-gray-900">Edit Bin Area</h3>
+                  <button onClick={() => setEditArea(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+                </div>
+                <form onSubmit={handleUpdate} className="p-6 space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Area Name</label>
+                    <input name="areaName" required defaultValue={editArea.areaName} className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Description</label>
+                    <textarea name="description" rows={3} defaultValue={editArea.description} className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white resize-none"></textarea>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Status</label>
+                    <select name="isActive" defaultValue={editArea.isActive ? 'true' : 'false'} className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white">
+                      <option value="true">Active</option>
+                      <option value="false">Inactive</option>
+                    </select>
+                  </div>
+                  <div className="flex gap-3 pt-2">
+                    <button type="button" onClick={() => setEditArea(null)} className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+                    <button type="submit" className="flex-1 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700">Update Area</button>
                   </div>
                 </form>
               </div>
