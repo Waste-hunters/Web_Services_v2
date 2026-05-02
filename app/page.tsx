@@ -58,13 +58,13 @@ export default function HomePage() {
           <div className="hidden md:flex items-center gap-3">
             <Link
               href="/contact"
-              className="px-6 py-2.5 bg-[#e3f4d7] hover:bg-[#d5ebc5] text-[#113222] text-[13px] font-bold rounded-full transition-colors"
+              className="px-6 py-2.5 bg-[#113222] hover:bg-[#1a4a33] text-white text-[13px] font-bold rounded-full transition-colors"
             >
-              Get in Touch
+              Get App
             </Link>
             <Link
               href="/auth/login"
-              className="px-6 py-2.5 bg-[#def0fc] hover:bg-[#cde5f9] text-[#113222] text-[13px] font-bold rounded-full transition-colors"
+              className="px-6 py-2.5 bg-[#113222] hover:bg-[#1a4a33] text-white text-[13px] font-bold rounded-full transition-colors"
             >
               Log In
             </Link>
@@ -95,10 +95,10 @@ export default function HomePage() {
               </a>
             ))}
             <div className="flex flex-col gap-2 mt-4">
-              <Link href="/contact" className="text-center py-3 bg-[#e3f4d7] text-[#113222] text-[14px] font-bold rounded-full">
-                Get in Touch
+              <Link href="/contact" className="text-center py-3 bg-[#113222] hover:bg-[#1a4a33] text-white text-[14px] font-bold rounded-full transition-colors">
+                Get App
               </Link>
-              <Link href="/auth/login" className="text-center py-3 bg-[#def0fc] text-[#113222] text-[14px] font-bold rounded-full">
+              <Link href="/auth/login" className="text-center py-3 bg-[#113222] hover:bg-[#1a4a33] text-white text-[14px] font-bold rounded-full transition-colors">
                 Log In
               </Link>
             </div>
@@ -136,7 +136,7 @@ export default function HomePage() {
             </p>
             <a
               href="#mission"
-              className="inline-block px-8 py-3.5 bg-[#dbe8b3] hover:bg-[#cde09b] text-[#113222] text-[15px] font-extrabold rounded-full transition-all hover:scale-105 shadow-sm"
+              className="inline-block px-8 py-3.5 bg-[#113222] hover:bg-[#1a4a33] text-white text-[15px] font-extrabold rounded-full transition-all hover:scale-105 shadow-sm"
             >
               Our Approach
             </a>
@@ -198,7 +198,7 @@ export default function HomePage() {
               </p>
               <Link
                 href="/contact"
-                className="inline-block px-8 py-3.5 bg-[#def0fc] hover:bg-[#cde5f9] text-[#113222] text-[15px] font-extrabold rounded-full transition-all"
+                className="inline-block px-8 py-3.5 bg-[#113222] hover:bg-[#1a4a33] text-white text-[15px] font-extrabold rounded-full transition-all"
               >
                 Learn More
               </Link>
