@@ -35,6 +35,7 @@ export default function Sidebar({ role }: SidebarProps) {
     { name: 'Dashboard',  icon: LayoutDashboard, href: '/admin' },
     { name: 'Manage Users', icon: Users,         href: '/admin/users' },
     { name: 'Manage Areas', icon: Map,           href: '/admin/areas' },
+    { name: 'Manage Bins',  icon: Cpu,           href: '/admin/bins' },
     { name: 'System Settings', icon: Settings,   href: '/admin/settings' },
   ];
 
