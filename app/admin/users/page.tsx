@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
 import { Search, X, Plus } from 'lucide-react';
+import { getAllUsers, createDistrictUser, createCompany, type User as ApiUser, type Company } from '@/lib/api';
 
 interface User {
   id: string;
@@ -15,29 +16,52 @@ interface User {
   lastLogin: string;
 }
 
-const DEMO_USERS: User[] = [
-  { id: 'USR-001', fullName: 'System Administrator', email: 'admin@greeniq.rw', role: 'admin', status: 'active', createdAt: '2025-01-15', lastLogin: '2026-04-30' },
-  { id: 'USR-002', fullName: 'Kigali District Admin', email: 'district@greeniq.rw', role: 'district', status: 'active', createdAt: '2025-03-10', lastLogin: '2026-04-29' },
-  { id: 'USR-003', fullName: 'EcoClean Rwanda', email: 'company@greeniq.rw', role: 'company', status: 'active', createdAt: '2025-04-01', lastLogin: '2026-04-28' },
-  { id: 'USR-004', fullName: 'Green Solutions', email: 'contact@greensolutions.rw', role: 'company', status: 'active', createdAt: '2025-04-15', lastLogin: '2026-04-27' },
-  { id: 'USR-005', fullName: 'Jean Mugabo', email: 'jean.mugabo@greeniq.rw', role: 'driver', status: 'active', createdAt: '2025-06-10', lastLogin: '2026-04-30' },
-  { id: 'USR-006', fullName: 'Marie Uwase', email: 'marie.uwase@greeniq.rw', role: 'driver', status: 'active', createdAt: '2025-06-15', lastLogin: '2026-04-29' },
-  { id: 'USR-007', fullName: 'Patrick Nkusi', email: 'patrick.nkusi@greeniq.rw', role: 'driver', status: 'inactive', createdAt: '2025-07-01', lastLogin: '2026-03-15' },
-  { id: 'USR-008', fullName: 'City Clean Co', email: 'support@cityclean.rw', role: 'company', status: 'suspended', createdAt: '2025-08-01', lastLogin: '2026-02-20' },
-];
-
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<User[]>(DEMO_USERS);
+  const [users, setUsers] = useState<User[]>([]);
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterRole, setFilterRole] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
   const [detailUser, setDetailUser] = useState<User | null>(null);
+  const [page, setPage] = useState(1);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const token = localStorage.getItem('greeniq_token');
+      if (!token) return;
+
+      const result = await getAllUsers(token, { page, limit: 20, role: filterRole !== 'all' ? filterRole : undefined });
+      
+      // Transform API users to UI format
+      const transformedUsers: User[] = result.users.map((u: ApiUser) => ({
+        id: u._id,
+        fullName: u.fullNames,
+        email: u.email,
+        role: u.userRole as User['role'],
+        status: u.isVerified ? 'active' : 'inactive',
+        createdAt: new Date(u.createdAt).toLocaleDateString(),
+        lastLogin: 'N/A'
+      }));
+
+      setUsers(transformedUsers);
+      setCompanies(result.companies || []);
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, [page, filterRole]);
 
   const filtered = users.filter(u => {
     const s = searchTerm.toLowerCase();
     const matchSearch = u.fullName.toLowerCase().includes(s) || u.email.toLowerCase().includes(s);
-    const matchRole = filterRole === 'all' || u.role === filterRole;
-    return matchSearch && matchRole;
+    return matchSearch;
   });
 
   const roleStyle = (r: string) => {
@@ -57,8 +81,6 @@ export default function AdminUsersPage() {
     setUsers(prev => prev.map(u => u.id === id ? { ...u, status: u.status === 'active' ? 'inactive' : 'active' } : u));
   };
 
-  const addUser = (u: User) => { setUsers(prev => [u, ...prev]); setShowAddModal(false); };
-
   return (
     <div className="h-screen bg-[#0d2b1e] flex overflow-hidden">
       <Sidebar role="admin" />
@@ -75,11 +97,12 @@ export default function AdminUsersPage() {
             </button>
           </div>
 
+          {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
-            <StatsCard title="Total Users" value={users.length.toString()} change="+12" positive={true} />
-            <StatsCard title="Active" value={users.filter(u => u.status === 'active').length.toString()} change="+8" positive={true} />
-            <StatsCard title="Companies" value={users.filter(u => u.role === 'company').length.toString()} change="+2" positive={true} />
-            <StatsCard title="Drivers" value={users.filter(u => u.role === 'driver').length.toString()} change="+3" positive={true} />
+            <StatsCard title="Total Users" value={loading ? '...' : users.length.toString()} change="+12" positive={true} />
+            <StatsCard title="Active" value={loading ? '...' : users.filter(u => u.status === 'active').length.toString()} change="+8" positive={true} />
+            <StatsCard title="Companies" value={loading ? '...' : companies.length.toString()} change="+2" positive={true} />
+            <StatsCard title="Districts" value={loading ? '...' : users.filter(u => u.role === 'district').length.toString()} change="+1" positive={true} />
           </div>
 
           {/* Filters */}
@@ -106,13 +129,17 @@ export default function AdminUsersPage() {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-100">
                   <tr>
-                    {['User', 'Email', 'Role', 'Status', 'Last Login', 'Actions'].map(h => (
+                    {['User', 'Email', 'Role', 'Status', 'Created', 'Actions'].map(h => (
                       <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {filtered.map(user => (
+                  {loading ? (
+                    <tr><td colSpan={6} className="px-5 py-8 text-center text-sm text-gray-400">Loading users...</td></tr>
+                  ) : filtered.length === 0 ? (
+                    <tr><td colSpan={6} className="px-5 py-8 text-center text-sm text-gray-400">No users found</td></tr>
+                  ) : filtered.map(user => (
                     <tr key={user.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
@@ -128,11 +155,10 @@ export default function AdminUsersPage() {
                       <td className="px-5 py-3.5 text-sm text-gray-700">{user.email}</td>
                       <td className="px-5 py-3.5"><span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${roleStyle(user.role)}`}>{user.role}</span></td>
                       <td className="px-5 py-3.5"><span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusStyle(user.status)}`}>{user.status}</span></td>
-                      <td className="px-5 py-3.5 text-sm text-gray-500">{user.lastLogin}</td>
+                      <td className="px-5 py-3.5 text-sm text-gray-500">{user.createdAt}</td>
                       <td className="px-5 py-3.5">
                         <div className="flex gap-2">
                           <button onClick={() => setDetailUser(user)} className="text-emerald-600 hover:text-emerald-700 text-sm font-medium">View</button>
-                          <button onClick={() => toggleStatus(user.id)} className="text-gray-400 hover:text-gray-600 text-sm font-medium">{user.status === 'active' ? 'Deactivate' : 'Activate'}</button>
                         </div>
                       </td>
                     </tr>
@@ -161,7 +187,7 @@ export default function AdminUsersPage() {
                     <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500 mb-1">Role</p><p className="font-semibold text-gray-900 capitalize">{detailUser.role}</p></div>
                     <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500 mb-1">Status</p><p className="font-semibold text-gray-900 capitalize">{detailUser.status}</p></div>
                     <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500 mb-1">Created</p><p className="font-semibold text-gray-900">{detailUser.createdAt}</p></div>
-                    <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500 mb-1">Last Login</p><p className="font-semibold text-gray-900">{detailUser.lastLogin}</p></div>
+                    <div className="bg-gray-50 rounded-lg p-3"><p className="text-xs text-gray-500 mb-1">User ID</p><p className="font-semibold text-gray-900">{detailUser.id}</p></div>
                   </div>
                   <div className="pt-2 border-t border-gray-100"><button onClick={() => setDetailUser(null)} className="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 transition-colors">Close</button></div>
                 </div>
@@ -170,27 +196,134 @@ export default function AdminUsersPage() {
           )}
 
           {/* Add Modal */}
-          {showAddModal && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowAddModal(false)}>
-              <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-                <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
-                  <h3 className="text-lg font-bold text-gray-900">Add New User</h3>
-                  <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
-                </div>
-                <form onSubmit={e => { e.preventDefault(); const fd = new FormData(e.currentTarget); addUser({ id: `USR-${Date.now().toString().slice(-3)}`, fullName: fd.get('name') as string, email: fd.get('email') as string, role: fd.get('role') as User['role'], status: 'active', createdAt: new Date().toISOString().split('T')[0], lastLogin: 'Never' }); }} className="p-6 space-y-4">
-                  <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Full Name</label><input name="name" required placeholder="John Doe" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
-                  <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Email</label><input name="email" type="email" required placeholder="user@greeniq.rw" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
-                  <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Role</label><select name="role" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white"><option value="company">Company</option><option value="district">District</option><option value="driver">Driver</option><option value="admin">Admin</option></select></div>
-                  <div className="flex gap-3 pt-2">
-                    <button type="button" onClick={() => setShowAddModal(false)} className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
-                    <button type="submit" className="flex-1 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700">Add User</button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          )}
+          {showAddModal && <AddUserModal onClose={() => setShowAddModal(false)} onSuccess={fetchUsers} />}
 
         </div>
+      </div>
+    </div>
+  );
+}
+
+function AddUserModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+  const [userType, setUserType] = useState<'district' | 'company'>('district');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [generatedPassword, setGeneratedPassword] = useState('');
+  const [formData, setFormData] = useState({
+    fullNames: '',
+    email: '',
+    phoneNumber: '',
+    userAddress: '',
+    companyName: '',
+    district: 'Kigali',
+    sector: '',
+    contactPersonalName: ''
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    setGeneratedPassword('');
+
+    try {
+      const token = localStorage.getItem('greeniq_token');
+      if (!token) {
+        setError('Not authenticated');
+        return;
+      }
+
+      let result;
+      if (userType === 'district') {
+        result = await createDistrictUser(token, {
+          fullNames: formData.fullNames,
+          email: formData.email,
+          phoneNumber: formData.phoneNumber,
+          userAddress: formData.userAddress
+        });
+      } else {
+        result = await createCompany(token, {
+          companyName: formData.companyName,
+          email: formData.email,
+          phoneNumber: formData.phoneNumber,
+          district: formData.district,
+          sector: formData.sector,
+          contactPersonalName: formData.contactPersonalName
+        });
+      }
+
+      setGeneratedPassword(result.autoGeneratedPassword);
+      setTimeout(() => {
+        onSuccess();
+        onClose();
+      }, 3000);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to create user');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+        <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
+          <h3 className="text-lg font-bold text-gray-900">Add New User</h3>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+        </div>
+
+        {generatedPassword ? (
+          <div className="p-6 space-y-4">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+              <p className="text-sm font-semibold text-emerald-900 mb-2">User Created Successfully!</p>
+              <p className="text-xs text-emerald-700 mb-3">Auto-generated password:</p>
+              <div className="bg-white rounded px-3 py-2 font-mono text-sm text-gray-900 border border-emerald-300">
+                {generatedPassword}
+              </div>
+              <p className="text-xs text-emerald-600 mt-2">Please save this password. It will not be shown again.</p>
+            </div>
+            <button onClick={onClose} className="w-full py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700">
+              Close
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            {error && <div className="p-3 bg-red-50 rounded-lg text-xs text-red-600">{error}</div>}
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">User Type</label>
+              <select value={userType} onChange={e => setUserType(e.target.value as 'district' | 'company')} className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white">
+                <option value="district">District User</option>
+                <option value="company">Company</option>
+              </select>
+            </div>
+
+            {userType === 'district' ? (
+              <>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Full Name</label><input value={formData.fullNames} onChange={e => setFormData(prev => ({ ...prev, fullNames: e.target.value }))} required placeholder="John Doe" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Email</label><input type="email" value={formData.email} onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))} required placeholder="user@greeniq.rw" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Phone Number</label><input value={formData.phoneNumber} onChange={e => setFormData(prev => ({ ...prev, phoneNumber: e.target.value }))} required placeholder="+250 788 123 456" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Address</label><input value={formData.userAddress} onChange={e => setFormData(prev => ({ ...prev, userAddress: e.target.value }))} required placeholder="Kigali, Rwanda" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+              </>
+            ) : (
+              <>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Company Name</label><input value={formData.companyName} onChange={e => setFormData(prev => ({ ...prev, companyName: e.target.value }))} required placeholder="EcoClean Rwanda" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Email</label><input type="email" value={formData.email} onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))} required placeholder="company@greeniq.rw" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Phone Number</label><input value={formData.phoneNumber} onChange={e => setFormData(prev => ({ ...prev, phoneNumber: e.target.value }))} required placeholder="+250 788 123 456" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">District</label><input value={formData.district} onChange={e => setFormData(prev => ({ ...prev, district: e.target.value }))} required placeholder="Kigali" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Sector</label><input value={formData.sector} onChange={e => setFormData(prev => ({ ...prev, sector: e.target.value }))} required placeholder="Kimironko" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Contact Person Name</label><input value={formData.contactPersonalName} onChange={e => setFormData(prev => ({ ...prev, contactPersonalName: e.target.value }))} required placeholder="John Doe" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+              </>
+            )}
+
+            <div className="flex gap-3 pt-2">
+              <button type="button" onClick={onClose} className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+              <button type="submit" disabled={loading} className="flex-1 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 disabled:opacity-50">
+                {loading ? 'Creating...' : 'Create User'}
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );
