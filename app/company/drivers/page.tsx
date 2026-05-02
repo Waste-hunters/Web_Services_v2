@@ -3,61 +3,42 @@
 import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
+import { getCompanyDrivers, addDriver, updateDriverStatus, type Driver } from '@/lib/api';
 
-interface Driver {
-  _id: string;
-  fullName: string;
-  truckPlate: string | null;
-  status: string;
-  phoneNumber: string;
-  email: string;
-  totalCollections: number;
-  rating: number;
-  licenseNumber: string;
+interface DriverUI extends Driver {
+  // UI-specific fields if needed
 }
 
 export default function DriversPage() {
   const [selectedDriver, setSelectedDriver] = useState<string | null>(null);
-  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [drivers, setDrivers] = useState<DriverUI[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [actionDriver, setActionDriver] = useState<Driver | null>(null);
+  const [actionDriver, setActionDriver] = useState<DriverUI | null>(null);
   const [actionType, setActionType] = useState<'assign' | 'history' | null>(null);
+  const [page, setPage] = useState(1);
 
   const fetchDrivers = async () => {
     try {
+      setLoading(true);
       const token = localStorage.getItem('greeniq_token');
-      if (!token || token.startsWith('demo_')) {
-        setDrivers([
-          { _id: '1', fullName: 'Jean Mugabo', truckPlate: 'RW-001-A', status: 'available', phoneNumber: '+250 788 123 456', email: 'jean.mugabo@greeniq.rw', totalCollections: 247, rating: 4.8, licenseNumber: 'RW-DL-001' },
-          { _id: '2', fullName: 'Marie Uwase', truckPlate: 'RW-002-B', status: 'on_route', phoneNumber: '+250 788 234 567', email: 'marie.uwase@greeniq.rw', totalCollections: 198, rating: 4.6, licenseNumber: 'RW-DL-002' },
-          { _id: '3', fullName: 'Patrick Nkusi', truckPlate: 'RW-003-C', status: 'available', phoneNumber: '+250 788 345 678', email: 'patrick.nkusi@greeniq.rw', totalCollections: 312, rating: 4.9, licenseNumber: 'RW-DL-003' },
-          { _id: '4', fullName: 'Grace Mukamana', truckPlate: 'RW-004-D', status: 'maintenance', phoneNumber: '+250 788 456 789', email: 'grace.mukamana@greeniq.rw', totalCollections: 156, rating: 4.5, licenseNumber: 'RW-DL-004' },
-          { _id: '5', fullName: 'Eric Habimana', truckPlate: 'RW-005-E', status: 'available', phoneNumber: '+250 788 567 890', email: 'eric.habimana@greeniq.rw', totalCollections: 289, rating: 4.7, licenseNumber: 'RW-DL-005' },
-        ]);
-        return;
-      }
+      if (!token) return;
 
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-      const res = await fetch(`${apiUrl}/api/drivers`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setDrivers(data.drivers);
-      }
-    } catch {
-      setDrivers([]);
+      const result = await getCompanyDrivers(token, undefined, page, 20);
+      setDrivers(result.drivers);
+    } catch (error) {
+      console.error('Error fetching drivers:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { fetchDrivers(); }, []);
+  useEffect(() => { fetchDrivers(); }, [page]);
 
   const statusStyle = (status: string) => {
     if (status === 'available') return 'bg-emerald-50 text-emerald-700';
     if (status === 'on_route' || status === 'on-route') return 'bg-blue-50 text-blue-700';
+    if (status === 'maintenance') return 'bg-yellow-50 text-yellow-700';
     return 'bg-gray-100 text-gray-500';
   };
 
@@ -239,31 +220,15 @@ function AddDriverModal({ onClose, onSuccess }: { onClose: () => void; onSuccess
 
     try {
       const token = localStorage.getItem('greeniq_token');
-      if (!token || token.startsWith('demo_')) {
-        // Demo mode — just close
-        setTimeout(onSuccess, 500);
+      if (!token) {
+        setError('Not authenticated');
         return;
       }
 
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-      const res = await fetch(`${apiUrl}/api/drivers`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(form)
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.message || 'Failed to add driver');
-        return;
-      }
-
+      await addDriver(token, form);
       onSuccess();
-    } catch {
-      setError('Failed to connect to server');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to add driver');
     } finally {
       setLoading(false);
     }
