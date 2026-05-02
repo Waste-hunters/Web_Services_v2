@@ -1,10 +1,11 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import Image from 'next/image';
 import {
   LayoutDashboard, Trash2, Users, Map,
   Globe, Building2, BarChart2,
-  Settings, MessageSquare, HelpCircle, Leaf, Cpu, LogOut,
+  Settings, Cpu, LogOut,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -73,9 +74,13 @@ export default function Sidebar({ role }: SidebarProps) {
 
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 py-5">
-          <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center shrink-0">
-            <Leaf className="w-4 h-4 text-white" />
-          </div>
+          <Image
+            src="/logo-white.png"
+            alt="GreenIQ"
+            width={40}
+            height={40}
+            className="shrink-0"
+          />
           <div>
             <span className="text-white font-bold text-base leading-none">GreenIQ</span>
             <p className="text-emerald-400 text-xs mt-0.5 capitalize">{role}</p>

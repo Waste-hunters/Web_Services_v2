@@ -16,7 +16,7 @@ function MiniBarChart({ positive }: { positive: boolean }) {
       {bars.map((h, i) => (
         <div
           key={i}
-          className={`w-1.5 rounded-sm ${positive ? 'bg-emerald-500' : 'bg-red-400'}`}
+          className={`w-1.5 rounded-sm ${positive ? 'bg-emerald-500' : 'bg-amber-400'}`}
           style={{ height: `${h}%`, opacity: i === bars.length - 1 ? 1 : 0.5 + i * 0.07 }}
         />
       ))}
@@ -36,9 +36,9 @@ export default function StatsCard({ title, value, change, positive, subtitle }: 
         {positive ? (
           <TrendingUp className="w-3 h-3 text-emerald-600" />
         ) : (
-          <TrendingDown className="w-3 h-3 text-red-500" />
+          <TrendingDown className="w-3 h-3 text-amber-500" />
         )}
-        <span className={`text-xs font-medium ${positive ? 'text-emerald-600' : 'text-red-500'}`}>
+        <span className={`text-xs font-medium ${positive ? 'text-emerald-600' : 'text-amber-500'}`}>
           {change}
         </span>
         <span className="text-xs text-gray-400">vs last month</span>

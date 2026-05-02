@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
-import { RefreshCw, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { RefreshCw, AlertTriangle, CheckCircle, Clock, X } from 'lucide-react';
 
 interface WasteTypeMetric {
   totalBins: number;
@@ -100,16 +100,16 @@ const WASTE_TYPES: { key: keyof SectorData; label: string; color: string }[] = [
 ];
 
 function fillBarColor(level: number) {
-  if (level >= 80) return 'bg-red-500';
-  if (level >= 60) return 'bg-orange-400';
-  if (level >= 40) return 'bg-yellow-400';
-  return 'bg-emerald-500';
+  if (level >= 80) return 'bg-rose-500';
+  if (level >= 60) return 'bg-amber-400';
+  if (level >= 40) return 'bg-emerald-400';
+  return 'bg-emerald-600';
 }
 
 function fillTextColor(level: number) {
-  if (level >= 80) return 'text-red-600';
-  if (level >= 60) return 'text-orange-500';
-  if (level >= 40) return 'text-yellow-600';
+  if (level >= 80) return 'text-rose-600';
+  if (level >= 60) return 'text-amber-500';
+  if (level >= 40) return 'text-emerald-500';
   return 'text-emerald-600';
 }
 
@@ -117,6 +117,7 @@ export default function SmartBinsPage() {
   const [sectors, setSectors] = useState<SectorData[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [detailSector, setDetailSector] = useState<SectorData | null>(null);
 
   const fetchData = async () => {
     setRefreshing(true);
@@ -284,7 +285,10 @@ export default function SmartBinsPage() {
                           Assign Company
                         </button>
                       ) : (
-                        <button className="w-full py-2 border border-gray-200 text-gray-600 rounded-lg text-xs font-medium hover:bg-gray-50 transition-colors">
+                        <button
+                          onClick={() => setDetailSector(sector)}
+                          className="w-full py-2 border border-gray-200 text-gray-600 rounded-lg text-xs font-medium hover:bg-gray-50 transition-colors"
+                        >
                           View Details
                         </button>
                       )}
@@ -292,6 +296,59 @@ export default function SmartBinsPage() {
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {/* Sector Detail Modal */}
+          {detailSector && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setDetailSector(null)}>
+              <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg" onClick={e => e.stopPropagation()}>
+                <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
+                  <h3 className="text-lg font-bold text-gray-900">{detailSector.sector} Sector — Detailed Breakdown</h3>
+                  <button onClick={() => setDetailSector(null)} className="text-gray-400 hover:text-gray-600">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="bg-gray-50 rounded-lg p-3 text-center">
+                      <p className="text-2xl font-bold text-gray-900">{detailSector.overallFillLevel}%</p>
+                      <p className="text-xs text-gray-500">Fill Level</p>
+                    </div>
+                    <div className="bg-gray-50 rounded-lg p-3 text-center">
+                      <p className="text-2xl font-bold text-gray-900">{detailSector.totalBins}</p>
+                      <p className="text-xs text-gray-500">Total Bins</p>
+                    </div>
+                    <div className="bg-gray-50 rounded-lg p-3 text-center">
+                      <p className="text-2xl font-bold text-gray-900">{detailSector.totalEstimatedWeight}t</p>
+                      <p className="text-xs text-gray-500">Est. Weight</p>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Per Waste Type</p>
+                    <div className="space-y-2">
+                      {WASTE_TYPES.map(wt => {
+                        const metric = detailSector[wt.key] as WasteTypeMetric;
+                        return (
+                          <div key={wt.key} className="flex items-center gap-3">
+                            <div className={`w-3 h-3 rounded-full shrink-0 ${wt.color}`} />
+                            <span className="text-xs text-gray-600 w-32 shrink-0">{wt.label}</span>
+                            <div className="flex-1 bg-gray-100 rounded-full h-2">
+                              <div className={`h-2 rounded-full ${wt.color}`} style={{ width: `${metric.avgFillLevel}%` }} />
+                            </div>
+                            <span className="text-xs font-medium text-gray-700 w-10 text-right">{metric.avgFillLevel}%</span>
+                            <span className="text-xs text-gray-400 w-14 text-right">{metric.estimatedWeight}t</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-gray-100 flex gap-3">
+                    <button onClick={() => setDetailSector(null)} className="flex-1 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">Close</button>
+                    <button className="flex-1 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 transition-colors">Assign Company</button>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>

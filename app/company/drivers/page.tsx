@@ -200,7 +200,7 @@ export default function DriversPage() {
                  <div className="p-6 space-y-4">
                     <div>
                       <label className="block text-xs font-medium text-gray-600 mb-1">Select Location</label>
-                      <select className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none">
+                      <select className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none text-gray-900 bg-white">
                          <option>Gikondo Industrial</option>
                          <option>Kimironko Market</option>
                          <option>Nyabugogo Station</option>
@@ -208,7 +208,7 @@ export default function DriversPage() {
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-600 mb-1">Priority</label>
-                      <select className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none">
+                      <select className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none text-gray-900 bg-white">
                          <option>Normal</option>
                          <option>Urgent</option>
                       </select>

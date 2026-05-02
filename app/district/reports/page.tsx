@@ -123,7 +123,7 @@ export default function ReportsPage() {
              <select 
                value={sortOrder} 
                onChange={(e) => setSortOrder(e.target.value)}
-               className="text-sm border border-gray-200 rounded-lg px-2 py-1 outline-none cursor-pointer"
+               className="text-sm border border-gray-200 rounded-lg px-2 py-1 outline-none cursor-pointer text-gray-900 bg-white"
              >
                 <option value="newest">Sort by: Newest</option>
                 <option value="oldest">Sort by: Oldest</option>

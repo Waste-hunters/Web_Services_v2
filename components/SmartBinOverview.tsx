@@ -18,28 +18,28 @@ interface SmartBinOverviewProps {
 
 export default function SmartBinOverview({ sectors, loading }: SmartBinOverviewProps) {
   const fillColor = (level: number) => {
-    if (level >= 80) return 'bg-red-500';
-    if (level >= 60) return 'bg-orange-400';
-    if (level >= 40) return 'bg-yellow-400';
-    return 'bg-emerald-500';
+    if (level >= 80) return 'bg-rose-500';
+    if (level >= 60) return 'bg-amber-400';
+    if (level >= 40) return 'bg-emerald-400';
+    return 'bg-emerald-600';
   };
 
   const fillTextColor = (level: number) => {
-    if (level >= 80) return 'text-red-600';
-    if (level >= 60) return 'text-orange-500';
-    if (level >= 40) return 'text-yellow-600';
+    if (level >= 80) return 'text-rose-600';
+    if (level >= 60) return 'text-amber-500';
+    if (level >= 40) return 'text-emerald-500';
     return 'text-emerald-600';
   };
 
   const statusIcon = (sector: Sector) => {
     if (sector.collectionAssigned) return <Clock className="w-4 h-4 text-blue-500" />;
-    if (sector.needsCollection) return <AlertTriangle className="w-4 h-4 text-red-500" />;
+    if (sector.needsCollection) return <AlertTriangle className="w-4 h-4 text-rose-500" />;
     return <CheckCircle className="w-4 h-4 text-emerald-500" />;
   };
 
   const statusLabel = (sector: Sector) => {
     if (sector.collectionAssigned) return { text: 'Assigned', bg: 'bg-blue-50 text-blue-700' };
-    if (sector.needsCollection) return { text: 'Needs Collection', bg: 'bg-red-50 text-red-700' };
+    if (sector.needsCollection) return { text: 'Needs Collection', bg: 'bg-rose-50 text-rose-700' };
     return { text: 'Normal', bg: 'bg-emerald-50 text-emerald-700' };
   };
 
@@ -62,11 +62,11 @@ export default function SmartBinOverview({ sectors, loading }: SmartBinOverviewP
         </div>
         <div className="flex items-center gap-3 text-xs">
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
+            <div className="w-2.5 h-2.5 rounded-full bg-rose-500" />
             <span className="text-gray-500">Critical (80%+)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-orange-400" />
+            <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
             <span className="text-gray-500">High (60-79%)</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -124,7 +124,7 @@ export default function SmartBinOverview({ sectors, loading }: SmartBinOverviewP
       {/* Summary footer */}
       <div className="grid grid-cols-3 divide-x divide-gray-100 border-t border-gray-100">
         <div className="text-center py-3">
-          <p className="text-lg font-bold text-red-500">
+          <p className="text-lg font-bold text-rose-500">
             {displaySectors.filter(s => s.needsCollection && !s.collectionAssigned).length}
           </p>
           <p className="text-xs text-gray-500">Urgent</p>

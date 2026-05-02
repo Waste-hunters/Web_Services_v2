@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, X } from 'lucide-react';
 
 export default function RegionsPage() {
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [detailRegion, setDetailRegion] = useState<any | null>(null);
 
   const regions = [
     {
@@ -169,7 +171,10 @@ export default function RegionsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 py-2 px-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium text-gray-700">
+                <button
+                  onClick={() => setDetailRegion(region)}
+                  className="flex-1 py-2 px-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium text-gray-700"
+                >
                   View Details
                 </button>
                 <button className="flex-1 py-2 px-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-xs font-medium">
@@ -179,6 +184,64 @@ export default function RegionsPage() {
             </div>
           ))}
         </div>
+
+        {/* Region Detail Modal */}
+        {detailRegion && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setDetailRegion(null)}>
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg" onClick={e => e.stopPropagation()}>
+              <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
+                <h3 className="text-lg font-bold text-gray-900">{detailRegion.name} — Details</h3>
+                <button onClick={() => setDetailRegion(null)} className="text-gray-400 hover:text-gray-600">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="p-6 space-y-4">
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="bg-gray-50 rounded-lg p-3 text-center">
+                    <p className="text-xl font-bold text-gray-900">{detailRegion.waste}t</p>
+                    <p className="text-xs text-gray-500">Total Waste</p>
+                  </div>
+                  <div className="bg-gray-50 rounded-lg p-3 text-center">
+                    <p className="text-xl font-bold text-gray-900">{detailRegion.collectionRate}%</p>
+                    <p className="text-xs text-gray-500">Collection Rate</p>
+                  </div>
+                  <div className="bg-gray-50 rounded-lg p-3 text-center">
+                    <p className="text-xl font-bold text-gray-900">{detailRegion.bins}</p>
+                    <p className="text-xs text-gray-500">Bins</p>
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between"><span className="text-gray-500">Population</span><span className="font-medium text-gray-900">{detailRegion.population.toLocaleString()}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-500">Area</span><span className="font-medium text-gray-900">{detailRegion.area}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-500">Last Collection</span><span className="font-medium text-gray-900">{detailRegion.lastCollection}</span></div>
+                </div>
+
+                <div>
+                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Active Companies</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {detailRegion.companies.map((c: string, i: number) => (
+                      <span key={i} className="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-md text-xs font-medium">{c}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Sectors ({detailRegion.sectors.length})</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {detailRegion.sectors.map((s: string, i: number) => (
+                      <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">{s}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-gray-100">
+                  <button onClick={() => setDetailRegion(null)} className="w-full py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
         </div>
       </div>
     </div>

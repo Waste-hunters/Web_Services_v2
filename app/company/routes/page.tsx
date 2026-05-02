@@ -189,7 +189,7 @@ export default function RoutesPage() {
                  <div className="p-6 space-y-4">
                     <div>
                       <label className="block text-xs font-medium text-gray-600 mb-1">Route Name</label>
-                      <input type="text" value={newRouteName} onChange={e => setNewRouteName(e.target.value)} placeholder="E.g. Central Business District" className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none" />
+                      <input type="text" value={newRouteName} onChange={e => setNewRouteName(e.target.value)} placeholder="E.g. Central Business District" className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none text-gray-900 bg-white" />
                     </div>
                     <button onClick={handleCreateRoute} className="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700">Create Route</button>
                  </div>

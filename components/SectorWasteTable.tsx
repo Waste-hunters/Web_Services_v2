@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle, Clock, ChevronDown, ChevronUp } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Clock, ChevronDown, ChevronUp, X } from 'lucide-react';
 
 interface Sector {
   sector: string;
@@ -22,6 +22,7 @@ export default function SectorWasteTable({ sectors, loading }: SectorWasteTableP
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [selectedSector, setSelectedSector] = useState<string | null>(null);
+  const [detailSector, setDetailSector] = useState<Sector | null>(null);
 
   const displaySectors = sectors.length > 0 ? sectors : [
     { sector: 'Kimironko', overallFillLevel: 85, totalBins: 48, totalEstimatedWeight: 24.5, needsCollection: true, collectionAssigned: false },
@@ -54,15 +55,28 @@ export default function SectorWasteTable({ sectors, loading }: SectorWasteTableP
   };
 
   const fillBg = (level: number) => {
-    if (level >= 80) return 'bg-red-100 text-red-700';
-    if (level >= 60) return 'bg-orange-100 text-orange-700';
-    if (level >= 40) return 'bg-yellow-100 text-yellow-700';
+    if (level >= 80) return 'bg-rose-100 text-rose-700';
+    if (level >= 60) return 'bg-amber-100 text-amber-700';
+    if (level >= 40) return 'bg-emerald-100 text-emerald-600';
     return 'bg-emerald-100 text-emerald-700';
+  };
+
+  const fillBarColor = (level: number) => {
+    if (level >= 80) return 'bg-rose-500';
+    if (level >= 60) return 'bg-amber-400';
+    if (level >= 40) return 'bg-emerald-400';
+    return 'bg-emerald-600';
   };
 
   const handleAssign = (sector: string) => {
     setSelectedSector(sector);
     setShowAssignModal(true);
+  };
+
+  const statusText = (sector: Sector) => {
+    if (sector.collectionAssigned) return 'Assigned';
+    if (sector.needsCollection) return 'Needs Collection';
+    return 'Normal';
   };
 
   return (
@@ -74,7 +88,7 @@ export default function SectorWasteTable({ sectors, loading }: SectorWasteTableP
             <p className="text-xs text-gray-500 mt-0.5">Aggregated from smart bins — click a sector to assign a company</p>
           </div>
           <div className="flex items-center gap-2 text-xs text-gray-500">
-            <span className="flex items-center gap-1"><AlertTriangle className="w-3 h-3 text-red-500" /> Needs collection</span>
+            <span className="flex items-center gap-1"><AlertTriangle className="w-3 h-3 text-rose-500" /> Needs collection</span>
             <span className="flex items-center gap-1"><Clock className="w-3 h-3 text-blue-500" /> Assigned</span>
             <span className="flex items-center gap-1"><CheckCircle className="w-3 h-3 text-emerald-500" /> Normal</span>
           </div>
@@ -123,11 +137,7 @@ export default function SectorWasteTable({ sectors, loading }: SectorWasteTableP
                     <div className="flex items-center gap-2">
                       <div className="w-20 bg-gray-100 rounded-full h-1.5">
                         <div
-                          className={`h-1.5 rounded-full ${
-                            sector.overallFillLevel >= 80 ? 'bg-red-500' :
-                            sector.overallFillLevel >= 60 ? 'bg-orange-400' :
-                            sector.overallFillLevel >= 40 ? 'bg-yellow-400' : 'bg-emerald-500'
-                          }`}
+                          className={`h-1.5 rounded-full ${fillBarColor(sector.overallFillLevel)}`}
                           style={{ width: `${sector.overallFillLevel}%` }}
                         />
                       </div>
@@ -144,7 +154,7 @@ export default function SectorWasteTable({ sectors, loading }: SectorWasteTableP
                         <Clock className="w-3.5 h-3.5" /> Assigned
                       </span>
                     ) : sector.needsCollection ? (
-                      <span className="flex items-center gap-1.5 text-xs text-red-600">
+                      <span className="flex items-center gap-1.5 text-xs text-rose-600">
                         <AlertTriangle className="w-3.5 h-3.5" /> Needs Collection
                       </span>
                     ) : (
@@ -162,7 +172,10 @@ export default function SectorWasteTable({ sectors, loading }: SectorWasteTableP
                         Assign Company
                       </button>
                     ) : (
-                      <button className="px-3 py-1.5 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium">
+                      <button
+                        onClick={() => setDetailSector(sector)}
+                        className="px-3 py-1.5 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium"
+                      >
                         View Details
                       </button>
                     )}
@@ -180,6 +193,62 @@ export default function SectorWasteTable({ sectors, loading }: SectorWasteTableP
           sector={selectedSector}
           onClose={() => { setShowAssignModal(false); setSelectedSector(null); }}
         />
+      )}
+
+      {/* View Details Modal */}
+      {detailSector && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setDetailSector(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+            <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
+              <h3 className="text-lg font-bold text-gray-900">{detailSector.sector} Sector Details</h3>
+              <button onClick={() => setDetailSector(null)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">Overall Fill Level</p>
+                  <p className="text-2xl font-bold text-gray-900">{detailSector.overallFillLevel}%</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">Total Bins</p>
+                  <p className="text-2xl font-bold text-gray-900">{detailSector.totalBins}</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">Estimated Weight</p>
+                  <p className="text-2xl font-bold text-gray-900">{detailSector.totalEstimatedWeight}t</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">Collection Status</p>
+                  <p className="text-lg font-bold text-gray-900">{statusText(detailSector)}</p>
+                </div>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Fill Level Breakdown</p>
+                <div className="w-full bg-gray-100 rounded-full h-3">
+                  <div
+                    className={`h-3 rounded-full transition-all ${fillBarColor(detailSector.overallFillLevel)}`}
+                    style={{ width: `${detailSector.overallFillLevel}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-xs text-gray-400 mt-1">
+                  <span>0%</span>
+                  <span>50%</span>
+                  <span>100%</span>
+                </div>
+              </div>
+              <div className="pt-2 border-t border-gray-100">
+                <button
+                  onClick={() => { setDetailSector(null); handleAssign(detailSector.sector); }}
+                  className="w-full py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 transition-colors"
+                >
+                  Assign Company for Collection
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );
@@ -250,7 +319,7 @@ function AssignCompanyModal({ sector, onClose }: { sector: string; onClose: () =
               <select
                 value={companyId}
                 onChange={(e) => setCompanyId(e.target.value)}
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-gray-900"
+                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-gray-900 bg-white"
               >
                 <option value="">Select a company...</option>
                 {companies.map(c => (
@@ -265,7 +334,7 @@ function AssignCompanyModal({ sector, onClose }: { sector: string; onClose: () =
                 type="datetime-local"
                 value={scheduledDate}
                 onChange={(e) => setScheduledDate(e.target.value)}
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-gray-900"
+                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-gray-900 bg-white"
               />
             </div>
 
@@ -274,7 +343,7 @@ function AssignCompanyModal({ sector, onClose }: { sector: string; onClose: () =
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-gray-900"
+                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-gray-900 bg-white"
               >
                 <option value="low">Low</option>
                 <option value="normal">Normal</option>
@@ -290,7 +359,7 @@ function AssignCompanyModal({ sector, onClose }: { sector: string; onClose: () =
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
                 placeholder="Special instructions for the company..."
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-gray-900 resize-none"
+                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-gray-900 resize-none bg-white"
               />
             </div>
 
