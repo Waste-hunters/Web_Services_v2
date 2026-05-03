@@ -1,9 +1,17 @@
 /**
  * GreenIQ Web Services API Client
  * Connects to the Green-IQ-backend REST API
+ * Demo mode: Uses local data when token starts with "demo_"
  */
 
+import * as DemoData from './demo-data';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+
+// Check if we're in demo mode
+function isDemoMode(token?: string): boolean {
+  return token?.startsWith('demo_') || false;
+}
 
 // Generic fetch wrapper with auth token support
 async function apiFetch<T>(
@@ -11,6 +19,11 @@ async function apiFetch<T>(
     options: RequestInit = {},
     token?: string
 ): Promise<T> {
+    // Demo mode - return mock data
+    if (isDemoMode(token)) {
+        return Promise.resolve({} as T);
+    }
+
     const headers: Record<string, string> = {
         'Content-Type': 'application/json',
         ...(options.headers as Record<string, string>),
@@ -85,6 +98,13 @@ export async function getAllUsers(token: string, params?: {
     page?: number;
     limit?: number;
 }) {
+    if (isDemoMode(token)) {
+        return {
+            users: DemoData.DEMO_USERS,
+            companies: DemoData.DEMO_COMPANIES,
+            total: DemoData.DEMO_USERS.length
+        };
+    }
     const query = new URLSearchParams(params as Record<string, string>);
     return apiFetch<{ users: User[]; companies: Company[]; total: number }>(
         `/api/admin/users?${query}`,
@@ -113,6 +133,12 @@ export async function getAllBinAreas(token: string, params?: {
     page?: number;
     limit?: number;
 }) {
+    if (isDemoMode(token)) {
+        return {
+            binAreas: DemoData.DEMO_BIN_AREAS,
+            total: DemoData.DEMO_BIN_AREAS.length
+        };
+    }
     const query = new URLSearchParams(params as Record<string, string>);
     return apiFetch<{ binAreas: BinArea[]; total: number }>(
         `/api/admin/bin-areas?${query}`,
@@ -143,6 +169,12 @@ export async function getAllCompanies(token: string, params?: {
     page?: number;
     limit?: number;
 }) {
+    if (isDemoMode(token)) {
+        return {
+            companies: DemoData.DEMO_COMPANIES,
+            total: DemoData.DEMO_COMPANIES.length
+        };
+    }
     const query = new URLSearchParams(params as Record<string, string>);
     return apiFetch<{ companies: Company[]; total: number }>(
         `/api/admin/companies?${query}`,
@@ -197,6 +229,12 @@ export async function getAllContacts(token: string, params?: {
     page?: number;
     limit?: number;
 }) {
+    if (isDemoMode(token)) {
+        return {
+            contacts: DemoData.DEMO_CONTACTS,
+            total: DemoData.DEMO_CONTACTS.length
+        };
+    }
     const query = new URLSearchParams(params as Record<string, string>);
     return apiFetch<{ contacts: Contact[]; total: number }>(
         `/api/admin/contacts?${query}`,
@@ -323,6 +361,9 @@ export async function getDistrictAnalytics(token: string, district = 'Kigali', d
 }
 
 export async function getAvailableCompanies(token: string, wasteType?: string) {
+    if (isDemoMode(token)) {
+        return { companies: DemoData.DEMO_COMPANIES };
+    }
     const params = wasteType ? `?wasteType=${wasteType}` : '';
     return apiFetch<{ companies: Company[] }>(`/api/district/available-companies${params}`, {}, token);
 }
@@ -351,6 +392,12 @@ export async function addSector(token: string, data: {
 }
 
 export async function getAllSectors(token: string, district?: string) {
+    if (isDemoMode(token)) {
+        return {
+            sectors: DemoData.DEMO_SECTORS,
+            total: DemoData.DEMO_SECTORS.length
+        };
+    }
     const params = district ? `?district=${district}` : '';
     return apiFetch<{ sectors: Sector[]; total: number }>(
         `/api/district/sectors/list${params}`,
@@ -426,6 +473,14 @@ export async function markBinAsCollected(token: string, binId: string) {
 // COMPANY PORTAL
 // ============================================================
 export async function getCompanyCollections(token: string, status?: string, page = 1, limit = 20) {
+    if (isDemoMode(token)) {
+        const filtered = status ? DemoData.DEMO_COLLECTIONS.filter(c => c.status === status) : DemoData.DEMO_COLLECTIONS;
+        return {
+            collections: filtered,
+            total: filtered.length,
+            stats: DemoData.DEMO_STATS.collections
+        };
+    }
     const params = new URLSearchParams({ page: page.toString(), limit: limit.toString() });
     if (status) params.append('status', status);
     return apiFetch<{ collections: WasteCollection[]; total: number; stats: CollectionStats }>(
@@ -468,6 +523,13 @@ export async function cancelCollection(token: string, collectionId: string, reas
 }
 
 export async function getCompanyDrivers(token: string, status?: string, page = 1, limit = 20) {
+    if (isDemoMode(token)) {
+        const filtered = status ? DemoData.DEMO_DRIVERS.filter(d => d.status === status) : DemoData.DEMO_DRIVERS;
+        return {
+            drivers: filtered,
+            total: filtered.length
+        };
+    }
     const params = new URLSearchParams({ page: page.toString(), limit: limit.toString() });
     if (status) params.append('status', status);
     return apiFetch<{ drivers: Driver[]; total: number }>(`/api/drivers?${params}`, {}, token);

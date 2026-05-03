@@ -1,0 +1,264 @@
+/**
+ * Demo Data for Pitch Presentation
+ * This file contains all demo data used when backend is not available
+ */
+
+// Demo credentials
+export const DEMO_CREDENTIALS = {
+  admin: { email: 'admin@greeniq.rw', password: 'password' },
+  district: { email: 'district@greeniq.rw', password: 'password' },
+  company: { email: 'company@greeniq.rw', password: 'password' }
+};
+
+// Demo Users
+export const DEMO_USERS = [
+  { _id: '1', fullNames: 'System Administrator', email: 'admin@greeniq.rw', userRole: 'admin', isVerified: true, createdAt: '2025-01-15' },
+  { _id: '2', fullNames: 'Kigali District Admin', email: 'district@greeniq.rw', userRole: 'district', isVerified: true, createdAt: '2025-03-10' },
+  { _id: '3', fullNames: 'EcoClean Rwanda', email: 'company@greeniq.rw', userRole: 'company', isVerified: true, createdAt: '2025-04-01' },
+  { _id: '4', fullNames: 'Green Solutions Ltd', email: 'green@solutions.rw', userRole: 'company', isVerified: true, createdAt: '2025-04-15' },
+];
+
+// Demo Companies
+export const DEMO_COMPANIES = [
+  {
+    _id: '1',
+    companyName: 'EcoClean Rwanda',
+    email: 'company@greeniq.rw',
+    phoneNumber: '+250 788 123 456',
+    companyAddress: { district: 'Kigali', sector: 'Kimironko' },
+    wasteTypeHandled: ['biodegradable', 'non_biodegradable', 'recyclable'],
+    isVerified: true
+  },
+  {
+    _id: '2',
+    companyName: 'Green Solutions Ltd',
+    email: 'green@solutions.rw',
+    phoneNumber: '+250 788 234 567',
+    companyAddress: { district: 'Kigali', sector: 'Gikondo' },
+    wasteTypeHandled: ['recyclable', 'non_biodegradable'],
+    isVerified: true
+  },
+  {
+    _id: '3',
+    companyName: 'City Clean Co',
+    email: 'contact@cityclean.rw',
+    phoneNumber: '+250 788 345 678',
+    companyAddress: { district: 'Kigali', sector: 'Remera' },
+    wasteTypeHandled: ['biodegradable', 'sewage'],
+    isVerified: true
+  }
+];
+
+// Demo Collections
+export const DEMO_COLLECTIONS = [
+  {
+    _id: '1',
+    sector: 'Kimironko',
+    driverId: { _id: '1', fullName: 'Jean Mugabo', truckPlate: 'RW-001-A' },
+    status: 'completed',
+    estimatedWeight: 3.8,
+    actualWeight: 3.6,
+    scheduledDate: '2026-05-02T08:30:00Z',
+    wasteType: 'mixed',
+    priority: 'normal',
+    notes: 'Regular collection'
+  },
+  {
+    _id: '2',
+    sector: 'Nyabugogo',
+    driverId: { _id: '2', fullName: 'Marie Uwase', truckPlate: 'RW-002-B' },
+    status: 'in_progress',
+    estimatedWeight: 2.1,
+    actualWeight: null,
+    scheduledDate: '2026-05-02T09:15:00Z',
+    wasteType: 'biodegradable',
+    priority: 'high',
+    notes: 'Market area'
+  },
+  {
+    _id: '3',
+    sector: 'Gikondo',
+    driverId: null,
+    status: 'assigned_to_company',
+    estimatedWeight: 4.2,
+    actualWeight: null,
+    scheduledDate: '2026-05-02T10:00:00Z',
+    wasteType: 'recyclable',
+    priority: 'normal',
+    notes: 'Industrial zone'
+  },
+  {
+    _id: '4',
+    sector: 'Remera',
+    driverId: { _id: '3', fullName: 'Eric Habimana', truckPlate: 'RW-005-E' },
+    status: 'completed',
+    estimatedWeight: 1.9,
+    actualWeight: 2.1,
+    scheduledDate: '2026-05-02T07:45:00Z',
+    wasteType: 'mixed',
+    priority: 'normal',
+    notes: ''
+  },
+  {
+    _id: '5',
+    sector: 'Kacyiru',
+    driverId: { _id: '1', fullName: 'Jean Mugabo', truckPlate: 'RW-001-A' },
+    status: 'completed',
+    estimatedWeight: 1.2,
+    actualWeight: 1.3,
+    scheduledDate: '2026-05-02T11:30:00Z',
+    wasteType: 'biodegradable',
+    priority: 'normal',
+    notes: 'Residential area'
+  }
+];
+
+// Demo Drivers
+export const DEMO_DRIVERS = [
+  {
+    _id: '1',
+    fullName: 'Jean Mugabo',
+    email: 'jean.mugabo@ecoclean.rw',
+    phoneNumber: '+250 788 123 456',
+    licenseNumber: 'RW-DL-001',
+    truckPlate: 'RW-001-A',
+    status: 'available',
+    totalCollections: 247,
+    rating: 4.8,
+    isActive: true
+  },
+  {
+    _id: '2',
+    fullName: 'Marie Uwase',
+    email: 'marie.uwase@ecoclean.rw',
+    phoneNumber: '+250 788 234 567',
+    licenseNumber: 'RW-DL-002',
+    truckPlate: 'RW-002-B',
+    status: 'on_route',
+    totalCollections: 198,
+    rating: 4.6,
+    isActive: true
+  },
+  {
+    _id: '3',
+    fullName: 'Patrick Nkusi',
+    email: 'patrick.nkusi@ecoclean.rw',
+    phoneNumber: '+250 788 345 678',
+    licenseNumber: 'RW-DL-003',
+    truckPlate: 'RW-003-C',
+    status: 'available',
+    totalCollections: 312,
+    rating: 4.9,
+    isActive: true
+  },
+  {
+    _id: '4',
+    fullName: 'Grace Mukamana',
+    email: 'grace.mukamana@ecoclean.rw',
+    phoneNumber: '+250 788 456 789',
+    licenseNumber: 'RW-DL-004',
+    truckPlate: 'RW-004-D',
+    status: 'maintenance',
+    totalCollections: 156,
+    rating: 4.5,
+    isActive: true
+  },
+  {
+    _id: '5',
+    fullName: 'Eric Habimana',
+    email: 'eric.habimana@ecoclean.rw',
+    phoneNumber: '+250 788 567 890',
+    licenseNumber: 'RW-DL-005',
+    truckPlate: 'RW-005-E',
+    status: 'available',
+    totalCollections: 289,
+    rating: 4.7,
+    isActive: true
+  }
+];
+
+// Demo Bin Areas
+export const DEMO_BIN_AREAS = [
+  {
+    _id: '1',
+    areaName: 'Kimironko Market',
+    district: 'Kigali',
+    sector: 'Kimironko',
+    description: 'Main market area with high waste generation',
+    isActive: true,
+    createdAt: '2025-01-10'
+  },
+  {
+    _id: '2',
+    areaName: 'Gikondo Industrial Zone',
+    district: 'Kigali',
+    sector: 'Gikondo',
+    description: 'Industrial area requiring regular collection',
+    isActive: true,
+    createdAt: '2025-02-15'
+  },
+  {
+    _id: '3',
+    areaName: 'Remera Residential',
+    district: 'Kigali',
+    sector: 'Remera',
+    description: 'High-density residential area',
+    isActive: true,
+    createdAt: '2025-03-20'
+  }
+];
+
+// Demo Sectors
+export const DEMO_SECTORS = [
+  { _id: '1', name: 'Kimironko', district: 'Kigali', description: 'Commercial and residential area', isActive: true },
+  { _id: '2', name: 'Gikondo', district: 'Kigali', description: 'Industrial zone', isActive: true },
+  { _id: '3', name: 'Remera', district: 'Kigali', description: 'Business district', isActive: true },
+  { _id: '4', name: 'Nyabugogo', district: 'Kigali', description: 'Transport hub and market', isActive: true },
+  { _id: '5', name: 'Kacyiru', district: 'Kigali', description: 'Government offices area', isActive: true },
+  { _id: '6', name: 'Kicukiro', district: 'Kigali', description: 'Residential area', isActive: true }
+];
+
+// Demo Contacts
+export const DEMO_CONTACTS = [
+  {
+    _id: '1',
+    name: 'John Doe',
+    email: 'john@example.com',
+    subject: 'Request for company account',
+    message: 'I would like to register my waste collection company.',
+    userRole: 'visitor',
+    status: 'pending',
+    priority: 'medium',
+    createdAt: '2026-05-01T10:30:00Z'
+  },
+  {
+    _id: '2',
+    name: 'Jane Smith',
+    email: 'jane@example.com',
+    subject: 'District access request',
+    message: 'Requesting access for Gasabo district management.',
+    userRole: 'visitor',
+    status: 'in_progress',
+    priority: 'high',
+    createdAt: '2026-05-01T14:20:00Z'
+  }
+];
+
+// Demo Stats
+export const DEMO_STATS = {
+  collections: {
+    total: 5,
+    completed: 3,
+    inProgress: 1,
+    pending: 1,
+    totalWeight: 13.2,
+    avgWeight: 2.64,
+    onTimeRate: 95
+  },
+  drivers: {
+    total: 5,
+    available: 3,
+    onRoute: 1,
+    offDuty: 1
+  }
+};

@@ -27,63 +27,25 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      // Demo credentials for testing without backend
-      if (email === 'district@greeniq.rw' && password === 'password') {
-        localStorage.setItem('greeniq_token', 'demo_district_token');
-        localStorage.setItem('greeniq_role', 'district');
-        router.push('/district');
-        return;
-      }
-      if (email === 'company@greeniq.rw' && password === 'password') {
-        localStorage.setItem('greeniq_token', 'demo_company_token');
-        localStorage.setItem('greeniq_role', 'company');
-        router.push('/company');
-        return;
-      }
+      // Demo mode - hardcoded credentials for pitch
+      const demoCredentials: Record<string, { role: string; route: string }> = {
+        'admin@greeniq.rw': { role: 'admin', route: '/admin' },
+        'district@greeniq.rw': { role: 'district', route: '/district' },
+        'company@greeniq.rw': { role: 'company', route: '/company' }
+      };
 
-      // Real API login
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-      const response = await fetch(`${apiUrl}/Login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.message || 'Invalid credentials');
+      if (demoCredentials[email] && password === 'password') {
+        const { role, route } = demoCredentials[email];
+        localStorage.setItem('greeniq_token', `demo_${role}_token`);
+        localStorage.setItem('greeniq_role', role);
+        router.push(route);
         return;
       }
 
-      // Store token
-      localStorage.setItem('greeniq_token', data.token);
-
-      const role = data.user?.userRole;
-      localStorage.setItem('greeniq_role', role || 'unknown');
-
-      if (data.user?.isGeneratedPassword) {
-        router.push('/auth/change-password');
-        return;
-      }
-
-      // Route based on user role
-      if (role === 'admin') {
-        router.push('/admin');
-      } else if (role === 'district') {
-        router.push('/district');
-      } else if (role === 'company') {
-        router.push('/company');
-      } else {
-        // Default routing based on email domain for demo
-        if (email.includes('district')) {
-          router.push('/district');
-        } else {
-          router.push('/company');
-        }
-      }
+      // If not demo credentials, show error
+      setError('Invalid credentials. Please use the provided demo accounts.');
     } catch {
-      setError('Unable to connect to server. Using demo mode — try district@greeniq.rw / password');
+      setError('Login failed. Please try again.');
     } finally {
       setLoading(false);
     }
