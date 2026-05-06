@@ -25,7 +25,7 @@ export default function DriversPage() {
       if (!token) return;
 
       const result = await getCompanyDrivers(token, undefined, page, 20);
-      setDrivers(result.drivers);
+      setDrivers(result.drivers as DriverUI[]);
     } catch (error) {
       console.error('Error fetching drivers:', error);
     } finally {
@@ -37,13 +37,13 @@ export default function DriversPage() {
 
   const statusStyle = (status: string) => {
     if (status === 'available') return 'bg-emerald-50 text-emerald-700';
-    if (status === 'on_route' || status === 'on-route') return 'bg-blue-50 text-blue-700';
+    if (status === 'on_route') return 'bg-blue-50 text-blue-700';
     if (status === 'maintenance') return 'bg-yellow-50 text-yellow-700';
     return 'bg-gray-100 text-gray-500';
   };
 
   const availableCount = drivers.filter((d) => d.status === 'available').length;
-  const onRouteCount = drivers.filter((d) => d.status === 'on_route' || d.status === 'on-route').length;
+  const onRouteCount = drivers.filter((d) => d.status === 'on_route').length;
   const avgRating = drivers.length > 0
     ? (drivers.reduce((sum, d) => sum + d.rating, 0) / drivers.length).toFixed(1)
     : '0.0';

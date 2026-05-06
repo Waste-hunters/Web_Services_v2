@@ -691,13 +691,13 @@ export interface Company {
 
 export interface Driver {
     _id: string;
-    companyId: string;
+    companyId?: string;
     fullName: string;
     email: string;
     phoneNumber: string;
     licenseNumber: string;
-    truckId: string | null;
-    truckPlate: string | null;
+    truckId?: string | null;
+    truckPlate?: string | null;
     status: 'available' | 'on_route' | 'off_duty' | 'maintenance';
     totalCollections: number;
     rating: number;
@@ -757,7 +757,7 @@ export interface User {
     _id: string;
     fullNames: string;
     email: string;
-    phoneNumber: string;
+    phoneNumber?: string;
     userRole: string;
     isVerified: boolean;
     createdAt: string;
@@ -769,7 +769,7 @@ export interface BinArea {
     district: string;
     sector: string;
     description: string;
-    coordinates: number[][];
+    coordinates?: number[][];
     isActive: boolean;
     createdAt: string;
 }
@@ -779,7 +779,7 @@ export interface Sector {
     name: string;
     district: string;
     description: string;
-    boundaries: {
+    boundaries?: {
         type: string;
         coordinates: number[][][];
     };

@@ -185,6 +185,7 @@ export const DEMO_BIN_AREAS = [
     district: 'Kigali',
     sector: 'Kimironko',
     description: 'Main market area with high waste generation',
+    coordinates: [[-1.9441, 30.1056], [-1.9445, 30.1060], [-1.9448, 30.1055], [-1.9444, 30.1051]],
     isActive: true,
     createdAt: '2025-01-10'
   },
@@ -194,6 +195,7 @@ export const DEMO_BIN_AREAS = [
     district: 'Kigali',
     sector: 'Gikondo',
     description: 'Industrial area requiring regular collection',
+    coordinates: [[-1.9800, 30.0600], [-1.9805, 30.0605], [-1.9808, 30.0600], [-1.9803, 30.0595]],
     isActive: true,
     createdAt: '2025-02-15'
   },
@@ -203,6 +205,7 @@ export const DEMO_BIN_AREAS = [
     district: 'Kigali',
     sector: 'Remera',
     description: 'High-density residential area',
+    coordinates: [[-1.9500, 30.1100], [-1.9505, 30.1105], [-1.9508, 30.1100], [-1.9503, 30.1095]],
     isActive: true,
     createdAt: '2025-03-20'
   }
