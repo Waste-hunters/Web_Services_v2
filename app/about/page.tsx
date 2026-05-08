@@ -1,0 +1,365 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import Navbar from '@/components/Navbar';
+import PageTransition from '@/components/PageTransition';
+import { motion } from 'framer-motion';
+
+export default function AboutPage() {
+  return (
+    <>
+      <Navbar />
+      <PageTransition>
+        <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white font-sans overflow-x-hidden selection:bg-[#113222] selection:text-white pt-32 pb-20">
+          {/* Hero Section */}
+          <section className="py-12 md:py-20">
+            <div className="max-w-[1400px] mx-auto px-6">
+              <div className="grid lg:grid-cols-2 gap-12 items-center">
+                {/* Left - Content */}
+                <motion.div
+                  initial={{ opacity: 0, x: -50 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.8 }}
+                >
+                  <div className="inline-block mb-6">
+                    <span className="px-4 py-2 bg-gray-100 text-[#113222] text-xs font-bold uppercase tracking-wider rounded-full border border-gray-200">
+                      ABOUT US
+                    </span>
+                  </div>
+
+                  <h1 className="text-[42px] md:text-[56px] font-black leading-[1.1] text-gray-900 mb-6 tracking-tight">
+                    About GreenIQ
+                  </h1>
+
+                  <p className="text-[16px] text-gray-600 leading-relaxed mb-8 max-w-lg">
+                    GreenIQ is Rwanda's leading smart waste management platform. We empower districts and waste collection companies with IoT-enabled smart bins, AI-powered route optimization, and real-time analytics to create cleaner, more sustainable cities.
+                  </p>
+
+                  <div className="flex gap-4 mb-12">
+                    <Link
+                      href="/contact"
+                      className="px-8 py-3 bg-[#113222] hover:bg-[#0d2b1e] text-white text-sm font-bold rounded-full transition-all hover:scale-105 shadow-md flex items-center gap-2"
+                    >
+                      Get Started
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                      </svg>
+                    </Link>
+                    <Link
+                      href="/how-it-works"
+                      className="px-8 py-3 border-2 border-gray-300 hover:border-[#113222] text-gray-700 hover:text-[#113222] text-sm font-bold rounded-full transition-all hover:scale-105"
+                    >
+                      How It Works
+                    </Link>
+                  </div>
+
+                  {/* Stats */}
+                  <div className="grid grid-cols-3 gap-8">
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.2 }}
+                    >
+                      <div className="text-4xl font-black text-[#113222] mb-1">100+</div>
+                      <div className="text-sm text-gray-500 font-medium">Smart bins deployed</div>
+                    </motion.div>
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.3 }}
+                    >
+                      <div className="text-4xl font-black text-[#113222] mb-1">40%</div>
+                      <div className="text-sm text-gray-500 font-medium">Cost reduction achieved</div>
+                    </motion.div>
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.4 }}
+                    >
+                      <div className="text-4xl font-black text-[#113222] mb-1">24/7</div>
+                      <div className="text-sm text-gray-500 font-medium">Real-time monitoring</div>
+                    </motion.div>
+                  </div>
+                </motion.div>
+
+                {/* Right - Image */}
+                <motion.div
+                  className="relative h-[500px] rounded-3xl overflow-hidden bg-gray-200"
+                  initial={{ opacity: 0, x: 50 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.8, delay: 0.2 }}
+                >
+                  <Image
+                    src="/mission-left.png"
+                    alt="About GreenIQ"
+                    fill
+                    className="object-cover"
+                  />
+                </motion.div>
+              </div>
+            </div>
+          </section>
+
+          {/* Expertise Section */}
+          <section className="py-20 bg-white">
+            <div className="max-w-[1400px] mx-auto px-6">
+              <div className="grid lg:grid-cols-2 gap-12 items-center">
+                {/* Left - Image */}
+                <motion.div
+                  className="relative h-[500px] rounded-3xl overflow-hidden bg-gray-200"
+                  initial={{ opacity: 0, x: -50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8 }}
+                >
+                  <Image
+                    src="/mission-right.png"
+                    alt="Our Expertise"
+                    fill
+                    className="object-cover"
+                  />
+                </motion.div>
+
+                {/* Right - Content */}
+                <motion.div
+                  initial={{ opacity: 0, x: 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8 }}
+                >
+                  <div className="inline-block mb-6">
+                    <span className="px-4 py-2 bg-gray-100 text-[#113222] text-xs font-bold uppercase tracking-wider rounded-full border border-gray-200">
+                      ABOUT US
+                    </span>
+                  </div>
+
+                  <h2 className="text-[38px] md:text-[48px] font-black leading-[1.1] text-gray-900 mb-6 tracking-tight">
+                    Transform waste management across Rwanda
+                  </h2>
+
+                  <p className="text-[16px] text-gray-600 leading-relaxed mb-8">
+                    Our comprehensive platform combines IoT technology, artificial intelligence, and real-time data analytics to revolutionize how districts and companies manage waste collection, optimize routes, and reduce environmental impact.
+                  </p>
+
+                  {/* Features Grid */}
+                  <div className="grid md:grid-cols-2 gap-6">
+                    {[
+                      { title: 'Real-time bin monitoring', icon: '📊' },
+                      { title: 'AI-powered route optimization', icon: '💡' },
+                      { title: 'Automated company assignment', icon: '🎯' },
+                      { title: 'Comprehensive analytics', icon: '🤝' },
+                      { title: 'Multi-district coverage', icon: '🏢' },
+                      { title: '24/7 technical support', icon: '⏳' },
+                    ].map((feature, idx) => (
+                      <motion.div
+                        key={idx}
+                        className="flex items-center gap-3"
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: idx * 0.1 }}
+                      >
+                        <div className="w-6 h-6 rounded-full bg-[#113222] flex items-center justify-center flex-shrink-0">
+                          <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                          </svg>
+                        </div>
+                        <span className="text-sm font-semibold text-gray-700">{feature.title}</span>
+                      </motion.div>
+                    ))}
+                  </div>
+                </motion.div>
+              </div>
+            </div>
+          </section>
+
+          {/* Milestones Section */}
+          <section className="py-20 bg-gradient-to-b from-white to-gray-50">
+            <div className="max-w-[1400px] mx-auto px-6">
+              <motion.div
+                className="mb-16"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+              >
+                <div className="inline-block mb-6">
+                  <span className="px-4 py-2 bg-gray-100 text-[#113222] text-xs font-bold uppercase tracking-wider rounded-full border border-gray-200">
+                    MILESTONES
+                  </span>
+                </div>
+                <h2 className="text-[38px] md:text-[48px] font-black leading-[1.1] text-gray-900 mb-4 tracking-tight">
+                  Our journey: key milestones<br />and achievements
+                </h2>
+                <p className="text-gray-600 text-lg max-w-2xl">
+                  From launching our first smart bins to achieving nationwide coverage, discover the milestones that shaped GreenIQ's mission to transform waste management in Rwanda.
+                </p>
+              </motion.div>
+
+              {/* Milestone Cards */}
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[
+                  {
+                    year: '2023',
+                    title: 'Smart Bin Deployment (2023)',
+                    description: 'Launched our first IoT-enabled smart bins across Kigali, revolutionizing waste collection with real-time monitoring.',
+                  },
+                  {
+                    year: '2023',
+                    title: 'District Partnership',
+                    description: 'Partnered with Kigali districts to implement comprehensive waste management solutions across multiple sectors.',
+                  },
+                  {
+                    year: '2024',
+                    title: 'AI Route Optimization',
+                    description: 'Introduced AI-powered route optimization, reducing collection costs by 40% and minimizing carbon emissions.',
+                  },
+                  {
+                    year: '2024',
+                    title: 'Company Network Expansion',
+                    description: 'Expanded our network to include 50+ waste collection companies, creating a robust ecosystem for efficient operations.',
+                  },
+                  {
+                    year: '2025',
+                    title: 'Real-Time Analytics',
+                    description: 'Deployed advanced analytics dashboards providing instant insights into waste patterns and collection efficiency.',
+                  },
+                  {
+                    year: '2026',
+                    title: 'National Coverage',
+                    description: 'Achieved nationwide coverage with smart bins deployed across all major cities in Rwanda, setting new standards.',
+                  },
+                ].map((milestone, idx) => (
+                  <motion.div
+                    key={idx}
+                    className={`p-8 rounded-3xl border transition-all hover:shadow-xl ${
+                      idx === 0
+                        ? 'bg-[#113222] text-white border-[#113222]'
+                        : 'bg-white text-gray-900 border-gray-200 hover:border-[#113222]'
+                    }`}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6, delay: idx * 0.1 }}
+                    whileHover={{ y: -5 }}
+                  >
+                    <div
+                      className={`w-12 h-12 rounded-full flex items-center justify-center mb-6 ${
+                        idx === 0 ? 'bg-white/20' : 'bg-[#113222]'
+                      }`}
+                    >
+                      <svg
+                        className={`w-6 h-6 ${idx === 0 ? 'text-white' : 'text-white'}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                    </div>
+                    <h3 className={`text-xl font-black mb-3 ${idx === 0 ? 'text-white' : 'text-gray-900'}`}>
+                      {milestone.title}
+                    </h3>
+                    <p className={`text-sm leading-relaxed ${idx === 0 ? 'text-white/80' : 'text-gray-600'}`}>
+                      {milestone.description}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Newsletter Section */}
+          <section className="py-16">
+            <div className="max-w-[1200px] mx-auto px-6">
+              <motion.div
+                className="bg-gradient-to-br from-[#113222] to-[#0d2b1e] rounded-3xl p-8 md:p-12"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+              >
+                <div className="grid lg:grid-cols-2 gap-8 items-center mb-8">
+                  <div className="text-white">
+                    <h2 className="text-[28px] md:text-[36px] font-black mb-3">
+                      Subscribe our newsletter
+                    </h2>
+                    <p className="text-white/70 text-sm">
+                      Get insights, updates, and expert tips on waste management.
+                    </p>
+                  </div>
+
+                  <div>
+                    <div className="flex gap-2">
+                      <input
+                        type="email"
+                        placeholder="Enter your email"
+                        className="flex-1 px-4 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-white text-sm placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#113222]"
+                      />
+                      <button className="px-6 py-3 bg-[#113222] hover:bg-[#0d2b1e] text-white text-sm font-bold rounded-full transition-all hover:scale-105 whitespace-nowrap">
+                        Subscribe
+                      </button>
+                    </div>
+                    <p className="text-white/40 text-xs mt-2">
+                      By subscribing you agree to our Privacy Policy
+                    </p>
+                  </div>
+                </div>
+
+                {/* Footer Links */}
+                <div className="grid md:grid-cols-4 gap-6 pt-8 border-t border-white/10">
+                  {/* Brand */}
+                  <div>
+                    <div className="flex items-center gap-2 mb-3">
+                      <Image src="/logo-green.png" alt="GreenIQ" width={24} height={24} className="brightness-0 invert" />
+                      <span className="text-lg font-black text-white">GreenIQ</span>
+                    </div>
+                    <p className="text-white/50 text-xs">
+                      Make waste management simple
+                    </p>
+                  </div>
+
+                  {/* Features */}
+                  <div>
+                    <h3 className="text-white text-sm font-bold mb-3">Quick Links</h3>
+                    <ul className="space-y-1.5">
+                      <li><Link href="/about" className="text-white/50 hover:text-white text-xs transition-colors">About Us</Link></li>
+                      <li><Link href="/how-it-works" className="text-white/50 hover:text-white text-xs transition-colors">How It Works</Link></li>
+                      <li><Link href="/faq" className="text-white/50 hover:text-white text-xs transition-colors">FAQ</Link></li>
+                    </ul>
+                  </div>
+
+                  {/* Support */}
+                  <div>
+                    <h3 className="text-white text-sm font-bold mb-3">Support</h3>
+                    <ul className="space-y-1.5">
+                      <li><Link href="/contact" className="text-white/50 hover:text-white text-xs transition-colors">Help</Link></li>
+                      <li><Link href="/contact" className="text-white/50 hover:text-white text-xs transition-colors">FAQ</Link></li>
+                      <li><Link href="/contact" className="text-white/50 hover:text-white text-xs transition-colors">Contact</Link></li>
+                    </ul>
+                  </div>
+
+                  {/* Legal */}
+                  <div>
+                    <h3 className="text-white text-sm font-bold mb-3">Legal</h3>
+                    <ul className="space-y-1.5">
+                      <li><a href="#" className="text-white/50 hover:text-white text-xs transition-colors">Privacy Policy</a></li>
+                      <li><a href="#" className="text-white/50 hover:text-white text-xs transition-colors">Terms of Services</a></li>
+                      <li><a href="#" className="text-white/50 hover:text-white text-xs transition-colors">Cookies</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </section>
+        </div>
+      </PageTransition>
+    </>
+  );
+}
