@@ -60,7 +60,7 @@ export default function HowItWorksPage() {
                 transition={{ duration: 0.8 }}
               >
                 <h1 className="text-[48px] md:text-[64px] font-black leading-[1.1] text-[#113222] mb-6 tracking-tight">
-                  How it's Work.
+                  How It Works
                 </h1>
                 <p className="text-gray-500 text-lg max-w-2xl mx-auto">
                   GreenIQ makes waste management easy & profitable. We have often seen very confused or frustrated people in companies about the complexities.
