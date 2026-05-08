@@ -1,99 +1,249 @@
 'use client';
+
 import { useState } from 'react';
-import { Leaf } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import Navbar from '@/components/Navbar';
+import PageTransition from '@/components/PageTransition';
+import { motion } from 'framer-motion';
 import { submitContact } from '@/lib/api';
 
-export default function ContactAdmin() {
-  const router = useRouter();
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
-  const [status, setStatus] = useState('');
+export default function ContactPage() {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
+    userRole: 'visitor',
+  });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+    setLoading(true);
+
     try {
-      setLoading(true);
-      setError('');
-      setStatus('');
-
-      await submitContact({
-        name: formData.name,
-        email: formData.email,
-        subject: formData.subject || 'Account Request',
-        message: `Phone: ${formData.phone}\n\n${formData.message}`,
-        userRole: 'visitor'
-      });
-
-      setStatus('Message sent successfully. Admin will contact you shortly.');
-      setTimeout(() => {
-        router.push('/');
-      }, 3000);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to send message');
+      await submitContact(formData);
+      setSuccess(true);
+      setFormData({ name: '', email: '', subject: '', message: '', userRole: 'visitor' });
+      setTimeout(() => setSuccess(false), 5000);
+    } catch (error) {
+      console.error('Error submitting contact:', error);
+      alert('Failed to send message. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
   return (
-    <div className="h-screen bg-[#0d2b1e] flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl p-8">
-        <div className="flex items-center gap-2 mb-6">
-          <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center">
-             <Leaf className="w-4 h-4 text-white" />
-          </div>
-          <span className="text-xl font-bold text-gray-900">GreenIQ</span>
+    <>
+      <Navbar />
+      <PageTransition>
+        <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 font-sans overflow-x-hidden selection:bg-[#113222] selection:text-white pt-20">
+          <section className="py-20 md:py-32">
+            <div className="max-w-[1400px] mx-auto px-6">
+              <div className="grid lg:grid-cols-2 gap-16 items-center">
+                {/* Left Side - Content */}
+                <motion.div
+                  initial={{ opacity: 0, x: -50 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.8 }}
+                >
+                  <div className="mb-6">
+                    <span className="text-[#113222] text-xs font-bold uppercase tracking-wider">
+                      WE'RE HERE TO HELP YOU
+                    </span>
+                  </div>
+
+                  <h1 className="text-[48px] md:text-[64px] font-black leading-[1.1] text-gray-900 mb-8 tracking-tight">
+                    Discuss Your<br />
+                    <span className="text-[#113222]">Waste Management</span><br />
+                    Solution Needs
+                  </h1>
+
+                  <p className="text-[16px] text-gray-600 leading-relaxed mb-12 max-w-md">
+                    Are you looking for top-quality waste management solutions tailored to your needs? Reach out to us.
+                  </p>
+
+                  {/* Contact Info Cards */}
+                  <div className="space-y-6">
+                    <motion.div
+                      className="flex items-center gap-4"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.2 }}
+                    >
+                      <div className="w-16 h-16 rounded-full bg-[#113222] flex items-center justify-center flex-shrink-0">
+                        <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-gray-500 mb-1">E-mail</p>
+                        <p className="text-lg font-bold text-gray-900">info@greeniq.rw</p>
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      className="flex items-center gap-4"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.3 }}
+                    >
+                      <div className="w-16 h-16 rounded-full bg-[#113222] flex items-center justify-center flex-shrink-0">
+                        <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-gray-500 mb-1">Phone number</p>
+                        <p className="text-lg font-bold text-gray-900">+250 788 123 456</p>
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      className="flex items-center gap-4"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.4 }}
+                    >
+                      <div className="w-16 h-16 rounded-full bg-[#113222] flex items-center justify-center flex-shrink-0">
+                        <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-gray-500 mb-1">Location</p>
+                        <p className="text-lg font-bold text-gray-900">Kigali, Rwanda</p>
+                      </div>
+                    </motion.div>
+                  </div>
+                </motion.div>
+
+                {/* Right Side - Form */}
+                <motion.div
+                  className="bg-white rounded-3xl shadow-2xl p-8 md:p-12 border border-gray-100"
+                  initial={{ opacity: 0, x: 50 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.8, delay: 0.2 }}
+                >
+                  {success && (
+                    <motion.div
+                      className="mb-6 p-4 bg-[#113222]/10 border border-[#113222]/20 rounded-xl"
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                    >
+                      <p className="text-[#113222] font-semibold text-sm">
+                        ✓ Message sent successfully! We'll get back to you soon.
+                      </p>
+                    </motion.div>
+                  )}
+
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Name */}
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2">
+                        Name
+                      </label>
+                      <input
+                        type="text"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        required
+                        placeholder="John Doe"
+                        className="w-full px-5 py-4 bg-gray-50 border-0 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#113222] transition-all"
+                      />
+                    </div>
+
+                    {/* Email */}
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2">
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        required
+                        placeholder="john@example.com"
+                        className="w-full px-5 py-4 bg-gray-50 border-0 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#113222] transition-all"
+                      />
+                    </div>
+
+                    {/* Subject/Industry */}
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2">
+                        Subject
+                      </label>
+                      <select
+                        name="subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                        required
+                        className="w-full px-5 py-4 bg-gray-50 border-0 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#113222] transition-all appearance-none cursor-pointer"
+                        style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23111827'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.5rem' }}
+                      >
+                        <option value="">Select a subject</option>
+                        <option value="Smart Bin Inquiry">Smart Bin Inquiry</option>
+                        <option value="District Partnership">District Partnership</option>
+                        <option value="Company Registration">Company Registration</option>
+                        <option value="Technical Support">Technical Support</option>
+                        <option value="General Inquiry">General Inquiry</option>
+                      </select>
+                    </div>
+
+                    {/* Message */}
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2">
+                        Message
+                      </label>
+                      <textarea
+                        name="message"
+                        value={formData.message}
+                        onChange={handleChange}
+                        required
+                        rows={5}
+                        placeholder="Type your message..."
+                        className="w-full px-5 py-4 bg-gray-50 border-0 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#113222] transition-all resize-none"
+                      />
+                    </div>
+
+                    {/* Submit Button */}
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full py-4 bg-[#113222] hover:bg-[#0d2b1e] text-white font-bold rounded-full transition-all hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg hover:shadow-xl"
+                    >
+                      {loading ? (
+                        <>
+                          <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                          </svg>
+                          Get a Solution
+                        </>
+                      )}
+                    </button>
+                  </form>
+                </motion.div>
+              </div>
+            </div>
+          </section>
         </div>
-
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Contact Admin</h1>
-        <p className="text-sm text-gray-500 mb-6">Request an account for your sector or company.</p>
-
-        {status && <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded-xl">{status}</div>}
-        {error && <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl">{error}</div>}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Full Name</label>
-            <input type="text" required
-                   value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                   className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Email</label>
-            <input type="email" required
-                   value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})}
-                   className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Phone Number</label>
-            <input type="text" required
-                   value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})}
-                   className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Subject</label>
-            <input type="text"
-                   value={formData.subject} onChange={e => setFormData({...formData, subject: e.target.value})}
-                   placeholder="Account Request"
-                   className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Message / Request</label>
-            <textarea required rows={4}
-                      value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
-          </div>
-          <button type="submit" disabled={loading} className="w-full py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 transition disabled:opacity-50">
-             {loading ? 'Sending...' : 'Send Message'}
-          </button>
-        </form>
-        <button onClick={() => router.push('/')} className="mt-4 w-full text-center text-sm text-gray-500 hover:text-gray-900 block">
-           Back to Login
-        </button>
-      </div>
-    </div>
+      </PageTransition>
+    </>
   );
 }
