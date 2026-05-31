@@ -368,6 +368,83 @@ export async function getAvailableCompanies(token: string, wasteType?: string) {
     return apiFetch<{ companies: Company[] }>(`/api/district/available-companies${params}`, {}, token);
 }
 
+export interface WasteListing {
+    type: string;
+    estimatedKgPerMonth: number;
+    pricePerKgRwf: number;
+}
+
+export interface WasteSeller {
+    _id: string;
+    companyName: string;
+    businessType: string;
+    email: string;
+    phoneNumber: string;
+    location: { district: string; sector: string };
+    wasteAvailable: WasteListing[];
+    totalEstimatedKgPerMonth: number;
+    isVerified: boolean;
+    lastListedAt: string;
+    rating: number;
+}
+
+export interface BuyerInquiry {
+    _id: string;
+    sellerId: string;
+    sellerName: string;
+    wasteType: string;
+    quantityKg: number;
+    status: 'pending' | 'accepted' | 'declined' | 'completed';
+    message: string;
+    createdAt: string;
+}
+
+export async function getMarketplaceSellers(token: string, wasteType?: string) {
+    if (isDemoMode(token)) {
+        let sellers = DemoData.DEMO_WASTE_SELLERS;
+        if (wasteType && wasteType !== 'all') {
+            sellers = sellers.filter((s) =>
+                s.wasteAvailable.some((w) => w.type === wasteType)
+            );
+        }
+        return { sellers };
+    }
+    const params = wasteType && wasteType !== 'all' ? `?wasteType=${wasteType}` : '';
+    return apiFetch<{ sellers: WasteSeller[] }>(`/api/marketplace/sellers${params}`, {}, token);
+}
+
+export async function getBuyerInquiries(token: string) {
+    if (isDemoMode(token)) {
+        return { inquiries: DemoData.DEMO_BUYER_INQUIRIES };
+    }
+    return apiFetch<{ inquiries: BuyerInquiry[] }>('/api/marketplace/inquiries', {}, token);
+}
+
+export async function submitBuyerInquiry(
+    token: string,
+    data: { sellerId: string; wasteType: string; quantityKg: number; message: string }
+) {
+    if (isDemoMode(token)) {
+        return {
+            message: 'Inquiry submitted successfully',
+            inquiry: {
+                _id: `demo_${Date.now()}`,
+                sellerId: data.sellerId,
+                sellerName: 'Seller',
+                wasteType: data.wasteType,
+                quantityKg: data.quantityKg,
+                status: 'pending' as const,
+                message: data.message,
+                createdAt: new Date().toISOString(),
+            },
+        };
+    }
+    return apiFetch<{ message: string; inquiry: BuyerInquiry }>('/api/marketplace/inquiries', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    }, token);
+}
+
 export async function assignCompanyToSector(
     token: string,
     data: { sector: string; companyId: string; scheduledDate: string; wasteType?: string; priority?: string; notes?: string }

@@ -31,7 +31,8 @@ export default function LoginPage() {
       const demoCredentials: Record<string, { role: string; route: string }> = {
         'admin@wastrica.io': { role: 'admin', route: '/admin' },
         'district@wastrica.io': { role: 'district', route: '/district' },
-        'company@wastrica.io': { role: 'company', route: '/company' }
+        'company@wastrica.io': { role: 'company', route: '/company' },
+        'buyer@wastrica.io': { role: 'buyer', route: '/buyer' },
       };
 
       if (demoCredentials[email] && password === 'password') {

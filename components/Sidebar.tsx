@@ -5,11 +5,11 @@ import Image from 'next/image';
 import {
   LayoutDashboard, Trash2, Users, Map,
   Globe, Building2, BarChart2,
-  Settings, Cpu, LogOut,
+  Settings, Cpu, LogOut, Store, MessageSquare,
 } from 'lucide-react';
 
 interface SidebarProps {
-  role: 'company' | 'district' | 'admin';
+  role: 'company' | 'district' | 'admin' | 'buyer';
 }
 
 export default function Sidebar({ role }: SidebarProps) {
@@ -39,17 +39,51 @@ export default function Sidebar({ role }: SidebarProps) {
     { name: 'System Settings', icon: Settings,   href: '/admin/settings' },
   ];
 
-  const supportItems = [
-    { name: 'Settings',  icon: Settings,      href: role === 'district' ? '/district/settings' : '#' }
+  const buyerMenuItems = [
+    { name: 'Dashboard',       icon: LayoutDashboard, href: '/buyer' },
+    { name: 'Browse Sellers',  icon: Store,           href: '/buyer/companies' },
+    { name: 'My Inquiries',    icon: MessageSquare,   href: '/buyer/inquiries' },
   ];
 
-  const menuItems = role === 'admin' ? adminMenuItems : (role === 'company' ? companyMenuItems : districtMenuItems);
+  const supportItems = [
+    { name: 'Settings', icon: Settings, href: role === 'district' ? '/district/settings' : '#' },
+  ];
+
+  const menuItems =
+    role === 'admin'
+      ? adminMenuItems
+      : role === 'company'
+        ? companyMenuItems
+        : role === 'buyer'
+          ? buyerMenuItems
+          : districtMenuItems;
 
   const handleLogout = () => {
     localStorage.removeItem('wastrica_token');
     localStorage.removeItem('wastrica_role');
     router.push('/');
   };
+
+  const roleLabel =
+    role === 'admin'
+      ? 'System Admin'
+      : role === 'company'
+        ? 'Waste Company'
+        : role === 'buyer'
+          ? 'Waste Buyer'
+          : 'District Admin';
+
+  const roleEmail =
+    role === 'admin'
+      ? 'admin@wastrica.io'
+      : role === 'company'
+        ? 'company@wastrica.io'
+        : role === 'buyer'
+          ? 'buyer@wastrica.io'
+          : 'district@wastrica.io';
+
+  const roleInitials =
+    role === 'admin' ? 'AD' : role === 'company' ? 'WC' : role === 'buyer' ? 'WB' : 'DA';
 
   const NavLink = ({ item }: { item: { name: string; icon: React.ElementType; href: string } }) => {
     const isActive = pathname === item.href;
@@ -72,8 +106,6 @@ export default function Sidebar({ role }: SidebarProps) {
   return (
     <>
       <div className="fixed top-0 left-0 h-screen w-56 bg-[#0d2b1e] flex flex-col z-40">
-
-        {/* Logo */}
         <div className="flex items-center gap-3 px-5 py-5">
           <Image
             src="/logo-white.png"
@@ -88,36 +120,38 @@ export default function Sidebar({ role }: SidebarProps) {
           </div>
         </div>
 
-        {/* Main nav */}
         <div className="flex-1 px-3 overflow-y-auto">
           <p className="text-xs font-semibold text-white/30 uppercase tracking-widest mb-2 px-2 mt-1">
             Navigation
           </p>
           <nav className="space-y-0.5">
-            {menuItems.map((item) => <NavLink key={item.name} item={item} />)}
+            {menuItems.map((item) => (
+              <NavLink key={item.name} item={item} />
+            ))}
           </nav>
 
-          <p className="text-xs font-semibold text-white/30 uppercase tracking-widest mb-2 px-2 mt-6">
-            Support
-          </p>
-          <nav className="space-y-0.5">
-            {supportItems.map((item) => <NavLink key={item.name} item={item} />)}
-          </nav>
+          {role === 'district' && (
+            <>
+              <p className="text-xs font-semibold text-white/30 uppercase tracking-widest mb-2 px-2 mt-6">
+                Support
+              </p>
+              <nav className="space-y-0.5">
+                {supportItems.map((item) => (
+                  <NavLink key={item.name} item={item} />
+                ))}
+              </nav>
+            </>
+          )}
         </div>
 
-        {/* User account + logout */}
         <div className="px-3 pb-4">
           <div className="flex items-center gap-3 px-2 py-3">
             <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
-              {role === 'admin' ? 'AD' : (role === 'company' ? 'WC' : 'DA')}
+              {roleInitials}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-white text-xs font-semibold truncate">
-                {role === 'admin' ? 'System Admin' : (role === 'company' ? 'Waste Company' : 'District Admin')}
-              </p>
-              <p className="text-white/40 text-xs truncate">
-                {role === 'admin' ? 'admin@wastrica.io' : (role === 'company' ? 'company@wastrica.io' : 'district@wastrica.io')}
-              </p>
+              <p className="text-white text-xs font-semibold truncate">{roleLabel}</p>
+              <p className="text-white/40 text-xs truncate">{roleEmail}</p>
             </div>
           </div>
 
@@ -131,7 +165,6 @@ export default function Sidebar({ role }: SidebarProps) {
         </div>
       </div>
 
-      {/* Spacer so content doesn't go under the fixed sidebar */}
       <div className="w-56 shrink-0" />
     </>
   );

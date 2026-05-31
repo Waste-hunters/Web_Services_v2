@@ -1,6 +1,6 @@
-# Wastrica — Web Services (District & Company Portals)
+# Wastrica  Web Services (District & Company Portals)
 
-Wastrica — AI-powered waste intelligence platform. Next.js 16 + TypeScript + Tailwind CSS 4 web dashboards for district administrators and waste collection companies.
+Wastrica AI-powered waste intelligence platform. Next.js 16 + TypeScript + Tailwind CSS 4 web dashboards for district administrators and waste collection companies.
 
 ---
 
@@ -23,6 +23,7 @@ npm run dev
 | Admin | admin@wastrica.io | password |
 | District admin | district@wastrica.io | password |
 | Company | company@wastrica.io | password |
+| Waste buyer | buyer@wastrica.io | password |
 
 These demo credentials bypass the backend and load static data so you can explore the UI without a running server.
 
@@ -48,11 +49,15 @@ Web-Services/
 │   │   ├── regions/page.tsx            # Regional management
 │   │   ├── companies/page.tsx          # Company management
 │   │   └── reports/page.tsx            # Reports and analytics
-│   └── company/
-│       ├── page.tsx                    # Company dashboard
-│       ├── collections/page.tsx        # Collection management
-│       ├── drivers/page.tsx            # Driver management
-│       └── routes/page.tsx             # Route management
+│   ├── company/
+│   │   ├── page.tsx                    # Company dashboard
+│   │   ├── collections/page.tsx        # Collection management
+│   │   ├── drivers/page.tsx            # Driver management
+│   │   └── routes/page.tsx             # Route management
+│   └── buyer/
+│       ├── page.tsx                    # Buyer marketplace dashboard
+│       ├── companies/page.tsx          # Browse waste sellers
+│       └── inquiries/page.tsx          # Purchase inquiries
 │
 ├── components/
 │   ├── Sidebar.tsx                     # Navigation sidebar (role-aware, with logout)
@@ -222,7 +227,7 @@ All endpoints the web portals need are implemented in the backend.
 2. Token stored in localStorage as wastrica_token
 3. Role stored as wastrica_role (district or company)
 4. All API calls read the token from localStorage and pass it as Authorization: Bearer token
-5. Demo tokens (demo_district_token, demo_company_token) skip the API and load static data
+5. Demo tokens (demo_district_token, demo_company_token, demo_buyer_token) skip the API and load static data
 6. Logout clears localStorage and redirects to /
 
 ---
@@ -243,6 +248,11 @@ Company role:
 - Collections -> /company/collections
 - Drivers -> /company/drivers
 - Routes -> /company/routes
+
+Buyer role:
+- Dashboard -> /buyer
+- Browse Sellers -> /buyer/companies
+- My Inquiries -> /buyer/inquiries
 
 ---
 

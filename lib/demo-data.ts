@@ -7,7 +7,8 @@
 export const DEMO_CREDENTIALS = {
   admin: { email: 'admin@wastrica.io', password: 'password' },
   district: { email: 'district@wastrica.io', password: 'password' },
-  company: { email: 'company@wastrica.io', password: 'password' }
+  company: { email: 'company@wastrica.io', password: 'password' },
+  buyer: { email: 'buyer@wastrica.io', password: 'password' },
 };
 
 // Demo Users
@@ -16,6 +17,134 @@ export const DEMO_USERS = [
   { _id: '2', fullNames: 'Kigali District Admin', email: 'district@wastrica.io', userRole: 'district', isVerified: true, createdAt: '2025-03-10' },
   { _id: '3', fullNames: 'EcoClean Rwanda', email: 'company@wastrica.io', userRole: 'company', isVerified: true, createdAt: '2025-04-01' },
   { _id: '4', fullNames: 'Green Solutions Ltd', email: 'green@solutions.rw', userRole: 'company', isVerified: true, createdAt: '2025-04-15' },
+  { _id: '5', fullNames: 'Rwanda Recyclers Ltd', email: 'buyer@wastrica.io', userRole: 'buyer', isVerified: true, createdAt: '2025-05-01' },
+];
+
+/** Businesses listing waste for sale on the Wastrica marketplace */
+export const DEMO_WASTE_SELLERS = [
+  {
+    _id: 's1',
+    companyName: 'Kigali Marriott Hotel',
+    businessType: 'Hotel',
+    email: 'waste@marriott-kigali.rw',
+    phoneNumber: '+250 788 111 001',
+    location: { district: 'Kigali', sector: 'Nyarutarama' },
+    wasteAvailable: [
+      { type: 'plastic', estimatedKgPerMonth: 420, pricePerKgRwf: 180 },
+      { type: 'paper', estimatedKgPerMonth: 280, pricePerKgRwf: 120 },
+      { type: 'organic', estimatedKgPerMonth: 650, pricePerKgRwf: 45 },
+    ],
+    totalEstimatedKgPerMonth: 1350,
+    isVerified: true,
+    lastListedAt: '2026-05-30T08:00:00Z',
+    rating: 4.8,
+  },
+  {
+    _id: 's2',
+    companyName: 'King Faisal Hospital',
+    businessType: 'Hospital',
+    email: 'facilities@kfh.rw',
+    phoneNumber: '+250 788 222 002',
+    location: { district: 'Kigali', sector: 'Kacyiru' },
+    wasteAvailable: [
+      { type: 'plastic', estimatedKgPerMonth: 310, pricePerKgRwf: 175 },
+      { type: 'paper', estimatedKgPerMonth: 190, pricePerKgRwf: 115 },
+      { type: 'hazardous', estimatedKgPerMonth: 45, pricePerKgRwf: 850 },
+    ],
+    totalEstimatedKgPerMonth: 545,
+    isVerified: true,
+    lastListedAt: '2026-05-29T14:30:00Z',
+    rating: 4.6,
+  },
+  {
+    _id: 's3',
+    companyName: 'Bralirwa Brewery',
+    businessType: 'Factory',
+    email: 'sustainability@bralirwa.com',
+    phoneNumber: '+250 788 333 003',
+    location: { district: 'Kigali', sector: 'Gikondo' },
+    wasteAvailable: [
+      { type: 'metal', estimatedKgPerMonth: 890, pricePerKgRwf: 420 },
+      { type: 'plastic', estimatedKgPerMonth: 520, pricePerKgRwf: 190 },
+      { type: 'glass', estimatedKgPerMonth: 340, pricePerKgRwf: 95 },
+    ],
+    totalEstimatedKgPerMonth: 1750,
+    isVerified: true,
+    lastListedAt: '2026-05-31T06:15:00Z',
+    rating: 4.9,
+  },
+  {
+    _id: 's4',
+    companyName: 'UTC Kigali Office Tower',
+    businessType: 'Office',
+    email: 'admin@utckigali.rw',
+    phoneNumber: '+250 788 444 004',
+    location: { district: 'Kigali', sector: 'Kacyiru' },
+    wasteAvailable: [
+      { type: 'paper', estimatedKgPerMonth: 410, pricePerKgRwf: 125 },
+      { type: 'e-waste', estimatedKgPerMonth: 28, pricePerKgRwf: 1200 },
+    ],
+    totalEstimatedKgPerMonth: 438,
+    isVerified: true,
+    lastListedAt: '2026-05-28T11:00:00Z',
+    rating: 4.5,
+  },
+  {
+    _id: 's5',
+    companyName: 'Serena Hotel Kigali',
+    businessType: 'Hotel',
+    email: 'operations@serena.rw',
+    phoneNumber: '+250 788 555 005',
+    location: { district: 'Kigali', sector: 'Kiyovu' },
+    wasteAvailable: [
+      { type: 'plastic', estimatedKgPerMonth: 380, pricePerKgRwf: 185 },
+      { type: 'organic', estimatedKgPerMonth: 720, pricePerKgRwf: 50 },
+    ],
+    totalEstimatedKgPerMonth: 1100,
+    isVerified: true,
+    lastListedAt: '2026-05-30T16:45:00Z',
+    rating: 4.7,
+  },
+  {
+    _id: 's6',
+    companyName: 'Rwanda Manufacturing Co.',
+    businessType: 'Factory',
+    email: 'waste@rwandamfg.rw',
+    phoneNumber: '+250 788 666 006',
+    location: { district: 'Kigali', sector: 'Kicukiro' },
+    wasteAvailable: [
+      { type: 'metal', estimatedKgPerMonth: 1200, pricePerKgRwf: 450 },
+      { type: 'plastic', estimatedKgPerMonth: 480, pricePerKgRwf: 195 },
+      { type: 'non_biodegradable', estimatedKgPerMonth: 220, pricePerKgRwf: 80 },
+    ],
+    totalEstimatedKgPerMonth: 1900,
+    isVerified: false,
+    lastListedAt: '2026-05-27T09:20:00Z',
+    rating: 4.3,
+  },
+];
+
+export const DEMO_BUYER_INQUIRIES = [
+  {
+    _id: 'i1',
+    sellerId: 's1',
+    sellerName: 'Kigali Marriott Hotel',
+    wasteType: 'plastic',
+    quantityKg: 200,
+    status: 'pending' as const,
+    message: 'Interested in monthly plastic pickup',
+    createdAt: '2026-05-25T10:00:00Z',
+  },
+  {
+    _id: 'i2',
+    sellerId: 's3',
+    sellerName: 'Bralirwa Brewery',
+    wasteType: 'metal',
+    quantityKg: 500,
+    status: 'accepted' as const,
+    message: 'Bulk metal purchase for Q2',
+    createdAt: '2026-05-20T14:30:00Z',
+  },
 ];
 
 // Demo Companies
@@ -225,7 +354,7 @@ export const DEMO_SECTORS = [
 export const DEMO_CONTACTS = [
   {
     _id: '1',
-    name: 'John Doe',
+    name: 'Jade Smith',
     email: 'john@example.com',
     subject: 'Request for company account',
     message: 'I would like to register my waste collection company.',
