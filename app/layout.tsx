@@ -13,10 +13,20 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "wastenet — Smart Waste Logistics",
-  description: "Monitor fill levels, optimize collection routes, and manage resources efficiently.",
+  title: "Wastrica — Waste Intelligence Platform",
+  description:
+    "AI-powered waste identification, compliance reporting, and waste marketplace for businesses in Rwanda and East Africa.",
   icons: {
-    icon: '/logo.svg',
+    icon: "/logo.svg",
+  },
+  openGraph: {
+    title: "Wastrica — Waste Intelligence Platform",
+    description: "Know your waste, grow your value.",
+    siteName: "Wastrica",
+  },
+  twitter: {
+    title: "Wastrica",
+    description: "AI-powered waste intelligence for businesses.",
   },
 };
 

@@ -31,7 +31,7 @@ export default function CollectionsPage() {
   const fetchCollections = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       const statusMap: Record<string, string> = {
@@ -219,7 +219,7 @@ function CollectionDetailModal({ collection, onClose, onUpdate }: { collection: 
     try {
       setLoading(true);
       setError('');
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       await updateCollectionStatus(token, collection._id, newStatus);
@@ -238,7 +238,7 @@ function CollectionDetailModal({ collection, onClose, onUpdate }: { collection: 
     try {
       setLoading(true);
       setError('');
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       await cancelCollection(token, collection._id, 'Cancelled by company');

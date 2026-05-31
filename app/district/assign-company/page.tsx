@@ -20,7 +20,7 @@ export default function AssignCompanyPage() {
   const fetchSectors = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       const result = await getAllSectors(token, 'Kigali');
@@ -37,7 +37,7 @@ export default function AssignCompanyPage() {
     setShowAssignModal(true);
 
     try {
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       const result = await getAvailableCompanies(token);
@@ -150,7 +150,7 @@ function AssignModal({ sector, companies, onClose, onSuccess }: { sector: Sector
     try {
       setLoading(true);
       setError('');
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       await assignCompanyToSector(token, {

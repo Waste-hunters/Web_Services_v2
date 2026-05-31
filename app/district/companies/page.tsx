@@ -15,7 +15,7 @@ export default function DistrictCompaniesPage() {
   const fetchCompanies = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       const result = await getAvailableCompanies(token, filterWasteType !== 'all' ? filterWasteType : undefined);

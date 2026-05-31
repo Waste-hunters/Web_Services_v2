@@ -13,6 +13,7 @@ export default function Navbar() {
     { name: 'Home', href: '/' },
     { name: 'About Us', href: '/about' },
     { name: 'How It Works', href: '/how-it-works' },
+    { name: 'Pricing', href: '/pricing' },
     { name: 'FAQ', href: '/faq' },
     { name: 'Contact', href: '/contact' },
   ];
@@ -24,9 +25,9 @@ export default function Navbar() {
       <div className="max-w-[1400px] mx-auto bg-white/80 backdrop-blur-md shadow-lg rounded-full border border-gray-200/50 px-8 py-4 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 group">
-          <Image src="/logo-green.png" alt="wastenet" width={28} height={28} className="transition-transform group-hover:scale-110" />
+          <Image src="/logo-green.png" alt="wastrica" width={28} height={28} className="transition-transform group-hover:scale-110" />
           <span className="text-[22px] font-extrabold text-[#113222] tracking-tight">
-            wastenet
+            Wastrica
           </span>
         </Link>
 
@@ -58,7 +59,7 @@ export default function Navbar() {
             href="/contact"
             className="px-6 py-2.5 bg-[#113222] hover:bg-emerald-600 text-white text-[13px] font-bold rounded-full transition-all hover:scale-105 shadow-sm"
           >
-            Get App
+            Request a Pilot
           </Link>
           <Link
             href="/auth/login"
@@ -104,7 +105,7 @@ export default function Navbar() {
               href="/contact"
               className="text-center py-3 bg-[#113222] hover:bg-emerald-600 text-white text-[14px] font-bold rounded-full transition-colors"
             >
-              Get App
+              Request a Pilot
             </Link>
             <Link
               href="/auth/login"

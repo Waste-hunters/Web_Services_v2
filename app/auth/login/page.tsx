@@ -29,15 +29,15 @@ export default function LoginPage() {
     try {
       // Demo mode - hardcoded credentials for pitch
       const demoCredentials: Record<string, { role: string; route: string }> = {
-        'admin@wastenet.rw': { role: 'admin', route: '/admin' },
-        'district@wastenet.rw': { role: 'district', route: '/district' },
-        'company@wastenet.rw': { role: 'company', route: '/company' }
+        'admin@wastrica.io': { role: 'admin', route: '/admin' },
+        'district@wastrica.io': { role: 'district', route: '/district' },
+        'company@wastrica.io': { role: 'company', route: '/company' }
       };
 
       if (demoCredentials[email] && password === 'password') {
         const { role, route } = demoCredentials[email];
-        localStorage.setItem('wastenet_token', `demo_${role}_token`);
-        localStorage.setItem('wastenet_role', role);
+        localStorage.setItem('wastrica_token', `demo_${role}_token`);
+        localStorage.setItem('wastrica_role', role);
         router.push(route);
         return;
       }
@@ -62,11 +62,11 @@ export default function LoginPage() {
             <div className="flex items-center gap-2 mb-8">
               <Image
                 src="/logo-green.png"
-                alt="wastenet"
+                alt="Wastrica"
                 width={40}
                 height={40}
               />
-              <span className="text-xl font-bold text-gray-900">wastenet</span>
+              <span className="text-xl font-bold text-gray-900">Wastrica</span>
             </div>
 
             <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h1>
@@ -163,9 +163,9 @@ export default function LoginPage() {
           {/* Overlay text */}
           <div className="absolute bottom-8 left-8 right-8">
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20">
-              <p className="text-white font-bold text-lg mb-1">Smart Waste Infrastructure</p>
+              <p className="text-white font-bold text-lg mb-1">Waste Intelligence Platform</p>
               <p className="text-white/80 text-sm">
-                AI-powered smart bins, sector-level analytics, and real-time collection management for a cleaner Rwanda.
+                AI-powered waste identification, compliance automation, and real-time waste data for businesses in Rwanda.
               </p>
             </div>
           </div>

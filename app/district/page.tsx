@@ -36,7 +36,7 @@ export default function DistrictDashboard() {
   useEffect(() => {
     const fetchOverview = async () => {
       try {
-        const token = localStorage.getItem('wastenet_token');
+        const token = localStorage.getItem('wastrica_token');
         if (!token || token.startsWith('demo_')) {
           // Use demo data
           setOverview({

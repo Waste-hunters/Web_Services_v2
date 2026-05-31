@@ -65,8 +65,8 @@ export default function HomePage() {
                   transition={{ duration: 0.8, delay: 0.2 }}
                 >
                   <h1 className="text-[56px] md:text-[72px] lg:text-[92px] leading-[1.05] font-black text-[#113222] tracking-tight mb-6">
-                    Smart Waste,<br />
-                    <span className="text-[#113222]">Cleaner Cities</span>
+                    Waste Intelligence<br />
+                    <span className="text-[#113222]">for Your Business</span>
                   </h1>
                 </motion.div>
 
@@ -76,7 +76,7 @@ export default function HomePage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.4 }}
                 >
-                  Every smart bin deployed creates a ripple of positive change for Rwanda&apos;s waste management future
+                  Wastrica automatically identifies, tracks, and reports your waste — so you never have to do it manually again.
                 </motion.p>
 
                 <motion.div
@@ -86,16 +86,16 @@ export default function HomePage() {
                   transition={{ duration: 0.8, delay: 0.6 }}
                 >
                   <Link
-                    href="/about"
+                    href="/contact"
                     className="inline-block px-10 py-4 bg-[#113222] hover:bg-[#0d2b1e] text-white text-[15px] font-extrabold rounded-full transition-all hover:scale-105 shadow-lg"
                   >
-                    Our Approach
+                    Request a Pilot
                   </Link>
                   <Link
                     href="/how-it-works"
                     className="inline-block px-10 py-4 border-2 border-[#113222] hover:bg-[#113222] text-[#113222] hover:text-white text-[15px] font-extrabold rounded-full transition-all hover:scale-105"
                   >
-                    How It Works
+                    Get Started
                   </Link>
                 </motion.div>
 
@@ -107,9 +107,9 @@ export default function HomePage() {
                   transition={{ duration: 0.8, delay: 0.8 }}
                 >
                   {[
-                    { value: '40%', label: 'Cost Reduction' },
-                    { value: '100+', label: 'Smart Bins' },
-                    { value: '24/7', label: 'Monitoring' },
+                    { value: '<500ms', label: 'AI Classification' },
+                    { value: '100+', label: 'Businesses Served' },
+                    { value: '24/7', label: 'Waste Data' },
                   ].map((stat, idx) => (
                     <div key={idx} className="text-center">
                       <div className="text-3xl font-black text-[#113222] mb-1">{stat.value}</div>

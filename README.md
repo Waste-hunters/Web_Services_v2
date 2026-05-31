@@ -1,6 +1,6 @@
-# wastenet — Web Services (District & Company Portals)
+# Wastrica — Web Services (District & Company Portals)
 
-Next.js 16 + TypeScript + Tailwind CSS 4 web dashboards for district administrators and waste collection companies.
+Wastrica — AI-powered waste intelligence platform. Next.js 16 + TypeScript + Tailwind CSS 4 web dashboards for district administrators and waste collection companies.
 
 ---
 
@@ -20,8 +20,9 @@ npm run dev
 
 | Role | Email | Password |
 |------|-------|----------|
-| District admin | district@wastenet.rw | password |
-| Company | company@wastenet.rw | password |
+| Admin | admin@wastrica.io | password |
+| District admin | district@wastrica.io | password |
+| Company | company@wastrica.io | password |
 
 These demo credentials bypass the backend and load static data so you can explore the UI without a running server.
 
@@ -32,8 +33,14 @@ These demo credentials bypass the backend and load static data so you can explor
 ```
 Web-Services/
 ├── app/
-│   ├── page.tsx                        # Login page
-│   ├── layout.tsx                      # Root layout
+│   ├── page.tsx                        # Landing page
+│   ├── about/page.tsx                  # About Wastrica
+│   ├── how-it-works/page.tsx           # Features & platform overview
+│   ├── pricing/page.tsx                # Pricing tiers
+│   ├── faq/page.tsx                    # FAQ
+│   ├── contact/page.tsx                # Contact form
+│   ├── auth/login/page.tsx             # Portal login
+│   ├── layout.tsx                      # Root layout & metadata
 │   ├── globals.css                     # Tailwind base styles
 │   ├── district/
 │   │   ├── page.tsx                    # District dashboard
@@ -212,8 +219,8 @@ All endpoints the web portals need are implemented in the backend.
 ## Auth Flow
 
 1. User submits login form -> POST /Login
-2. Token stored in localStorage as wastenet_token
-3. Role stored as wastenet_role (district or company)
+2. Token stored in localStorage as wastrica_token
+3. Role stored as wastrica_role (district or company)
 4. All API calls read the token from localStorage and pass it as Authorization: Bearer token
 5. Demo tokens (demo_district_token, demo_company_token) skip the API and load static data
 6. Logout clears localStorage and redirects to /

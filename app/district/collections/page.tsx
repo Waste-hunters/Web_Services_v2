@@ -19,7 +19,7 @@ export default function DistrictCollectionsPage() {
   const fetchCollections = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       const status = filterStatus !== 'all' ? filterStatus : undefined;

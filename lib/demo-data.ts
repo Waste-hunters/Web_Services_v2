@@ -5,16 +5,16 @@
 
 // Demo credentials
 export const DEMO_CREDENTIALS = {
-  admin: { email: 'admin@wastenet.rw', password: 'password' },
-  district: { email: 'district@wastenet.rw', password: 'password' },
-  company: { email: 'company@wastenet.rw', password: 'password' }
+  admin: { email: 'admin@wastrica.io', password: 'password' },
+  district: { email: 'district@wastrica.io', password: 'password' },
+  company: { email: 'company@wastrica.io', password: 'password' }
 };
 
 // Demo Users
 export const DEMO_USERS = [
-  { _id: '1', fullNames: 'System Administrator', email: 'admin@wastenet.rw', userRole: 'admin', isVerified: true, createdAt: '2025-01-15' },
-  { _id: '2', fullNames: 'Kigali District Admin', email: 'district@wastenet.rw', userRole: 'district', isVerified: true, createdAt: '2025-03-10' },
-  { _id: '3', fullNames: 'EcoClean Rwanda', email: 'company@wastenet.rw', userRole: 'company', isVerified: true, createdAt: '2025-04-01' },
+  { _id: '1', fullNames: 'System Administrator', email: 'admin@wastrica.io', userRole: 'admin', isVerified: true, createdAt: '2025-01-15' },
+  { _id: '2', fullNames: 'Kigali District Admin', email: 'district@wastrica.io', userRole: 'district', isVerified: true, createdAt: '2025-03-10' },
+  { _id: '3', fullNames: 'EcoClean Rwanda', email: 'company@wastrica.io', userRole: 'company', isVerified: true, createdAt: '2025-04-01' },
   { _id: '4', fullNames: 'Green Solutions Ltd', email: 'green@solutions.rw', userRole: 'company', isVerified: true, createdAt: '2025-04-15' },
 ];
 
@@ -23,7 +23,7 @@ export const DEMO_COMPANIES = [
   {
     _id: '1',
     companyName: 'EcoClean Rwanda',
-    email: 'company@wastenet.rw',
+    email: 'company@wastrica.io',
     phoneNumber: '+250 788 123 456',
     companyAddress: { district: 'Kigali', sector: 'Kimironko' },
     wasteTypeHandled: ['biodegradable', 'non_biodegradable', 'recyclable'],

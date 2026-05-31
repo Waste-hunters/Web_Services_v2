@@ -29,7 +29,7 @@ export default function AdminUsersPage() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       const result = await getAllUsers(token, { page, limit: 20, role: filterRole !== 'all' ? filterRole : undefined });
@@ -227,7 +227,7 @@ function AddUserModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
     setGeneratedPassword('');
 
     try {
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) {
         setError('Not authenticated');
         return;
@@ -301,14 +301,14 @@ function AddUserModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
             {userType === 'district' ? (
               <>
                 <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Full Name</label><input value={formData.fullNames} onChange={e => setFormData(prev => ({ ...prev, fullNames: e.target.value }))} required placeholder="John Doe" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
-                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Email</label><input type="email" value={formData.email} onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))} required placeholder="user@wastenet.rw" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Email</label><input type="email" value={formData.email} onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))} required placeholder="user@wastrica.io" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
                 <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Phone Number</label><input value={formData.phoneNumber} onChange={e => setFormData(prev => ({ ...prev, phoneNumber: e.target.value }))} required placeholder="+250 788 123 456" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
                 <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Address</label><input value={formData.userAddress} onChange={e => setFormData(prev => ({ ...prev, userAddress: e.target.value }))} required placeholder="Kigali, Rwanda" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
               </>
             ) : (
               <>
                 <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Company Name</label><input value={formData.companyName} onChange={e => setFormData(prev => ({ ...prev, companyName: e.target.value }))} required placeholder="EcoClean Rwanda" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
-                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Email</label><input type="email" value={formData.email} onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))} required placeholder="company@wastenet.rw" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
+                <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Email</label><input type="email" value={formData.email} onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))} required placeholder="company@wastrica.io" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
                 <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Phone Number</label><input value={formData.phoneNumber} onChange={e => setFormData(prev => ({ ...prev, phoneNumber: e.target.value }))} required placeholder="+250 788 123 456" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
                 <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">District</label><input value={formData.district} onChange={e => setFormData(prev => ({ ...prev, district: e.target.value }))} required placeholder="Kigali" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>
                 <div><label className="block text-xs font-semibold text-gray-600 mb-1.5">Sector</label><input value={formData.sector} onChange={e => setFormData(prev => ({ ...prev, sector: e.target.value }))} required placeholder="Kimironko" className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" /></div>

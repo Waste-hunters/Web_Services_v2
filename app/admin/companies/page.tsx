@@ -20,7 +20,7 @@ export default function AdminCompaniesPage() {
   const fetchCompanies = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       const result = await getAllCompanies(token, {
@@ -45,7 +45,7 @@ export default function AdminCompaniesPage() {
 
   const handleViewDetails = async (companyId: string) => {
     try {
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       const result = await getCompanyById(token, companyId);
@@ -61,7 +61,7 @@ export default function AdminCompaniesPage() {
     if (!confirm('Are you sure you want to deactivate this company?')) return;
 
     try {
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       await deactivateCompany(token, companyId);
@@ -211,7 +211,7 @@ function CompanyDetailModal({ company, onClose, onUpdate }: { company: { company
     try {
       setLoading(true);
       setError('');
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token) return;
 
       await updateCompany(token, company.company._id, formData);

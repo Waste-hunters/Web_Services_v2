@@ -16,7 +16,6 @@ export default function AboutPage() {
           <section className="py-12 md:py-20">
             <div className="max-w-[1400px] mx-auto px-6">
               <div className="grid lg:grid-cols-2 gap-12 items-center">
-                {/* Left - Content */}
                 <motion.div
                   initial={{ opacity: 0, x: -50 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -29,11 +28,11 @@ export default function AboutPage() {
                   </div>
 
                   <h1 className="text-[42px] md:text-[56px] font-black leading-[1.1] text-gray-900 mb-6 tracking-tight">
-                    About wastenet
+                    About Wastrica
                   </h1>
 
                   <p className="text-[16px] text-gray-600 leading-relaxed mb-8 max-w-lg">
-                    wastenet is Rwanda's leading smart waste management platform. We empower districts and waste collection companies with IoT-enabled smart bins, AI-powered route optimization, and real-time analytics to create cleaner, more sustainable cities.
+                    Wastrica is an AI-powered waste intelligence platform that helps businesses automatically identify, classify, and monetize their waste. We use computer vision and IoT sensors to give hotels, hospitals, factories, and offices real-time visibility into their waste generation.
                   </p>
 
                   <div className="flex gap-4 mb-12">
@@ -41,7 +40,7 @@ export default function AboutPage() {
                       href="/contact"
                       className="px-8 py-3 bg-[#113222] hover:bg-[#0d2b1e] text-white text-sm font-bold rounded-full transition-all hover:scale-105 shadow-md flex items-center gap-2"
                     >
-                      Get Started
+                      Request a Pilot
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                       </svg>
@@ -54,15 +53,14 @@ export default function AboutPage() {
                     </Link>
                   </div>
 
-                  {/* Stats */}
                   <div className="grid grid-cols-3 gap-8">
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.6, delay: 0.2 }}
                     >
-                      <div className="text-4xl font-black text-[#113222] mb-1">100+</div>
-                      <div className="text-sm text-gray-500 font-medium">Smart bins deployed</div>
+                      <div className="text-4xl font-black text-[#113222] mb-1">2025</div>
+                      <div className="text-sm text-gray-500 font-medium">Founded in Rwanda</div>
                     </motion.div>
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
@@ -78,12 +76,11 @@ export default function AboutPage() {
                       transition={{ duration: 0.6, delay: 0.4 }}
                     >
                       <div className="text-4xl font-black text-[#113222] mb-1">24/7</div>
-                      <div className="text-sm text-gray-500 font-medium">Real-time monitoring</div>
+                      <div className="text-sm text-gray-500 font-medium">Real-time waste data</div>
                     </motion.div>
                   </div>
                 </motion.div>
 
-                {/* Right - Image */}
                 <motion.div
                   className="relative h-[500px] rounded-3xl overflow-hidden bg-gray-200"
                   initial={{ opacity: 0, x: 50 }}
@@ -92,7 +89,7 @@ export default function AboutPage() {
                 >
                   <Image
                     src="/mission-left.png"
-                    alt="About wastenet"
+                    alt="About Wastrica"
                     fill
                     className="object-cover"
                   />
@@ -101,11 +98,10 @@ export default function AboutPage() {
             </div>
           </section>
 
-          {/* Expertise Section */}
+          {/* Mission Section */}
           <section className="py-20 bg-white">
             <div className="max-w-[1400px] mx-auto px-6">
               <div className="grid lg:grid-cols-2 gap-12 items-center">
-                {/* Left - Image */}
                 <motion.div
                   className="relative h-[500px] rounded-3xl overflow-hidden bg-gray-200"
                   initial={{ opacity: 0, x: -50 }}
@@ -115,13 +111,12 @@ export default function AboutPage() {
                 >
                   <Image
                     src="/mission-right.png"
-                    alt="Our Expertise"
+                    alt="Our Mission"
                     fill
                     className="object-cover"
                   />
                 </motion.div>
 
-                {/* Right - Content */}
                 <motion.div
                   initial={{ opacity: 0, x: 50 }}
                   whileInView={{ opacity: 1, x: 0 }}
@@ -130,27 +125,30 @@ export default function AboutPage() {
                 >
                   <div className="inline-block mb-6">
                     <span className="px-4 py-2 bg-gray-100 text-[#113222] text-xs font-bold uppercase tracking-wider rounded-full border border-gray-200">
-                      ABOUT US
+                      OUR MISSION
                     </span>
                   </div>
 
                   <h2 className="text-[38px] md:text-[48px] font-black leading-[1.1] text-gray-900 mb-6 tracking-tight">
-                    Transform waste management across Rwanda
+                    Know your waste, grow your value
                   </h2>
 
                   <p className="text-[16px] text-gray-600 leading-relaxed mb-8">
-                    Our comprehensive platform combines IoT technology, artificial intelligence, and real-time data analytics to revolutionize how districts and companies manage waste collection, optimize routes, and reduce environmental impact.
+                    To give every business in Rwanda and beyond real-time visibility into their waste — making compliance effortless, costs transparent, and waste a source of value.
                   </p>
 
-                  {/* Features Grid */}
+                  <p className="text-[16px] text-gray-600 leading-relaxed mb-8">
+                    A team of student innovators from Rwanda Coding Academy building Africa&apos;s first AI-powered waste intelligence platform.
+                  </p>
+
                   <div className="grid md:grid-cols-2 gap-6">
                     {[
-                      { title: 'Real-time bin monitoring', icon: '📊' },
-                      { title: 'AI-powered route optimization', icon: '💡' },
-                      { title: 'Automated company assignment', icon: '🎯' },
-                      { title: 'Comprehensive analytics', icon: '🤝' },
-                      { title: 'Multi-district coverage', icon: '🏢' },
-                      { title: '24/7 technical support', icon: '⏳' },
+                      { title: 'Automatic waste classification' },
+                      { title: 'Live waste dashboard' },
+                      { title: 'Automated REMA reports' },
+                      { title: 'Waste marketplace' },
+                      { title: 'Compliance automation' },
+                      { title: 'Real-time waste data' },
                     ].map((feature, idx) => (
                       <motion.div
                         key={idx}
@@ -193,42 +191,35 @@ export default function AboutPage() {
                   Our journey: key milestones<br />and achievements
                 </h2>
                 <p className="text-gray-600 text-lg max-w-2xl">
-                  From launching our first smart bins to achieving nationwide coverage, discover the milestones that shaped wastenet's mission to transform waste management in Rwanda.
+                  From our founding in Rwanda to building Africa&apos;s first waste intelligence platform — discover the milestones that shaped Wastrica&apos;s mission.
                 </p>
               </motion.div>
 
-              {/* Milestone Cards */}
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[
                   {
-                    year: '2023',
-                    title: 'Smart Bin Deployment (2023)',
-                    description: 'Launched our first IoT-enabled smart bins across Kigali, revolutionizing waste collection with real-time monitoring.',
+                    title: 'Founded in Rwanda (2025)',
+                    description: 'Wastrica was founded by student innovators from Rwanda Coding Academy with a vision to transform business waste management.',
                   },
                   {
-                    year: '2023',
-                    title: 'District Partnership',
-                    description: 'Partnered with Kigali districts to implement comprehensive waste management solutions across multiple sectors.',
+                    title: 'AI Waste Identification',
+                    description: 'Developed edge AI cameras that classify waste types — plastic, organic, paper, metal, e-waste, and hazardous — in under 500ms.',
                   },
                   {
-                    year: '2024',
-                    title: 'AI Route Optimization',
-                    description: 'Introduced AI-powered route optimization, reducing collection costs by 40% and minimizing carbon emissions.',
+                    title: 'First Business Pilots',
+                    description: 'Partnered with hotels and hospitals to deploy our waste intelligence platform and validate real-world impact.',
                   },
                   {
-                    year: '2024',
-                    title: 'Company Network Expansion',
-                    description: 'Expanded our network to include 50+ waste collection companies, creating a robust ecosystem for efficient operations.',
+                    title: 'Compliance Automation',
+                    description: 'Launched automated REMA report generation, eliminating manual tracking and hours of administrative work.',
                   },
                   {
-                    year: '2025',
-                    title: 'Real-Time Analytics',
-                    description: 'Deployed advanced analytics dashboards providing instant insights into waste patterns and collection efficiency.',
+                    title: 'Waste Marketplace',
+                    description: 'Connected businesses with verified recyclers and waste buyers, turning disposal costs into revenue streams.',
                   },
                   {
-                    year: '2026',
-                    title: 'National Coverage',
-                    description: 'Achieved nationwide coverage with smart bins deployed across all major cities in Rwanda, setting new standards.',
+                    title: 'East Africa Expansion',
+                    description: 'Scaling our waste intelligence platform across Rwanda and into East African markets.',
                   },
                 ].map((milestone, idx) => (
                   <motion.div
@@ -250,7 +241,7 @@ export default function AboutPage() {
                       }`}
                     >
                       <svg
-                        className={`w-6 h-6 ${idx === 0 ? 'text-white' : 'text-white'}`}
+                        className="w-6 h-6 text-white"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -291,7 +282,7 @@ export default function AboutPage() {
                       Subscribe our newsletter
                     </h2>
                     <p className="text-white/70 text-sm">
-                      Get insights, updates, and expert tips on waste management.
+                      Get insights, updates, and expert tips on waste intelligence.
                     </p>
                   </div>
 
@@ -312,40 +303,39 @@ export default function AboutPage() {
                   </div>
                 </div>
 
-                {/* Footer Links */}
                 <div className="grid md:grid-cols-4 gap-6 pt-8 border-t border-white/10">
-                  {/* Brand */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <Image src="/logo-green.png" alt="wastenet" width={24} height={24} className="brightness-0 invert" />
-                      <span className="text-lg font-black text-white">wastenet</span>
+                      <Image src="/logo-green.png" alt="Wastrica" width={24} height={24} className="brightness-0 invert" />
+                      <span className="text-lg font-black text-white">Wastrica</span>
                     </div>
                     <p className="text-white/50 text-xs">
-                      Make waste management simple
+                      Waste intelligence, built to scale.
+                    </p>
+                    <p className="text-white/40 text-xs mt-2">
+                      © 2025 Wastrica. All rights reserved.
                     </p>
                   </div>
 
-                  {/* Features */}
                   <div>
                     <h3 className="text-white text-sm font-bold mb-3">Quick Links</h3>
                     <ul className="space-y-1.5">
                       <li><Link href="/about" className="text-white/50 hover:text-white text-xs transition-colors">About Us</Link></li>
                       <li><Link href="/how-it-works" className="text-white/50 hover:text-white text-xs transition-colors">How It Works</Link></li>
+                      <li><Link href="/pricing" className="text-white/50 hover:text-white text-xs transition-colors">Pricing</Link></li>
                       <li><Link href="/faq" className="text-white/50 hover:text-white text-xs transition-colors">FAQ</Link></li>
                     </ul>
                   </div>
 
-                  {/* Support */}
                   <div>
                     <h3 className="text-white text-sm font-bold mb-3">Support</h3>
                     <ul className="space-y-1.5">
                       <li><Link href="/contact" className="text-white/50 hover:text-white text-xs transition-colors">Help</Link></li>
-                      <li><Link href="/contact" className="text-white/50 hover:text-white text-xs transition-colors">FAQ</Link></li>
+                      <li><Link href="/faq" className="text-white/50 hover:text-white text-xs transition-colors">FAQ</Link></li>
                       <li><Link href="/contact" className="text-white/50 hover:text-white text-xs transition-colors">Contact</Link></li>
                     </ul>
                   </div>
 
-                  {/* Legal */}
                   <div>
                     <h3 className="text-white text-sm font-bold mb-3">Legal</h3>
                     <ul className="space-y-1.5">

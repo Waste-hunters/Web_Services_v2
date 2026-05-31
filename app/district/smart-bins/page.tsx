@@ -122,7 +122,7 @@ export default function SmartBinsPage() {
   const fetchData = async () => {
     setRefreshing(true);
     try {
-      const token = localStorage.getItem('wastenet_token');
+      const token = localStorage.getItem('wastrica_token');
       if (!token || token.startsWith('demo_')) {
         setSectors(DEMO_SECTORS);
         return;

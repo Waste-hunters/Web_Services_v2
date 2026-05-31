@@ -60,12 +60,12 @@ export default function ContactPage() {
 
                   <h1 className="text-[48px] md:text-[64px] font-black leading-[1.1] text-gray-900 mb-8 tracking-tight">
                     Discuss Your<br />
-                    <span className="text-[#113222]">Waste Management</span><br />
-                    Solution Needs
+                    <span className="text-[#113222]">Waste Intelligence</span><br />
+                    Needs
                   </h1>
 
                   <p className="text-[16px] text-gray-600 leading-relaxed mb-12 max-w-md">
-                    Are you looking for top-quality waste management solutions tailored to your needs? Reach out to us.
+                    Looking for an AI-powered waste intelligence platform tailored to your business? Reach out to us at hello@wastrica.io.
                   </p>
 
                   {/* Contact Info Cards */}
@@ -83,7 +83,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-gray-500 mb-1">E-mail</p>
-                        <p className="text-lg font-bold text-gray-900">info@wastenet.rw</p>
+                        <p className="text-lg font-bold text-gray-900">hello@wastrica.io</p>
                       </div>
                     </motion.div>
 
@@ -190,9 +190,9 @@ export default function ContactPage() {
                         style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23111827'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.5rem' }}
                       >
                         <option value="">Select a subject</option>
-                        <option value="Smart Bin Inquiry">Smart Bin Inquiry</option>
-                        <option value="District Partnership">District Partnership</option>
-                        <option value="Company Registration">Company Registration</option>
+                        <option value="Pilot Request">Pilot Request</option>
+                        <option value="Compliance Automation">Compliance Automation</option>
+                        <option value="Waste Marketplace">Waste Marketplace</option>
                         <option value="Technical Support">Technical Support</option>
                         <option value="General Inquiry">General Inquiry</option>
                       </select>

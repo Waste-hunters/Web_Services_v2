@@ -46,8 +46,8 @@ export default function Sidebar({ role }: SidebarProps) {
   const menuItems = role === 'admin' ? adminMenuItems : (role === 'company' ? companyMenuItems : districtMenuItems);
 
   const handleLogout = () => {
-    localStorage.removeItem('wastenet_token');
-    localStorage.removeItem('wastenet_role');
+    localStorage.removeItem('wastrica_token');
+    localStorage.removeItem('wastrica_role');
     router.push('/');
   };
 
@@ -77,13 +77,13 @@ export default function Sidebar({ role }: SidebarProps) {
         <div className="flex items-center gap-3 px-5 py-5">
           <Image
             src="/logo-white.png"
-            alt="wastenet"
+            alt="Wastrica"
             width={40}
             height={40}
             className="shrink-0"
           />
           <div>
-            <span className="text-white font-bold text-base leading-none">wastenet</span>
+            <span className="text-white font-bold text-base leading-none">Wastrica</span>
             <p className="text-emerald-400 text-xs mt-0.5 capitalize">{role}</p>
           </div>
         </div>
@@ -116,7 +116,7 @@ export default function Sidebar({ role }: SidebarProps) {
                 {role === 'admin' ? 'System Admin' : (role === 'company' ? 'Waste Company' : 'District Admin')}
               </p>
               <p className="text-white/40 text-xs truncate">
-                {role === 'admin' ? 'admin@wastenet.rw' : (role === 'company' ? 'company@wastenet.rw' : 'district@wastenet.rw')}
+                {role === 'admin' ? 'admin@wastrica.io' : (role === 'company' ? 'company@wastrica.io' : 'district@wastrica.io')}
               </p>
             </div>
           </div>

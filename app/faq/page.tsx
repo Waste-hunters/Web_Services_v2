@@ -12,36 +12,44 @@ export default function FAQPage() {
 
   const faqs = [
     {
-      question: 'What is wastenet?',
-      answer: 'wastenet is an all-in-one smart waste management platform designed to simplify waste collection, automate route optimization, track bin fill levels in real-time, and ensure efficient operations for districts and waste management companies across Rwanda.',
+      question: 'What is Wastrica?',
+      answer:
+        'Wastrica is an AI-powered waste intelligence platform that helps businesses automatically identify, classify, and monetize their waste. We provide real-time waste data, compliance automation, and a waste marketplace for businesses in Rwanda and East Africa.',
     },
     {
-      question: 'How does wastenet work?',
-      answer: 'wastenet uses IoT-enabled smart bins with sensors that monitor fill levels and waste composition. The data is transmitted to our cloud platform where AI algorithms optimize collection routes, automatically assign tasks to companies, and provide real-time analytics to district administrators.',
+      question: 'How does Wastrica work?',
+      answer:
+        'Wastrica uses edge AI cameras and IoT sensors at your disposal points to identify and classify waste in under 500ms. Data flows to your live dashboard in real time, where you can track waste generation, generate automated REMA compliance reports, and connect with verified recyclers through our marketplace.',
     },
     {
-      question: 'Is wastenet secure?',
-      answer: 'Yes, wastenet is built with enterprise-grade security. All data is encrypted in transit and at rest. We use secure authentication, role-based access control, and comply with international data protection standards to ensure your information is safe.',
+      question: 'Is Wastrica secure?',
+      answer:
+        'Yes, Wastrica is built with enterprise-grade security. All data is encrypted in transit and at rest. We use secure authentication, role-based access control, and comply with international data protection standards to ensure your information is safe.',
     },
     {
-      question: 'Can wastenet integrate with existing systems?',
-      answer: 'Absolutely! wastenet provides REST APIs and webhooks that allow seamless integration with existing district management systems, accounting software, and third-party applications. Our technical team can assist with custom integrations.',
+      question: 'Can Wastrica integrate with existing systems?',
+      answer:
+        'Absolutely! Wastrica provides REST APIs and webhooks that allow seamless integration with existing business management systems, accounting software, and third-party applications. Enterprise plans include full API access and custom integrations.',
     },
     {
-      question: 'What types of waste can wastenet monitor?',
-      answer: 'wastenet smart bins can monitor all waste types including biodegradable, non-biodegradable, recyclable, sewage, and other waste categories. Our sensors can differentiate between waste types and provide detailed composition analytics.',
+      question: 'What types of waste can Wastrica identify?',
+      answer:
+        'Wastrica automatically classifies plastic, organic, paper, metal, e-waste, and hazardous waste. Our edge AI cameras provide detailed composition analytics directly at your disposal point.',
     },
     {
-      question: 'How much does wastenet cost?',
-      answer: 'wastenet offers flexible pricing plans based on the number of smart bins, districts covered, and features required. Contact our sales team for a customized quote that fits your budget and operational needs.',
+      question: 'How much does Wastrica cost?',
+      answer:
+        'Wastrica offers three plans: Basic at RWF 50,000/month, Standard at RWF 150,000/month, and Enterprise starting at RWF 400,000/month. Visit our pricing page or contact hello@wastrica.io for a customized quote.',
     },
     {
-      question: 'Do I need special equipment to use wastenet?',
-      answer: 'You only need our IoT-enabled smart bins which come with solar-powered sensors. The platform is accessible via any web browser on desktop, tablet, or mobile devices. No additional hardware or software installation is required.',
+      question: 'Do I need special equipment to use Wastrica?',
+      answer:
+        'Wastrica provides the edge AI devices and sensors as part of your plan. The platform is accessible via any web browser on desktop, tablet, or mobile devices. No additional software installation is required.',
     },
     {
       question: 'How long does implementation take?',
-      answer: 'Implementation typically takes 2-4 weeks depending on the number of bins and districts. This includes bin installation, system configuration, staff training, and initial data setup. Our team handles the entire process.',
+      answer:
+        'Implementation typically takes 2-4 weeks depending on the number of devices and locations. This includes device installation, system configuration, staff training, and initial data setup. Our team handles the entire process.',
     },
   ];
 
@@ -75,7 +83,7 @@ export default function FAQPage() {
                   </h1>
 
                   <p className="text-gray-600 text-lg leading-relaxed mb-8">
-                    Choose a plan that fits your waste management needs and budget. No hidden fees, no surprises - just straightforward pricing for powerful waste management solutions.
+                    Choose a plan that fits your waste intelligence needs and budget. No hidden fees, no surprises — just straightforward pricing for powerful waste data and compliance automation.
                   </p>
 
                   <Link
@@ -195,11 +203,14 @@ export default function FAQPage() {
                 <div className="grid md:grid-cols-4 gap-6 pt-8 border-t border-white/10">
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <Image src="/logo-green.png" alt="wastenet" width={24} height={24} className="brightness-0 invert" />
-                      <span className="text-lg font-black text-white">wastenet</span>
+                      <Image src="/logo-green.png" alt="Wastrica" width={24} height={24} className="brightness-0 invert" />
+                      <span className="text-lg font-black text-white">Wastrica</span>
                     </div>
                     <p className="text-white/50 text-xs">
-                      Make waste management simple
+                      Waste intelligence, built to scale.
+                    </p>
+                    <p className="text-white/40 text-xs mt-2">
+                      © 2025 Wastrica. All rights reserved.
                     </p>
                   </div>
 
@@ -208,6 +219,7 @@ export default function FAQPage() {
                     <ul className="space-y-1.5">
                       <li><Link href="/about" className="text-white/50 hover:text-white text-xs transition-colors">About Us</Link></li>
                       <li><Link href="/how-it-works" className="text-white/50 hover:text-white text-xs transition-colors">How It Works</Link></li>
+                      <li><Link href="/pricing" className="text-white/50 hover:text-white text-xs transition-colors">Pricing</Link></li>
                       <li><Link href="/faq" className="text-white/50 hover:text-white text-xs transition-colors">FAQ</Link></li>
                     </ul>
                   </div>
