@@ -24,9 +24,9 @@ export default function Navbar() {
       <div className="max-w-[1400px] mx-auto bg-white/80 backdrop-blur-md shadow-lg rounded-full border border-gray-200/50 px-8 py-4 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 group">
-          <Image src="/logo-green.png" alt="GreenIQ" width={28} height={28} className="transition-transform group-hover:scale-110" />
+          <Image src="/logo-green.png" alt="wastenet" width={28} height={28} className="transition-transform group-hover:scale-110" />
           <span className="text-[22px] font-extrabold text-[#113222] tracking-tight">
-            GreenIQ
+            wastenet
           </span>
         </Link>
 

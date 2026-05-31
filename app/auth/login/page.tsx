@@ -29,15 +29,15 @@ export default function LoginPage() {
     try {
       // Demo mode - hardcoded credentials for pitch
       const demoCredentials: Record<string, { role: string; route: string }> = {
-        'admin@greeniq.rw': { role: 'admin', route: '/admin' },
-        'district@greeniq.rw': { role: 'district', route: '/district' },
-        'company@greeniq.rw': { role: 'company', route: '/company' }
+        'admin@wastenet.rw': { role: 'admin', route: '/admin' },
+        'district@wastenet.rw': { role: 'district', route: '/district' },
+        'company@wastenet.rw': { role: 'company', route: '/company' }
       };
 
       if (demoCredentials[email] && password === 'password') {
         const { role, route } = demoCredentials[email];
-        localStorage.setItem('greeniq_token', `demo_${role}_token`);
-        localStorage.setItem('greeniq_role', role);
+        localStorage.setItem('wastenet_token', `demo_${role}_token`);
+        localStorage.setItem('wastenet_role', role);
         router.push(route);
         return;
       }
@@ -62,11 +62,11 @@ export default function LoginPage() {
             <div className="flex items-center gap-2 mb-8">
               <Image
                 src="/logo-green.png"
-                alt="GreenIQ"
+                alt="wastenet"
                 width={40}
                 height={40}
               />
-              <span className="text-xl font-bold text-gray-900">GreenIQ</span>
+              <span className="text-xl font-bold text-gray-900">wastenet</span>
             </div>
 
             <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h1>

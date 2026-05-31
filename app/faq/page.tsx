@@ -12,31 +12,31 @@ export default function FAQPage() {
 
   const faqs = [
     {
-      question: 'What is GreenIQ?',
-      answer: 'GreenIQ is an all-in-one smart waste management platform designed to simplify waste collection, automate route optimization, track bin fill levels in real-time, and ensure efficient operations for districts and waste management companies across Rwanda.',
+      question: 'What is wastenet?',
+      answer: 'wastenet is an all-in-one smart waste management platform designed to simplify waste collection, automate route optimization, track bin fill levels in real-time, and ensure efficient operations for districts and waste management companies across Rwanda.',
     },
     {
-      question: 'How does GreenIQ work?',
-      answer: 'GreenIQ uses IoT-enabled smart bins with sensors that monitor fill levels and waste composition. The data is transmitted to our cloud platform where AI algorithms optimize collection routes, automatically assign tasks to companies, and provide real-time analytics to district administrators.',
+      question: 'How does wastenet work?',
+      answer: 'wastenet uses IoT-enabled smart bins with sensors that monitor fill levels and waste composition. The data is transmitted to our cloud platform where AI algorithms optimize collection routes, automatically assign tasks to companies, and provide real-time analytics to district administrators.',
     },
     {
-      question: 'Is GreenIQ secure?',
-      answer: 'Yes, GreenIQ is built with enterprise-grade security. All data is encrypted in transit and at rest. We use secure authentication, role-based access control, and comply with international data protection standards to ensure your information is safe.',
+      question: 'Is wastenet secure?',
+      answer: 'Yes, wastenet is built with enterprise-grade security. All data is encrypted in transit and at rest. We use secure authentication, role-based access control, and comply with international data protection standards to ensure your information is safe.',
     },
     {
-      question: 'Can GreenIQ integrate with existing systems?',
-      answer: 'Absolutely! GreenIQ provides REST APIs and webhooks that allow seamless integration with existing district management systems, accounting software, and third-party applications. Our technical team can assist with custom integrations.',
+      question: 'Can wastenet integrate with existing systems?',
+      answer: 'Absolutely! wastenet provides REST APIs and webhooks that allow seamless integration with existing district management systems, accounting software, and third-party applications. Our technical team can assist with custom integrations.',
     },
     {
-      question: 'What types of waste can GreenIQ monitor?',
-      answer: 'GreenIQ smart bins can monitor all waste types including biodegradable, non-biodegradable, recyclable, sewage, and other waste categories. Our sensors can differentiate between waste types and provide detailed composition analytics.',
+      question: 'What types of waste can wastenet monitor?',
+      answer: 'wastenet smart bins can monitor all waste types including biodegradable, non-biodegradable, recyclable, sewage, and other waste categories. Our sensors can differentiate between waste types and provide detailed composition analytics.',
     },
     {
-      question: 'How much does GreenIQ cost?',
-      answer: 'GreenIQ offers flexible pricing plans based on the number of smart bins, districts covered, and features required. Contact our sales team for a customized quote that fits your budget and operational needs.',
+      question: 'How much does wastenet cost?',
+      answer: 'wastenet offers flexible pricing plans based on the number of smart bins, districts covered, and features required. Contact our sales team for a customized quote that fits your budget and operational needs.',
     },
     {
-      question: 'Do I need special equipment to use GreenIQ?',
+      question: 'Do I need special equipment to use wastenet?',
       answer: 'You only need our IoT-enabled smart bins which come with solar-powered sensors. The platform is accessible via any web browser on desktop, tablet, or mobile devices. No additional hardware or software installation is required.',
     },
     {
@@ -195,8 +195,8 @@ export default function FAQPage() {
                 <div className="grid md:grid-cols-4 gap-6 pt-8 border-t border-white/10">
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <Image src="/logo-green.png" alt="GreenIQ" width={24} height={24} className="brightness-0 invert" />
-                      <span className="text-lg font-black text-white">GreenIQ</span>
+                      <Image src="/logo-green.png" alt="wastenet" width={24} height={24} className="brightness-0 invert" />
+                      <span className="text-lg font-black text-white">wastenet</span>
                     </div>
                     <p className="text-white/50 text-xs">
                       Make waste management simple

@@ -20,8 +20,8 @@ export default function ChangePassword() {
     setLoading(true);
 
     try {
-      const token = localStorage.getItem('greeniq_token');
-      const role = localStorage.getItem('greeniq_role');
+      const token = localStorage.getItem('wastenet_token');
+      const role = localStorage.getItem('wastenet_role');
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
       
       const response = await fetch(`${apiUrl}/create-new-password`, {
@@ -61,7 +61,7 @@ export default function ChangePassword() {
           <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center">
             <Leaf className="w-4 h-4 text-white" />
           </div>
-          <span className="text-xl font-bold text-gray-900">GreenIQ</span>
+          <span className="text-xl font-bold text-gray-900">wastenet</span>
         </div>
 
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Change your password</h1>

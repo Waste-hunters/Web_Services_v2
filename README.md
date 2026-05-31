@@ -1,4 +1,4 @@
-# GreenIQ — Web Services (District & Company Portals)
+# wastenet — Web Services (District & Company Portals)
 
 Next.js 16 + TypeScript + Tailwind CSS 4 web dashboards for district administrators and waste collection companies.
 
@@ -20,8 +20,8 @@ npm run dev
 
 | Role | Email | Password |
 |------|-------|----------|
-| District admin | district@greeniq.rw | password |
-| Company | company@greeniq.rw | password |
+| District admin | district@wastenet.rw | password |
+| Company | company@wastenet.rw | password |
 
 These demo credentials bypass the backend and load static data so you can explore the UI without a running server.
 
@@ -212,8 +212,8 @@ All endpoints the web portals need are implemented in the backend.
 ## Auth Flow
 
 1. User submits login form -> POST /Login
-2. Token stored in localStorage as greeniq_token
-3. Role stored as greeniq_role (district or company)
+2. Token stored in localStorage as wastenet_token
+3. Role stored as wastenet_role (district or company)
 4. All API calls read the token from localStorage and pass it as Authorization: Bearer token
 5. Demo tokens (demo_district_token, demo_company_token) skip the API and load static data
 6. Logout clears localStorage and redirects to /

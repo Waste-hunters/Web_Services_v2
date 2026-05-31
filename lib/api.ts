@@ -1,5 +1,5 @@
 /**
- * GreenIQ Web Services API Client
+ * wastenet Web Services API Client
  * Connects to the Green-IQ-backend REST API
  * Demo mode: Uses local data when token starts with "demo_"
  */

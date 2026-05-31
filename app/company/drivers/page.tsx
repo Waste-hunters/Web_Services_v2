@@ -21,7 +21,7 @@ export default function DriversPage() {
   const fetchDrivers = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       const result = await getCompanyDrivers(token, undefined, page, 20);
@@ -219,7 +219,7 @@ function AddDriverModal({ onClose, onSuccess }: { onClose: () => void; onSuccess
     setError('');
 
     try {
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) {
         setError('Not authenticated');
         return;

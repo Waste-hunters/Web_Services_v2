@@ -5,7 +5,7 @@ import Sidebar from '@/components/Sidebar';
 import { User, Lock, Save } from 'lucide-react';
 
 export default function DistrictSettings() {
-  const [profile, setProfile] = useState({ name: 'District Admin', email: 'district@greeniq.rw', phone: '+250 788 123 456' });
+  const [profile, setProfile] = useState({ name: 'District Admin', email: 'district@wastenet.rw', phone: '+250 788 123 456' });
   const [password, setPassword] = useState({ current: '', new: '', confirm: '' });
 
   const handleProfileSave = (e: React.FormEvent) => {

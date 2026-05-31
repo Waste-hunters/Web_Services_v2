@@ -31,7 +31,7 @@ export default function CompanyDashboard() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const token = localStorage.getItem('greeniq_token');
+        const token = localStorage.getItem('wastenet_token');
         if (!token || token.startsWith('demo_')) {
           // Demo data
           setCollectionStats({ total: 8, completed: 3, inProgress: 2, pending: 3, totalWeight: 12.5, onTimeRate: 94 });

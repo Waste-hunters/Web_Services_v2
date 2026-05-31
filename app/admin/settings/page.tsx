@@ -5,7 +5,7 @@ import Sidebar from '@/components/Sidebar';
 import { User, Lock, Save, Bell, Globe } from 'lucide-react';
 
 export default function AdminSettingsPage() {
-  const [profile, setProfile] = useState({ name: 'System Admin', email: 'admin@greeniq.rw', phone: '+250 788 000 000' });
+  const [profile, setProfile] = useState({ name: 'System Admin', email: 'admin@wastenet.rw', phone: '+250 788 000 000' });
   const [password, setPassword] = useState({ current: '', newPwd: '', confirm: '' });
   const [notifications, setNotifications] = useState({ email: true, sms: false, criticalAlerts: true, weeklyReport: true });
   const [system, setSystem] = useState({ timezone: 'Africa/Kigali', language: 'en', autoAssign: true, fillThreshold: 80 });

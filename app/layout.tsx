@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GreenIQ — Smart Waste Logistics",
+  title: "wastenet — Smart Waste Logistics",
   description: "Monitor fill levels, optimize collection routes, and manage resources efficiently.",
   icons: {
     icon: '/logo.svg',

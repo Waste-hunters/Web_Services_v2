@@ -20,7 +20,7 @@ export default function AdminAreasPage() {
   const fetchAreas = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       const params: any = { page, limit: 20 };
@@ -51,7 +51,7 @@ export default function AdminAreasPage() {
     const formData = new FormData(e.currentTarget);
     
     try {
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       await createBinArea(token, {
@@ -76,7 +76,7 @@ export default function AdminAreasPage() {
     const formData = new FormData(e.currentTarget);
     
     try {
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       await updateBinArea(token, editArea._id, {
@@ -97,7 +97,7 @@ export default function AdminAreasPage() {
     if (!confirm(`Are you sure you want to delete "${name}"?`)) return;
 
     try {
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       await deleteBinArea(token, id);

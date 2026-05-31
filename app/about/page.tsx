@@ -29,11 +29,11 @@ export default function AboutPage() {
                   </div>
 
                   <h1 className="text-[42px] md:text-[56px] font-black leading-[1.1] text-gray-900 mb-6 tracking-tight">
-                    About GreenIQ
+                    About wastenet
                   </h1>
 
                   <p className="text-[16px] text-gray-600 leading-relaxed mb-8 max-w-lg">
-                    GreenIQ is Rwanda's leading smart waste management platform. We empower districts and waste collection companies with IoT-enabled smart bins, AI-powered route optimization, and real-time analytics to create cleaner, more sustainable cities.
+                    wastenet is Rwanda's leading smart waste management platform. We empower districts and waste collection companies with IoT-enabled smart bins, AI-powered route optimization, and real-time analytics to create cleaner, more sustainable cities.
                   </p>
 
                   <div className="flex gap-4 mb-12">
@@ -92,7 +92,7 @@ export default function AboutPage() {
                 >
                   <Image
                     src="/mission-left.png"
-                    alt="About GreenIQ"
+                    alt="About wastenet"
                     fill
                     className="object-cover"
                   />
@@ -193,7 +193,7 @@ export default function AboutPage() {
                   Our journey: key milestones<br />and achievements
                 </h2>
                 <p className="text-gray-600 text-lg max-w-2xl">
-                  From launching our first smart bins to achieving nationwide coverage, discover the milestones that shaped GreenIQ's mission to transform waste management in Rwanda.
+                  From launching our first smart bins to achieving nationwide coverage, discover the milestones that shaped wastenet's mission to transform waste management in Rwanda.
                 </p>
               </motion.div>
 
@@ -317,8 +317,8 @@ export default function AboutPage() {
                   {/* Brand */}
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <Image src="/logo-green.png" alt="GreenIQ" width={24} height={24} className="brightness-0 invert" />
-                      <span className="text-lg font-black text-white">GreenIQ</span>
+                      <Image src="/logo-green.png" alt="wastenet" width={24} height={24} className="brightness-0 invert" />
+                      <span className="text-lg font-black text-white">wastenet</span>
                     </div>
                     <p className="text-white/50 text-xs">
                       Make waste management simple

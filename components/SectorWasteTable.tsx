@@ -276,7 +276,7 @@ function AssignCompanyModal({ sector, onClose }: { sector: string; onClose: () =
     setLoading(true);
 
     try {
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (token && !token.startsWith('demo_')) {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
         await fetch(`${apiUrl}/api/district/assign-company`, {

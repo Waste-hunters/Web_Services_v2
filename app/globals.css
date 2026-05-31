@@ -3,9 +3,9 @@
 :root {
   --background: #ffffff;
   --foreground: #111827;
-  --greeniq-deep: #0d2b1e;
-  --greeniq-primary: #166534;
-  --greeniq-light: #dcfce7;
+  --wastenet-deep: #0d2b1e;
+  --wastenet-primary: #166534;
+  --wastenet-light: #dcfce7;
 }
 
 @theme inline {

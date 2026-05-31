@@ -83,7 +83,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-gray-500 mb-1">E-mail</p>
-                        <p className="text-lg font-bold text-gray-900">info@greeniq.rw</p>
+                        <p className="text-lg font-bold text-gray-900">info@wastenet.rw</p>
                       </div>
                     </motion.div>
 

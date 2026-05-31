@@ -20,7 +20,7 @@ export default function AdminContactsPage() {
   const fetchContacts = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       const result = await getAllContacts(token, {

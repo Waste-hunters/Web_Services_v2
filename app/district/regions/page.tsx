@@ -17,7 +17,7 @@ export default function RegionsPage() {
   const fetchSectors = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       const result = await getAllSectors(token, 'Kigali');
@@ -37,7 +37,7 @@ export default function RegionsPage() {
     if (!confirm('Are you sure you want to delete this sector?')) return;
 
     try {
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       await deleteSector(token, id);
@@ -153,7 +153,7 @@ function AddSectorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess
     try {
       setLoading(true);
       setError('');
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       await addSector(token, formData);
@@ -237,7 +237,7 @@ function SectorDetailModal({ sector, onClose, onUpdate }: { sector: Sector; onCl
     try {
       setLoading(true);
       setError('');
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       await updateSector(token, sector._id, formData);

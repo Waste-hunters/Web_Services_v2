@@ -23,7 +23,7 @@ export default function ReportsPage() {
 
     try {
       setLoading(true);
-      const token = localStorage.getItem('greeniq_token');
+      const token = localStorage.getItem('wastenet_token');
       if (!token) return;
 
       const result = await generateDistrictReport(token, formData);

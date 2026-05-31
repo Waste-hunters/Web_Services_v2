@@ -63,7 +63,7 @@ export default function HowItWorksPage() {
                   How It Works
                 </h1>
                 <p className="text-gray-500 text-lg max-w-2xl mx-auto">
-                  GreenIQ makes waste management easy & profitable. We have often seen very confused or frustrated people in companies about the complexities.
+                  wastenet makes waste management easy & profitable. We have often seen very confused or frustrated people in companies about the complexities.
                 </p>
               </motion.div>
 
@@ -172,7 +172,7 @@ export default function HowItWorksPage() {
                   Ready to Transform Your District?
                 </h3>
                 <p className="text-gray-600 mb-8 max-w-xl mx-auto">
-                  Join districts across Rwanda using GreenIQ for smarter waste management
+                  Join districts across Rwanda using wastenet for smarter waste management
                 </p>
                 <Link
                   href="/contact"
@@ -224,8 +224,8 @@ export default function HowItWorksPage() {
                 <div className="grid md:grid-cols-4 gap-6 pt-8 border-t border-white/10">
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <Image src="/logo-green.png" alt="GreenIQ" width={24} height={24} className="brightness-0 invert" />
-                      <span className="text-lg font-black text-white">GreenIQ</span>
+                      <Image src="/logo-green.png" alt="wastenet" width={24} height={24} className="brightness-0 invert" />
+                      <span className="text-lg font-black text-white">wastenet</span>
                     </div>
                     <p className="text-white/50 text-xs">
                       Make waste management simple
