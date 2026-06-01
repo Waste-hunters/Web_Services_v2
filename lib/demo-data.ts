@@ -9,7 +9,7 @@ export const DEMO_CREDENTIALS = {
   district: { email: 'sector@wastrica.io', password: 'password' },
   company: { email: 'company@wastrica.io', password: 'password' },
   buyer: { email: 'buyer@wastrica.io', password: 'password' },
-  organization: { email: 'hotel@wastrica.io', password: 'password' },
+  organization: { email: 'serenahotel@wastrica.io', password: 'password' },
 };
 
 // Demo Users

@@ -64,7 +64,7 @@ export default function LoginPage() {
         'sector@wastrica.io': { role: 'district', route: '/district' },
         'company@wastrica.io': { role: 'company', route: '/company' },
         'buyer@wastrica.io': { role: 'buyer', route: '/buyer' },
-        'hotel@wastrica.io': { role: 'organization', route: '/organization' },
+        'serenahotel@wastrica.io': { role: 'organization', route: '/organization' },
       };
 
       if (demoCredentials[email] && password === 'password') {
@@ -78,7 +78,7 @@ export default function LoginPage() {
               _id: 'org_demo_hotel',
               organizationName: 'Serena Hotel Kigali',
               organizationType: 'Hotel',
-              email: 'hotel@wastrica.io',
+              email: 'serenahotel@wastrica.io',
               phoneNumber: '+250 788 555 005',
               contactPerson: 'Marie Uwase',
               location: { district: 'Kigali', sector: 'Kiyovu', address: 'KN 3 Ave' },
@@ -188,7 +188,7 @@ export default function LoginPage() {
 
             <div className="mt-6 p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
               <p className="text-xs font-semibold text-emerald-800 mb-2">
-                Organization (hotel, school, hospital)?
+                Organization?
               </p>
               <Link
                 href="/auth/register"
@@ -196,9 +196,6 @@ export default function LoginPage() {
               >
                 Register your organization
               </Link>
-              <p className="text-[10px] text-emerald-700/70 mt-2 text-center">
-                Demo: hotel@wastrica.io / password
-              </p>
             </div>
 
             <p className="text-center text-xs text-gray-400 mt-5">

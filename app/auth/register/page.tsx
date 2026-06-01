@@ -79,11 +79,11 @@ export default function RegisterOrganizationPage() {
             Back to login
           </Link>
           <div className="flex items-center gap-3">
-            <Image src="/logo-green.png" alt="Wastrica" width={40} height={40} />
+            <Image src="/logo_main.png" alt="Wastrica" width={40} height={40} />
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Register your organization</h1>
               <p className="text-sm text-gray-500 mt-0.5">
-                Schools, hospitals, hotels & more — track waste and sell it on the marketplace
+                Schools, hospitals, hotels & more track waste and sell it on the marketplace
               </p>
             </div>
           </div>
@@ -222,7 +222,7 @@ export default function RegisterOrganizationPage() {
             ) : (
               <>
                 <Building2 className="w-5 h-5" />
-                Register & go to dashboard
+                Register Now
               </>
             )}
           </button>
