@@ -4,8 +4,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import {
   LayoutDashboard, Trash2, Users, Map,
-  Globe, Building2, BarChart2,
-  Settings, Cpu, LogOut, Store, MessageSquare,
+  Building2, BarChart2,
+  Settings, LogOut, Store, MessageSquare,
+  Wallet, Bell,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -23,19 +24,19 @@ export default function Sidebar({ role }: SidebarProps) {
     { name: 'Routes',      icon: Map,              href: '/company/routes' },
   ];
 
-  const districtMenuItems = [
-    { name: 'Dashboard',  icon: LayoutDashboard, href: '/district' },
-    { name: 'Smart Bins', icon: Cpu,             href: '/district/smart-bins' },
-    { name: 'Regions',    icon: Globe,           href: '/district/regions' },
-    { name: 'Companies',  icon: Building2,       href: '/district/companies' },
-    { name: 'Reports',    icon: BarChart2,       href: '/district/reports' },
+  const sectorMenuItems = [
+    { name: 'Dashboard',      icon: LayoutDashboard, href: '/district' },
+    { name: 'Payers',         icon: Wallet,          href: '/district/payers' },
+    { name: 'Collections',    icon: Trash2,          href: '/district/collections' },
+    { name: 'Reports',        icon: BarChart2,       href: '/district/reports' },
+    { name: 'Notifications',  icon: Bell,            href: '/district/notifications' },
   ];
 
   const adminMenuItems = [
     { name: 'Dashboard',  icon: LayoutDashboard, href: '/admin' },
     { name: 'Manage Users', icon: Users,         href: '/admin/users' },
     { name: 'Manage Areas', icon: Map,           href: '/admin/areas' },
-    { name: 'Manage Bins',  icon: Cpu,           href: '/admin/bins' },
+    { name: 'Manage Bins',  icon: Building2,     href: '/admin/bins' },
     { name: 'System Settings', icon: Settings,   href: '/admin/settings' },
   ];
 
@@ -46,7 +47,7 @@ export default function Sidebar({ role }: SidebarProps) {
   ];
 
   const supportItems = [
-    { name: 'Settings', icon: Settings, href: role === 'district' ? '/district/settings' : '#' },
+    { name: 'Settings', icon: Settings, href: '/district/settings' },
   ];
 
   const menuItems =
@@ -56,7 +57,7 @@ export default function Sidebar({ role }: SidebarProps) {
         ? companyMenuItems
         : role === 'buyer'
           ? buyerMenuItems
-          : districtMenuItems;
+          : sectorMenuItems;
 
   const handleLogout = () => {
     localStorage.removeItem('wastrica_token');
@@ -71,7 +72,7 @@ export default function Sidebar({ role }: SidebarProps) {
         ? 'Waste Company'
         : role === 'buyer'
           ? 'Waste Buyer'
-          : 'District Admin';
+          : 'Sector Admin';
 
   const roleEmail =
     role === 'admin'
@@ -83,7 +84,7 @@ export default function Sidebar({ role }: SidebarProps) {
           : 'district@wastrica.io';
 
   const roleInitials =
-    role === 'admin' ? 'AD' : role === 'company' ? 'WC' : role === 'buyer' ? 'WB' : 'DA';
+    role === 'admin' ? 'AD' : role === 'company' ? 'WC' : role === 'buyer' ? 'WB' : 'SA';
 
   const NavLink = ({ item }: { item: { name: string; icon: React.ElementType; href: string } }) => {
     const isActive = pathname === item.href;
@@ -116,7 +117,9 @@ export default function Sidebar({ role }: SidebarProps) {
           />
           <div>
             <span className="text-white font-bold text-base leading-none">Wastrica</span>
-            <p className="text-emerald-400 text-xs mt-0.5 capitalize">{role}</p>
+            <p className="text-emerald-400 text-xs mt-0.5">
+              {role === 'district' ? 'Sector Portal' : role}
+            </p>
           </div>
         </div>
 

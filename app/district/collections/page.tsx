@@ -92,8 +92,8 @@ export default function DistrictCollectionsPage() {
 
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Collections Management</h1>
-              <p className="text-sm text-gray-500 mt-0.5">Track and manage waste collection tasks</p>
+              <h1 className="text-2xl font-bold text-gray-900">Waste Collections</h1>
+              <p className="text-sm text-gray-500 mt-0.5">Track pickups for payers who paid for waste collection in your sector</p>
             </div>
           </div>
 

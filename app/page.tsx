@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import PageTransition from '@/components/PageTransition';
@@ -14,20 +13,14 @@ export default function HomePage() {
         <div className="min-h-screen bg-white font-sans overflow-x-hidden selection:bg-[#113222] selection:text-white">
           {/* HERO SECTION */}
           <section className="relative pt-[120px] pb-[80px] lg:pt-[160px] lg:pb-[120px] min-h-screen flex items-center bg-white overflow-hidden">
-            {/* Background Image & Gradients */}
-            <div className="absolute right-0 top-0 w-full md:w-[85%] lg:w-[75%] h-full pointer-events-none z-0">
-              <Image
-                src="/home.png"
-                alt="Hero Background"
-                fill
-                className="object-cover object-right-top md:object-right opacity-95"
-                priority
-              />
-              {/* Fade left side to white so text is readable */}
-              <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-transparent w-full md:w-[60%]"></div>
-              {/* Fade bottom to white */}
-              <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-white via-white/80 to-transparent"></div>
-              <div className="absolute inset-x-0 bottom-0 h-[10%] bg-white"></div>
+            {/* Hero visual placeholder */}
+            <div className="absolute right-0 top-0 w-full md:w-[50%] lg:w-[45%] h-full pointer-events-none z-0 flex items-center justify-center p-8">
+              <div className="w-full max-w-md aspect-[4/3] rounded-3xl border-2 border-dashed border-[#113222]/20 bg-gradient-to-br from-[#113222]/5 to-emerald-50/80 flex items-center justify-center">
+                <p className="text-3xl md:text-4xl font-black text-[#113222]/40 tracking-tight">
+                  Coming soon
+                </p>
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 to-transparent w-full md:w-[55%] pointer-events-none" />
             </div>
 
             {/* Animated floating elements */}
@@ -64,19 +57,18 @@ export default function HomePage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.2 }}
                 >
-                  <h1 className="text-[56px] md:text-[72px] lg:text-[92px] leading-[1.05] font-black text-[#113222] tracking-tight mb-6">
+                  <h1 className="text-[56px] md:text-[60px] lg:text-[72px] leading-[1.05] font-black text-[#113222] tracking-tight mb-6">
                     Waste Intelligence<br />
                     <span className="text-[#113222]">for Your Business</span>
                   </h1>
                 </motion.div>
-
                 <motion.p
                   className="text-[16px] md:text-[18px] font-semibold text-[#333] leading-relaxed mb-10 max-w-[480px]"
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.4 }}
                 >
-                  Wastrica automatically identifies, tracks, and reports your waste — so you never have to do it manually again.
+                  Wastrica automatically identifies, tracks, and reports your waste so you never have to do it manually again.
                 </motion.p>
 
                 <motion.div

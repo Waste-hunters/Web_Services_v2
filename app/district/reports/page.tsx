@@ -8,7 +8,7 @@ import { generateDistrictReport } from '@/lib/api';
 export default function ReportsPage() {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    district: 'Kigali',
+    district: 'Kimironko Sector',
     startDate: '',
     endDate: '',
     format: 'json' as 'json' | 'csv'
@@ -64,8 +64,8 @@ export default function ReportsPage() {
         <div className="bg-gray-50 rounded-2xl h-full overflow-y-auto p-8">
 
           <div className="mb-8">
-            <h1 className="text-2xl font-bold text-gray-900">District Reports</h1>
-            <p className="text-sm text-gray-500 mt-0.5">Generate and download waste collection reports</p>
+            <h1 className="text-2xl font-bold text-gray-900">Sector Reports</h1>
+            <p className="text-sm text-gray-500 mt-0.5">Generate payment & collection reports for payers in your sector</p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -85,7 +85,7 @@ export default function ReportsPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">District</label>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Sector</label>
                     <input 
                       value={formData.district}
                       onChange={e => setFormData(prev => ({ ...prev, district: e.target.value }))}

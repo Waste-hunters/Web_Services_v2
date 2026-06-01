@@ -82,17 +82,14 @@ export default function AboutPage() {
                 </motion.div>
 
                 <motion.div
-                  className="relative h-[500px] rounded-3xl overflow-hidden bg-gray-200"
+                  className="h-[500px] rounded-3xl border-2 border-dashed border-[#113222]/20 bg-gradient-to-br from-[#113222]/5 to-emerald-50/80 flex items-center justify-center"
                   initial={{ opacity: 0, x: 50 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.8, delay: 0.2 }}
                 >
-                  <Image
-                    src="/mission-left.png"
-                    alt="About Wastrica"
-                    fill
-                    className="object-cover"
-                  />
+                  <p className="text-3xl md:text-4xl font-black text-[#113222]/40 tracking-tight">
+                    Coming soon
+                  </p>
                 </motion.div>
               </div>
             </div>
@@ -103,18 +100,15 @@ export default function AboutPage() {
             <div className="max-w-[1400px] mx-auto px-6">
               <div className="grid lg:grid-cols-2 gap-12 items-center">
                 <motion.div
-                  className="relative h-[500px] rounded-3xl overflow-hidden bg-gray-200"
+                  className="h-[500px] rounded-3xl border-2 border-dashed border-[#113222]/20 bg-gradient-to-br from-[#113222]/5 to-emerald-50/80 flex items-center justify-center"
                   initial={{ opacity: 0, x: -50 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.8 }}
                 >
-                  <Image
-                    src="/mission-right.png"
-                    alt="Our Mission"
-                    fill
-                    className="object-cover"
-                  />
+                  <p className="text-3xl md:text-4xl font-black text-[#113222]/40 tracking-tight">
+                    Coming soon
+                  </p>
                 </motion.div>
 
                 <motion.div

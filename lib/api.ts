@@ -252,6 +252,20 @@ export async function getNotifications(token: string, params?: {
     page?: number;
     limit?: number;
 }) {
+    if (isDemoMode(token)) {
+        let notifications = DemoData.DEMO_SECTOR_NOTIFICATIONS.map((n) => ({
+            ...n,
+            isRead: n.isRead,
+        }));
+        if (params?.isRead === false) {
+            notifications = notifications.filter((n) => !n.isRead);
+        }
+        if (params?.type) {
+            notifications = notifications.filter((n) => n.type === params.type);
+        }
+        const unreadCount = DemoData.DEMO_SECTOR_NOTIFICATIONS.filter((n) => !n.isRead).length;
+        return { notifications, total: notifications.length, unreadCount };
+    }
     const query = new URLSearchParams(params as Record<string, string>);
     return apiFetch<{ notifications: Notification[]; total: number; unreadCount: number }>(
         `/api/notifications?${query}`,
@@ -269,6 +283,9 @@ export async function getUnreadCount(token: string) {
 }
 
 export async function markNotificationAsRead(token: string, id: string) {
+    if (isDemoMode(token)) {
+        return { message: 'Notification marked as read' };
+    }
     return apiFetch<{ message: string }>(
         `/api/notifications/${id}/read`,
         { method: 'PUT' },
@@ -277,6 +294,9 @@ export async function markNotificationAsRead(token: string, id: string) {
 }
 
 export async function markAllNotificationsAsRead(token: string) {
+    if (isDemoMode(token)) {
+        return { message: 'All notifications marked as read' };
+    }
     return apiFetch<{ message: string }>(
         '/api/notifications/mark-all-read',
         { method: 'PUT' },
@@ -293,12 +313,122 @@ export async function generateDistrictReport(token: string, params?: {
     endDate?: string;
     format?: 'json' | 'csv';
 }) {
+    if (isDemoMode(token)) {
+        const payers = DemoData.DEMO_SECTOR_PAYERS;
+        return {
+            sector: DemoData.DEMO_SECTOR_OVERVIEW.sectorName,
+            district: params?.district || 'Kigali',
+            period: { startDate: params?.startDate || '', endDate: params?.endDate || '' },
+            summary: {
+                total_payers: payers.length,
+                paid_count: payers.filter((p) => p.paymentStatus === 'paid').length,
+                overdue_count: payers.filter((p) => p.paymentStatus === 'overdue').length,
+                total_collected_rwf: payers.reduce((s, p) => s + p.amountPaidRwf, 0),
+                total_due_rwf: payers.reduce((s, p) => s + p.amountDueRwf, 0),
+                collections_completed: DemoData.DEMO_SECTOR_OVERVIEW.summary.collectionsCompleted,
+            },
+            payers: payers.map((p) => ({
+                name: p.fullName,
+                zone: p.zone,
+                status: p.paymentStatus,
+                paid_rwf: p.amountPaidRwf,
+                due_rwf: p.amountDueRwf,
+                last_collection: p.lastCollectionDate,
+            })),
+            collections: DemoData.DEMO_COLLECTIONS,
+            sectorBreakdown: [],
+        } as DistrictReport;
+    }
     const query = new URLSearchParams(params as Record<string, string>);
     return apiFetch<DistrictReport>(
         `/api/district/reports/generate?${query}`,
         {},
         token
     );
+}
+
+export interface SectorPayer {
+    _id: string;
+    fullName: string;
+    phoneNumber: string;
+    email?: string;
+    address: string;
+    zone: string;
+    paymentPlan: 'monthly' | 'per_collection';
+    monthlyFeeRwf: number;
+    amountPaidRwf: number;
+    amountDueRwf: number;
+    paymentStatus: 'paid' | 'partial' | 'overdue' | 'pending';
+    lastPaymentDate: string | null;
+    lastCollectionDate: string | null;
+    collectionsThisMonth: number;
+    wasteType: string;
+    isActive: boolean;
+}
+
+export interface SectorOverview {
+    sectorName: string;
+    district: string;
+    summary: {
+        totalPayers: number;
+        activePayers: number;
+        paidThisMonth: number;
+        overduePayers: number;
+        pendingPayments: number;
+        totalCollectedRwf: number;
+        totalDueRwf: number;
+        collectionsThisMonth: number;
+        collectionsCompleted: number;
+    };
+}
+
+export async function getSectorOverview(token: string, sector?: string) {
+    if (isDemoMode(token)) {
+        return DemoData.DEMO_SECTOR_OVERVIEW;
+    }
+    const params = sector ? `?sector=${sector}` : '';
+    return apiFetch<SectorOverview>(`/api/sector/overview${params}`, {}, token);
+}
+
+export async function getSectorPayers(
+    token: string,
+    filters?: { paymentStatus?: string; zone?: string; search?: string }
+) {
+    if (isDemoMode(token)) {
+        let payers = [...DemoData.DEMO_SECTOR_PAYERS];
+        if (filters?.paymentStatus && filters.paymentStatus !== 'all') {
+            payers = payers.filter((p) => p.paymentStatus === filters.paymentStatus);
+        }
+        if (filters?.zone && filters.zone !== 'all') {
+            payers = payers.filter((p) => p.zone === filters.zone);
+        }
+        if (filters?.search) {
+            const q = filters.search.toLowerCase();
+            payers = payers.filter(
+                (p) =>
+                    p.fullName.toLowerCase().includes(q) ||
+                    p.phoneNumber.includes(q) ||
+                    p.address.toLowerCase().includes(q)
+            );
+        }
+        return { payers };
+    }
+    const query = new URLSearchParams(filters as Record<string, string>);
+    return apiFetch<{ payers: SectorPayer[] }>(`/api/sector/payers?${query}`, {}, token);
+}
+
+export async function recordPayerPayment(
+    token: string,
+    payerId: string,
+    data: { amountRwf: number; note?: string }
+) {
+    if (isDemoMode(token)) {
+        return { message: 'Payment recorded successfully', payerId, amountRwf: data.amountRwf };
+    }
+    return apiFetch<{ message: string }>(`/api/sector/payers/${payerId}/payment`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+    }, token);
 }
 
 export async function generateCompanyReport(token: string, params?: {
