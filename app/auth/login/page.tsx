@@ -114,10 +114,9 @@ export default function LoginPage() {
         <div className="w-full md:w-[45%] shrink-0 flex items-center justify-center px-8">
           <div className="w-full max-w-sm">
             <div className="flex items-center gap-2 mb-8">
-              <Image src="/logo-green.png" alt="Wastrica" width={40} height={40} />
+              <Image src="/logo_main.png" alt="Wastrica" width={40} height={40} />
               <span className="text-xl font-bold text-gray-900">Wastrica</span>
             </div>
-
             <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h1>
             <p className="text-sm text-gray-400 mb-6">Sign in to your portal.</p>
 
