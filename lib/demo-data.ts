@@ -7,7 +7,7 @@
 export const DEMO_CREDENTIALS = {
   admin: { email: 'admin@wastrica.io', password: 'password' },
   district: { email: 'sector@wastrica.io', password: 'password' },
-  company: { email: 'company@wastrica.io', password: 'password' },
+  company: { email: 'copedgroup@wastrica.io', password: 'password' },
   buyer: { email: 'buyer@wastrica.io', password: 'password' },
   organization: { email: 'serenahotel@wastrica.io', password: 'password' },
 };
