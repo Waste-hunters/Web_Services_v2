@@ -575,6 +575,230 @@ export async function submitBuyerInquiry(
     }, token);
 }
 
+// ============================================================
+// ORGANIZATIONS (hotels, schools, hospitals, etc.)
+// ============================================================
+
+export interface Organization {
+    _id: string;
+    organizationName: string;
+    organizationType: string;
+    email: string;
+    phoneNumber: string;
+    contactPerson: string;
+    location: { district: string; sector: string; address: string };
+    devicesCount: number;
+    isVerified: boolean;
+    registeredAt: string;
+}
+
+export interface OrgWasteByType {
+    type: string;
+    label: string;
+    kg: number;
+    percent: number;
+}
+
+export interface OrgWasteAnalytics {
+    summary: {
+        totalKgThisMonth: number;
+        changePercent: number;
+        recyclablePercent: number;
+        revenueFromSalesRwf: number;
+        activeListings: number;
+        complianceScore: number;
+        collectionsThisMonth: number;
+    };
+    byType: OrgWasteByType[];
+    weeklyTrend: { day: string; kg: number }[];
+    monthlyTrend: { month: string; kg: number }[];
+    recentActivity: { date: string; event: string; kg: number; type: string }[];
+}
+
+export interface OrgMarketplaceListing {
+    _id: string;
+    wasteType: string;
+    label: string;
+    estimatedKgPerMonth: number;
+    pricePerKgRwf: number;
+    status: 'active' | 'draft' | 'sold';
+    inquiries: number;
+    lastUpdated: string;
+}
+
+export interface RegisterOrganizationInput {
+    organizationName: string;
+    organizationType: string;
+    contactPerson: string;
+    email: string;
+    password: string;
+    phoneNumber: string;
+    district: string;
+    sector: string;
+    address: string;
+}
+
+function getDemoOrgProfile(): Organization {
+    if (typeof window !== 'undefined') {
+        const stored = localStorage.getItem('wastrica_org_profile');
+        if (stored) {
+            try {
+                return JSON.parse(stored) as Organization;
+            } catch {
+                /* use default */
+            }
+        }
+    }
+    return DemoData.DEMO_ORGANIZATION as Organization;
+}
+
+function getAnalyticsForOrgType(orgType: string): OrgWasteAnalytics {
+    const base = DemoData.DEMO_ORG_WASTE_ANALYTICS as OrgWasteAnalytics;
+    if (orgType === 'School') {
+        return {
+            ...base,
+            summary: { ...base.summary, totalKgThisMonth: 680, recyclablePercent: 55 },
+            byType: [
+                { type: 'paper', label: 'Paper & cardboard', kg: 280, percent: 41 },
+                { type: 'plastic', label: 'Plastic', kg: 150, percent: 22 },
+                { type: 'organic', label: 'Canteen organic waste', kg: 120, percent: 18 },
+                { type: 'other', label: 'Other', kg: 130, percent: 19 },
+            ],
+        };
+    }
+    if (orgType === 'Hospital') {
+        return {
+            ...base,
+            summary: { ...base.summary, totalKgThisMonth: 1450, complianceScore: 94 },
+            byType: [
+                { type: 'hazardous', label: 'Medical / hazardous', kg: 45, percent: 3 },
+                { type: 'organic', label: 'Organic', kg: 380, percent: 26 },
+                { type: 'plastic', label: 'Plastic', kg: 420, percent: 29 },
+                { type: 'paper', label: 'Paper', kg: 310, percent: 21 },
+                { type: 'other', label: 'Other', kg: 295, percent: 21 },
+            ],
+        };
+    }
+    return base;
+}
+
+export async function registerOrganization(data: RegisterOrganizationInput) {
+    if (typeof window !== 'undefined') {
+        const orgs: Array<RegisterOrganizationInput & { _id: string }> = JSON.parse(
+            localStorage.getItem('wastrica_registered_orgs') || '[]'
+        );
+        if (orgs.some((o) => o.email === data.email)) {
+            throw new Error('An organization with this email is already registered.');
+        }
+        const organization: Organization = {
+            _id: `org_${Date.now()}`,
+            organizationName: data.organizationName,
+            organizationType: data.organizationType,
+            email: data.email,
+            phoneNumber: data.phoneNumber,
+            contactPerson: data.contactPerson,
+            location: {
+                district: data.district,
+                sector: data.sector,
+                address: data.address,
+            },
+            devicesCount: 0,
+            isVerified: false,
+            registeredAt: new Date().toISOString(),
+        };
+        orgs.push({ ...data, _id: organization._id });
+        localStorage.setItem('wastrica_registered_orgs', JSON.stringify(orgs));
+        localStorage.setItem('wastrica_org_profile', JSON.stringify(organization));
+        return {
+            message: 'Organization registered successfully',
+            organization,
+            token: 'demo_organization_token',
+        };
+    }
+    return apiFetch<{ message: string; organization: Organization; token: string }>(
+        '/api/organizations/register',
+        { method: 'POST', body: JSON.stringify(data) }
+    );
+}
+
+export async function getOrganizationProfile(token: string) {
+    if (isDemoMode(token)) {
+        return { organization: getDemoOrgProfile() };
+    }
+    return apiFetch<{ organization: Organization }>('/api/organizations/me', {}, token);
+}
+
+export async function getOrganizationAnalytics(token: string) {
+    if (isDemoMode(token)) {
+        const org = getDemoOrgProfile();
+        return { analytics: getAnalyticsForOrgType(org.organizationType) };
+    }
+    return apiFetch<{ analytics: OrgWasteAnalytics }>('/api/organizations/analytics', {}, token);
+}
+
+export async function getOrganizationListings(token: string) {
+    if (isDemoMode(token)) {
+        const custom = localStorage.getItem('wastrica_org_listings');
+        const listings = custom
+            ? (JSON.parse(custom) as OrgMarketplaceListing[])
+            : (DemoData.DEMO_ORG_MARKETPLACE_LISTINGS as OrgMarketplaceListing[]);
+        return { listings };
+    }
+    return apiFetch<{ listings: OrgMarketplaceListing[] }>(
+        '/api/organizations/listings',
+        {},
+        token
+    );
+}
+
+export async function createOrganizationListing(
+    token: string,
+    data: { wasteType: string; label: string; estimatedKgPerMonth: number; pricePerKgRwf: number }
+) {
+    if (isDemoMode(token)) {
+        const listings = (
+            localStorage.getItem('wastrica_org_listings')
+                ? JSON.parse(localStorage.getItem('wastrica_org_listings')!)
+                : [...DemoData.DEMO_ORG_MARKETPLACE_LISTINGS]
+        ) as OrgMarketplaceListing[];
+        const listing: OrgMarketplaceListing = {
+            _id: `ol_${Date.now()}`,
+            ...data,
+            status: 'draft',
+            inquiries: 0,
+            lastUpdated: new Date().toISOString().slice(0, 10),
+        };
+        listings.push(listing);
+        localStorage.setItem('wastrica_org_listings', JSON.stringify(listings));
+        return { message: 'Listing created', listing };
+    }
+    return apiFetch<{ message: string; listing: OrgMarketplaceListing }>(
+        '/api/organizations/listings',
+        { method: 'POST', body: JSON.stringify(data) },
+        token
+    );
+}
+
+export async function publishOrganizationListing(token: string, listingId: string) {
+    if (isDemoMode(token)) {
+        const listings = (
+            localStorage.getItem('wastrica_org_listings')
+                ? JSON.parse(localStorage.getItem('wastrica_org_listings')!)
+                : [...DemoData.DEMO_ORG_MARKETPLACE_LISTINGS]
+        ) as OrgMarketplaceListing[];
+        const updated = listings.map((l) =>
+            l._id === listingId ? { ...l, status: 'active' as const, lastUpdated: new Date().toISOString().slice(0, 10) } : l
+        );
+        localStorage.setItem('wastrica_org_listings', JSON.stringify(updated));
+        return { message: 'Listing published on marketplace' };
+    }
+    return apiFetch<{ message: string }>(
+        `/api/organizations/listings/${listingId}/publish`,
+        { method: 'PUT' },
+        token
+    );
+}
+
 export async function assignCompanyToSector(
     token: string,
     data: { sector: string; companyId: string; scheduledDate: string; wasteType?: string; priority?: string; notes?: string }

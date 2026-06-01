@@ -9,6 +9,7 @@ export const DEMO_CREDENTIALS = {
   district: { email: 'sector@wastrica.io', password: 'password' },
   company: { email: 'company@wastrica.io', password: 'password' },
   buyer: { email: 'buyer@wastrica.io', password: 'password' },
+  organization: { email: 'hotel@wastrica.io', password: 'password' },
 };
 
 // Demo Users
@@ -570,6 +571,95 @@ export const DEMO_SECTOR_NOTIFICATIONS = [
     priority: 'normal',
     isRead: false,
     createdAt: '2026-05-31T07:00:00Z',
+  },
+];
+
+/** Default demo organization (hotel) — schools/hospitals get tailored analytics in API */
+export const DEMO_ORGANIZATION = {
+  _id: 'org_demo_hotel',
+  organizationName: 'Serena Hotel Kigali',
+  organizationType: 'Hotel',
+  email: 'hotel@wastrica.io',
+  phoneNumber: '+250 788 555 005',
+  contactPerson: 'Marie Uwase',
+  location: { district: 'Kigali', sector: 'Kiyovu', address: 'KN 3 Ave' },
+  devicesCount: 3,
+  isVerified: true,
+  registeredAt: '2025-04-01',
+};
+
+export const DEMO_ORG_WASTE_ANALYTICS = {
+  summary: {
+    totalKgThisMonth: 1100,
+    changePercent: 5.2,
+    recyclablePercent: 42,
+    revenueFromSalesRwf: 185000,
+    activeListings: 2,
+    complianceScore: 88,
+    collectionsThisMonth: 12,
+  },
+  byType: [
+    { type: 'organic', label: 'Organic / Food waste', kg: 420, percent: 38 },
+    { type: 'plastic', label: 'Plastic', kg: 280, percent: 25 },
+    { type: 'paper', label: 'Paper & cardboard', kg: 190, percent: 17 },
+    { type: 'glass', label: 'Glass', kg: 110, percent: 10 },
+    { type: 'metal', label: 'Metal', kg: 60, percent: 5 },
+    { type: 'other', label: 'Other', kg: 40, percent: 5 },
+  ],
+  weeklyTrend: [
+    { day: 'Mon', kg: 145 },
+    { day: 'Tue', kg: 162 },
+    { day: 'Wed', kg: 158 },
+    { day: 'Thu', kg: 171 },
+    { day: 'Fri', kg: 189 },
+    { day: 'Sat', kg: 142 },
+    { day: 'Sun', kg: 133 },
+  ],
+  monthlyTrend: [
+    { month: 'Jan', kg: 920 },
+    { month: 'Feb', kg: 980 },
+    { month: 'Mar', kg: 1010 },
+    { month: 'Apr', kg: 1050 },
+    { month: 'May', kg: 1100 },
+  ],
+  recentActivity: [
+    { date: '2026-05-31', event: 'Plastic batch classified', kg: 24, type: 'plastic' },
+    { date: '2026-05-30', event: 'Organic waste collected', kg: 65, type: 'organic' },
+    { date: '2026-05-29', event: 'Listing inquiry received', kg: 200, type: 'plastic' },
+    { date: '2026-05-28', event: 'Paper waste sold', kg: 80, type: 'paper' },
+  ],
+};
+
+export const DEMO_ORG_MARKETPLACE_LISTINGS = [
+  {
+    _id: 'ol1',
+    wasteType: 'plastic',
+    label: 'Plastic packaging & bottles',
+    estimatedKgPerMonth: 280,
+    pricePerKgRwf: 185,
+    status: 'active' as const,
+    inquiries: 2,
+    lastUpdated: '2026-05-30',
+  },
+  {
+    _id: 'ol2',
+    wasteType: 'organic',
+    label: 'Kitchen & food prep organic waste',
+    estimatedKgPerMonth: 420,
+    pricePerKgRwf: 50,
+    status: 'active' as const,
+    inquiries: 5,
+    lastUpdated: '2026-05-31',
+  },
+  {
+    _id: 'ol3',
+    wasteType: 'paper',
+    label: 'Office paper & cardboard',
+    estimatedKgPerMonth: 190,
+    pricePerKgRwf: 120,
+    status: 'draft' as const,
+    inquiries: 0,
+    lastUpdated: '2026-05-25',
   },
 ];
 

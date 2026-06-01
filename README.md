@@ -24,6 +24,9 @@ npm run dev
 | District admin | district@wastrica.io | password |
 | Company | company@wastrica.io | password |
 | Waste buyer | buyer@wastrica.io | password |
+| Organization (hotel demo) | hotel@wastrica.io | password |
+
+Organizations can also **register** at `/auth/register` (schools, hospitals, hotels, etc.).
 
 These demo credentials bypass the backend and load static data so you can explore the UI without a running server.
 
@@ -253,6 +256,15 @@ Buyer role:
 - Dashboard -> /buyer
 - Browse Sellers -> /buyer/companies
 - My Inquiries -> /buyer/inquiries
+
+Organization role:
+- Register -> /auth/register
+- Dashboard -> /organization
+- Analytics -> /organization/analytics
+- Sell Waste -> /organization/sell
+- My Listings -> /organization/listings
+- Compliance -> /organization/compliance
+- Settings -> /organization/settings
 
 ---
 

@@ -2,8 +2,39 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Eye, EyeOff, Mail, Lock, AlertCircle } from 'lucide-react';
 import Image from 'next/image';
+
+function tryRegisteredOrganizationLogin(
+  email: string,
+  password: string
+): { organization: Record<string, unknown> } | null {
+  if (typeof window === 'undefined') return null;
+  const orgs: Array<Record<string, unknown> & { email: string; password: string }> = JSON.parse(
+    localStorage.getItem('wastrica_registered_orgs') || '[]'
+  );
+  const match = orgs.find((o) => o.email === email && o.password === password);
+  if (!match) return null;
+  const organization = {
+    _id: match._id,
+    organizationName: match.organizationName,
+    organizationType: match.organizationType,
+    email: match.email,
+    phoneNumber: match.phoneNumber,
+    contactPerson: match.contactPerson,
+    location: {
+      district: match.district,
+      sector: match.sector,
+      address: match.address,
+    },
+    devicesCount: 0,
+    isVerified: false,
+    registeredAt: new Date().toISOString(),
+  };
+  localStorage.setItem('wastrica_org_profile', JSON.stringify(organization));
+  return { organization };
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,8 +47,8 @@ export default function LoginPage() {
 
   useEffect(() => {
     fetch('/login-video.mp4')
-      .then(res => res.blob())
-      .then(blob => setVideoUrl(URL.createObjectURL(blob)))
+      .then((res) => res.blob())
+      .then((blob) => setVideoUrl(URL.createObjectURL(blob)))
       .catch(() => {});
   }, []);
 
@@ -27,24 +58,49 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      // Demo mode - hardcoded credentials for pitch
       const demoCredentials: Record<string, { role: string; route: string }> = {
         'admin@wastrica.io': { role: 'admin', route: '/admin' },
         'district@wastrica.io': { role: 'district', route: '/district' },
+        'sector@wastrica.io': { role: 'district', route: '/district' },
         'company@wastrica.io': { role: 'company', route: '/company' },
         'buyer@wastrica.io': { role: 'buyer', route: '/buyer' },
+        'hotel@wastrica.io': { role: 'organization', route: '/organization' },
       };
 
       if (demoCredentials[email] && password === 'password') {
         const { role, route } = demoCredentials[email];
         localStorage.setItem('wastrica_token', `demo_${role}_token`);
         localStorage.setItem('wastrica_role', role);
+        if (role === 'organization') {
+          localStorage.setItem(
+            'wastrica_org_profile',
+            JSON.stringify({
+              _id: 'org_demo_hotel',
+              organizationName: 'Serena Hotel Kigali',
+              organizationType: 'Hotel',
+              email: 'hotel@wastrica.io',
+              phoneNumber: '+250 788 555 005',
+              contactPerson: 'Marie Uwase',
+              location: { district: 'Kigali', sector: 'Kiyovu', address: 'KN 3 Ave' },
+              devicesCount: 3,
+              isVerified: true,
+              registeredAt: '2025-04-01',
+            })
+          );
+        }
         router.push(route);
         return;
       }
 
-      // If not demo credentials, show error
-      setError('Invalid credentials. Please use the provided demo accounts.');
+      const registered = tryRegisteredOrganizationLogin(email, password);
+      if (registered) {
+        localStorage.setItem('wastrica_token', 'demo_organization_token');
+        localStorage.setItem('wastrica_role', 'organization');
+        router.push('/organization');
+        return;
+      }
+
+      setError('Invalid credentials. Try demo accounts or register your organization.');
     } catch {
       setError('Login failed. Please try again.');
     } finally {
@@ -55,18 +111,10 @@ export default function LoginPage() {
   return (
     <div className="h-screen bg-[#0d2b1e] flex items-center justify-center" style={{ padding: '30px' }}>
       <div className="w-full h-full bg-white rounded-3xl shadow-2xl overflow-hidden flex">
-
-        {/* Left — Form */}
         <div className="w-full md:w-[45%] shrink-0 flex items-center justify-center px-8">
           <div className="w-full max-w-sm">
-            {/* Logo */}
             <div className="flex items-center gap-2 mb-8">
-              <Image
-                src="/logo-green.png"
-                alt="Wastrica"
-                width={40}
-                height={40}
-              />
+              <Image src="/logo-green.png" alt="Wastrica" width={40} height={40} />
               <span className="text-xl font-bold text-gray-900">Wastrica</span>
             </div>
 
@@ -81,7 +129,6 @@ export default function LoginPage() {
             )}
 
             <form onSubmit={handleLogin} className="space-y-3">
-              {/* Email */}
               <div className="relative">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
                 <input
@@ -94,7 +141,6 @@ export default function LoginPage() {
                 />
               </div>
 
-              {/* Password */}
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
                 <input
@@ -114,7 +160,6 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              {/* Remember + Forgot */}
               <div className="flex items-center justify-between text-xs text-gray-400 px-1">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" className="rounded accent-emerald-600" />
@@ -125,7 +170,6 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              {/* Submit */}
               <button
                 type="submit"
                 disabled={loading}
@@ -136,20 +180,36 @@ export default function LoginPage() {
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     Signing in...
                   </>
-                ) : 'Log In'}
+                ) : (
+                  'Log In'
+                )}
               </button>
             </form>
 
+            <div className="mt-6 p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+              <p className="text-xs font-semibold text-emerald-800 mb-2">
+                Organization (hotel, school, hospital)?
+              </p>
+              <Link
+                href="/auth/register"
+                className="block w-full text-center py-2.5 bg-white border-2 border-emerald-600 text-emerald-700 text-sm font-bold rounded-xl hover:bg-emerald-600 hover:text-white transition-colors"
+              >
+                Register your organization
+              </Link>
+              <p className="text-[10px] text-emerald-700/70 mt-2 text-center">
+                Demo: hotel@wastrica.io / password
+              </p>
+            </div>
+
             <p className="text-center text-xs text-gray-400 mt-5">
-              Don&apos;t have an account?{' '}
-              <a href="/contact" className="font-semibold text-gray-800 hover:text-emerald-600 transition-colors">
-                Contact Admin
+              Other portals?{' '}
+              <a href="/contact" className="font-semibold text-gray-800 hover:text-emerald-600">
+                Contact us
               </a>
             </p>
           </div>
         </div>
 
-        {/* Right — Image */}
         <div className="hidden md:block flex-1 relative m-3 rounded-2xl overflow-hidden">
           {videoUrl && (
             <video
@@ -161,17 +221,15 @@ export default function LoginPage() {
               className="absolute inset-0 w-full h-full object-cover"
             />
           )}
-          {/* Overlay text */}
           <div className="absolute bottom-8 left-8 right-8">
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20">
               <p className="text-white font-bold text-lg mb-1">Waste Intelligence Platform</p>
               <p className="text-white/80 text-sm">
-                AI-powered waste identification, compliance automation, and real-time waste data for businesses in Rwanda.
+                Track waste you generate, sell it on the marketplace, and automate REMA compliance.
               </p>
             </div>
           </div>
         </div>
-
       </div>
     </div>
   );

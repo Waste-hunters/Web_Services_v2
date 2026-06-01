@@ -45,6 +45,7 @@ export default function ChangePassword() {
       else if (role === 'district') router.push('/district');
       else if (role === 'company') router.push('/company');
       else if (role === 'buyer') router.push('/buyer');
+      else if (role === 'organization') router.push('/organization');
       else router.push('/'); // Fallback
       
     } catch {

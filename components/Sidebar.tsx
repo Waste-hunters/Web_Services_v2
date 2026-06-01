@@ -1,21 +1,34 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import {
   LayoutDashboard, Trash2, Users, Map,
   Building2, BarChart2,
   Settings, LogOut, Store, MessageSquare,
-  Wallet, Bell,
+  Wallet, Bell, Recycle, FileCheck,
 } from 'lucide-react';
 
 interface SidebarProps {
-  role: 'company' | 'district' | 'admin' | 'buyer';
+  role: 'company' | 'district' | 'admin' | 'buyer' | 'organization';
 }
 
 export default function Sidebar({ role }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [orgEmail, setOrgEmail] = useState('');
+
+  useEffect(() => {
+    if (role === 'organization') {
+      try {
+        const profile = JSON.parse(localStorage.getItem('wastrica_org_profile') || '{}');
+        setOrgEmail(profile.email || 'hotel@wastrica.io');
+      } catch {
+        setOrgEmail('hotel@wastrica.io');
+      }
+    }
+  }, [role]);
 
   const companyMenuItems = [
     { name: 'Dashboard',   icon: LayoutDashboard, href: '/company' },
@@ -32,6 +45,14 @@ export default function Sidebar({ role }: SidebarProps) {
     { name: 'Notifications',  icon: Bell,            href: '/district/notifications' },
   ];
 
+  const organizationMenuItems = [
+    { name: 'Dashboard',   icon: LayoutDashboard, href: '/organization' },
+    { name: 'Analytics',   icon: BarChart2,       href: '/organization/analytics' },
+    { name: 'Sell Waste',  icon: Store,           href: '/organization/sell' },
+    { name: 'My Listings', icon: Recycle,         href: '/organization/listings' },
+    { name: 'Compliance',  icon: FileCheck,       href: '/organization/compliance' },
+  ];
+
   const adminMenuItems = [
     { name: 'Dashboard',  icon: LayoutDashboard, href: '/admin' },
     { name: 'Manage Users', icon: Users,         href: '/admin/users' },
@@ -46,7 +67,11 @@ export default function Sidebar({ role }: SidebarProps) {
     { name: 'My Inquiries',    icon: MessageSquare,   href: '/buyer/inquiries' },
   ];
 
-  const supportItems = [
+  const orgSupportItems = [
+    { name: 'Settings', icon: Settings, href: '/organization/settings' },
+  ];
+
+  const sectorSupportItems = [
     { name: 'Settings', icon: Settings, href: '/district/settings' },
   ];
 
@@ -57,7 +82,9 @@ export default function Sidebar({ role }: SidebarProps) {
         ? companyMenuItems
         : role === 'buyer'
           ? buyerMenuItems
-          : sectorMenuItems;
+          : role === 'organization'
+            ? organizationMenuItems
+            : sectorMenuItems;
 
   const handleLogout = () => {
     localStorage.removeItem('wastrica_token');
@@ -72,7 +99,9 @@ export default function Sidebar({ role }: SidebarProps) {
         ? 'Waste Company'
         : role === 'buyer'
           ? 'Waste Buyer'
-          : 'Sector Admin';
+          : role === 'organization'
+            ? 'Organization'
+            : 'Sector Admin';
 
   const roleEmail =
     role === 'admin'
@@ -81,10 +110,27 @@ export default function Sidebar({ role }: SidebarProps) {
         ? 'company@wastrica.io'
         : role === 'buyer'
           ? 'buyer@wastrica.io'
-          : 'district@wastrica.io';
+          : role === 'organization'
+            ? orgEmail || 'hotel@wastrica.io'
+            : 'district@wastrica.io';
 
   const roleInitials =
-    role === 'admin' ? 'AD' : role === 'company' ? 'WC' : role === 'buyer' ? 'WB' : 'SA';
+    role === 'admin'
+      ? 'AD'
+      : role === 'company'
+        ? 'WC'
+        : role === 'buyer'
+          ? 'WB'
+          : role === 'organization'
+            ? 'OR'
+            : 'SA';
+
+  const portalLabel =
+    role === 'district'
+      ? 'Sector Portal'
+      : role === 'organization'
+        ? 'Organization'
+        : role;
 
   const NavLink = ({ item }: { item: { name: string; icon: React.ElementType; href: string } }) => {
     const isActive = pathname === item.href;
@@ -108,18 +154,10 @@ export default function Sidebar({ role }: SidebarProps) {
     <>
       <div className="fixed top-0 left-0 h-screen w-56 bg-[#0d2b1e] flex flex-col z-40">
         <div className="flex items-center gap-3 px-5 py-5">
-          <Image
-            src="/logo-white.png"
-            alt="Wastrica"
-            width={40}
-            height={40}
-            className="shrink-0"
-          />
+          <Image src="/logo-white.png" alt="Wastrica" width={40} height={40} className="shrink-0" />
           <div>
             <span className="text-white font-bold text-base leading-none">Wastrica</span>
-            <p className="text-emerald-400 text-xs mt-0.5">
-              {role === 'district' ? 'Sector Portal' : role}
-            </p>
+            <p className="text-emerald-400 text-xs mt-0.5 capitalize">{portalLabel}</p>
           </div>
         </div>
 
@@ -133,13 +171,13 @@ export default function Sidebar({ role }: SidebarProps) {
             ))}
           </nav>
 
-          {role === 'district' && (
+          {(role === 'district' || role === 'organization') && (
             <>
               <p className="text-xs font-semibold text-white/30 uppercase tracking-widest mb-2 px-2 mt-6">
                 Support
               </p>
               <nav className="space-y-0.5">
-                {supportItems.map((item) => (
+                {(role === 'organization' ? orgSupportItems : sectorSupportItems).map((item) => (
                   <NavLink key={item.name} item={item} />
                 ))}
               </nav>
