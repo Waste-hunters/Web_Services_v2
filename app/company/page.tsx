@@ -6,6 +6,7 @@ import StatsCard from '@/components/StatsCard';
 import WasteMap from '@/components/WasteMap';
 import DriverAssignment from '@/components/DriverAssignment';
 import WasteHotspots from '@/components/WasteHotspots';
+import CompanyWasteCharts from '@/components/CompanyWasteCharts';
 
 interface CollectionStats {
   total: number;
@@ -127,6 +128,8 @@ export default function CompanyDashboard() {
               positive={true}
             />
           </div>
+
+          <CompanyWasteCharts />
 
           {/* Map + Hotspots */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">

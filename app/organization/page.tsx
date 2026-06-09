@@ -144,8 +144,9 @@ export default function OrganizationDashboard() {
                   </ul>
                 </div>
 
-                <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-                  <h2 className="text-base font-bold text-gray-900 mb-4">Composition snapshot</h2>
+                <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition-shadow">
+                  <h2 className="text-base font-bold text-gray-900 mb-1">Composition snapshot</h2>
+                  <p className="text-xs text-gray-400 mb-4">Hover to explore each stream</p>
                   <WasteByTypeChart analytics={analytics} />
                 </div>
               </div>

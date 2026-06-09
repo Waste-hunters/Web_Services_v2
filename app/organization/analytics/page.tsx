@@ -82,17 +82,20 @@ export default function OrganizationAnalyticsPage() {
 
           {analytics && (
             <div className="space-y-6">
-              <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-                <h2 className="text-base font-bold text-gray-900 mb-4">Breakdown by material</h2>
+              <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition-shadow">
+                <h2 className="text-base font-bold text-gray-900 mb-1">Breakdown by material</h2>
+                <p className="text-xs text-gray-400 mb-5">Hover each bar — kg counts animate in</p>
                 <WasteByTypeChart analytics={analytics} />
               </div>
               <div className="grid lg:grid-cols-2 gap-6">
-                <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-                  <h2 className="text-base font-bold text-gray-900 mb-4">Weekly trend</h2>
+                <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition-shadow">
+                  <h2 className="text-base font-bold text-gray-900 mb-1">Weekly trend</h2>
+                  <p className="text-xs text-gray-400 mb-5">Daily waste generated (kg)</p>
                   <WeeklyTrendChart analytics={analytics} />
                 </div>
-                <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-                  <h2 className="text-base font-bold text-gray-900 mb-4">Monthly trend</h2>
+                <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition-shadow">
+                  <h2 className="text-base font-bold text-gray-900 mb-1">Monthly trend</h2>
+                  <p className="text-xs text-gray-400 mb-5">Volume over time (kg)</p>
                   <MonthlyTrendChart analytics={analytics} />
                 </div>
               </div>
