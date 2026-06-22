@@ -152,8 +152,8 @@ export default function HomePage() {
                   whileHover={{ y: -5 }}
                 >
                   <div className="flex items-start gap-4 mb-6">
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#113222] to-emerald-600 flex items-center justify-center text-white text-2xl font-black flex-shrink-0">
-                      C
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#113222] to-emerald-600 flex items-center justify-center text-white text-2xl font-black flex-shrink-0" >
+                      <img src="./coped_ceo.png" className="rounded-full"/>
                     </div>
                     <div>
                       <h3 className="text-xl font-black text-gray-900 mb-1">COPED LTD</h3>
@@ -187,11 +187,11 @@ export default function HomePage() {
                 >
                   <div className="flex items-start gap-4 mb-6">
                     <div className="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-600 to-[#113222] flex items-center justify-center text-white text-2xl font-black flex-shrink-0">
-                      A
+                      <img src="./agruni_ceo.png" className="rounded-full h-10"/>
                     </div>
                     <div>
                       <h3 className="text-xl font-black text-gray-900 mb-1">AGRUNI LTD</h3>
-                      <p className="text-sm text-gray-500 font-medium">Agricultural Organization</p>
+                      <p className="text-sm text-gray-500 font-medium">Waste collecting company</p>
                     </div>
                   </div>
                   <div className="mb-4">
@@ -200,7 +200,7 @@ export default function HomePage() {
                     </svg>
                   </div>
                   <p className="text-gray-700 leading-relaxed mb-6 text-[15px]">
-                    As an agricultural organization, proper waste management is crucial for us. Wastrica's AI-powered system helps us classify organic waste efficiently and connect with the right buyers. It's streamlined our operations and opened new revenue opportunities.
+                    As a waste collecting company, the mobile app from Wastrica will help us to manage money collected from households in an efficient way in order to prevent conflicts and prevent overworking for managers in specific areas.
                   </p>
                   <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
