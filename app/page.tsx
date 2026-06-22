@@ -93,7 +93,7 @@ export default function HomePage() {
                     href="/download"
                     className="inline-block px-10 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-[15px] font-extrabold rounded-full transition-all hover:scale-105 shadow-lg"
                   >
-                    📱 Get Mobile App
+                     Get Mobile App
                   </Link>
                 </motion.div>
 

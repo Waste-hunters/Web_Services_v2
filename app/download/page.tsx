@@ -111,42 +111,42 @@ export default function DownloadPage() {
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[
                   {
-                    icon: '📱',
+                    icon: '',
                     title: 'Easy Onboarding',
                     description: 'Quick phone verification with OTP. Set up your profile in minutes.',
                   },
                   {
-                    icon: '💳',
+                    icon: '',
                     title: 'Multiple Payments',
                     description: 'Pay with MTN MoMo or Airtel Money. Safe and secure transactions.',
                   },
                   {
-                    icon: '📊',
+                    icon: '',
                     title: 'Payment History',
                     description: 'Track all your payments and download receipts anytime.',
                   },
                   {
-                    icon: '🔔',
+                    icon: '',
                     title: 'Smart Reminders',
                     description: 'Never miss a payment. Get timely notifications before due dates.',
                   },
                   {
-                    icon: '🎯',
+                    icon: '',
                     title: 'Payment Streak',
                     description: 'Build your streak with on-time payments and earn rewards.',
                   },
                   {
-                    icon: '🌍',
+                    icon: '',
                     title: 'Multi-Language',
                     description: 'Available in Kinyarwanda, English, French, and Swahili.',
                   },
                   {
-                    icon: '📚',
+                    icon: '',
                     title: 'Learn Section',
                     description: 'Tips on proper waste sorting and environmental impact.',
                   },
                   {
-                    icon: '✅',
+                    icon: '',
                     title: 'Tracking Consent',
                     description: 'Full control over your data and privacy preferences.',
                   },
