@@ -62,7 +62,7 @@ export default function LoginPage() {
         'admin@wastrica.io': { role: 'admin', route: '/admin' },
         'district@wastrica.io': { role: 'district', route: '/district' },
         'sector@wastrica.io': { role: 'district', route: '/district' },
-        'company@wastrica.io': { role: 'company', route: '/company' },
+        'coped@wastrica.io': { role: 'company', route: '/company' },
         'buyer@wastrica.io': { role: 'buyer', route: '/buyer' },
         'serenahotel@wastrica.io': { role: 'organization', route: '/organization' },
       };

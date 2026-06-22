@@ -179,7 +179,7 @@ export const DEMO_COMPANIES = [
   }
 ];
 
-// Demo Collections
+// Demo Collections (reduced data)
 export const DEMO_COLLECTIONS = [
   {
     _id: '1',
@@ -216,34 +216,10 @@ export const DEMO_COLLECTIONS = [
     wasteType: 'recyclable',
     priority: 'normal',
     notes: 'Industrial zone'
-  },
-  {
-    _id: '4',
-    sector: 'Remera',
-    driverId: { _id: '3', fullName: 'Eric Habimana', truckPlate: 'RW-005-E' },
-    status: 'completed',
-    estimatedWeight: 1.9,
-    actualWeight: 2.1,
-    scheduledDate: '2026-05-02T07:45:00Z',
-    wasteType: 'mixed',
-    priority: 'normal',
-    notes: ''
-  },
-  {
-    _id: '5',
-    sector: 'Kacyiru',
-    driverId: { _id: '1', fullName: 'Jean Mugabo', truckPlate: 'RW-001-A' },
-    status: 'completed',
-    estimatedWeight: 1.2,
-    actualWeight: 1.3,
-    scheduledDate: '2026-05-02T11:30:00Z',
-    wasteType: 'biodegradable',
-    priority: 'normal',
-    notes: 'Residential area'
   }
 ];
 
-// Demo Drivers
+// Demo Drivers (reduced data)
 export const DEMO_DRIVERS = [
   {
     _id: '1',
@@ -253,7 +229,7 @@ export const DEMO_DRIVERS = [
     licenseNumber: 'RW-DL-001',
     truckPlate: 'RW-001-A',
     status: 'available',
-    totalCollections: 247,
+    totalCollections: 42,
     rating: 4.8,
     isActive: true
   },
@@ -265,7 +241,7 @@ export const DEMO_DRIVERS = [
     licenseNumber: 'RW-DL-002',
     truckPlate: 'RW-002-B',
     status: 'on_route',
-    totalCollections: 198,
+    totalCollections: 38,
     rating: 4.6,
     isActive: true
   },
@@ -277,32 +253,8 @@ export const DEMO_DRIVERS = [
     licenseNumber: 'RW-DL-003',
     truckPlate: 'RW-003-C',
     status: 'available',
-    totalCollections: 312,
+    totalCollections: 51,
     rating: 4.9,
-    isActive: true
-  },
-  {
-    _id: '4',
-    fullName: 'Grace Mukamana',
-    email: 'grace.mukamana@ecoclean.rw',
-    phoneNumber: '+250 788 456 789',
-    licenseNumber: 'RW-DL-004',
-    truckPlate: 'RW-004-D',
-    status: 'maintenance',
-    totalCollections: 156,
-    rating: 4.5,
-    isActive: true
-  },
-  {
-    _id: '5',
-    fullName: 'Eric Habimana',
-    email: 'eric.habimana@ecoclean.rw',
-    phoneNumber: '+250 788 567 890',
-    licenseNumber: 'RW-DL-005',
-    truckPlate: 'RW-005-E',
-    status: 'available',
-    totalCollections: 289,
-    rating: 4.7,
     isActive: true
   }
 ];
@@ -377,22 +329,22 @@ export const DEMO_CONTACTS = [
   }
 ];
 
-// Demo Stats
+// Demo Stats (reduced data)
 export const DEMO_STATS = {
   collections: {
-    total: 5,
-    completed: 3,
+    total: 3,
+    completed: 1,
     inProgress: 1,
     pending: 1,
-    totalWeight: 13.2,
-    avgWeight: 2.64,
-    onTimeRate: 95
+    totalWeight: 9.7,
+    avgWeight: 3.23,
+    onTimeRate: 94
   },
   drivers: {
-    total: 5,
-    available: 3,
+    total: 3,
+    available: 2,
     onRoute: 1,
-    offDuty: 1
+    offDuty: 0
   }
 };
 
