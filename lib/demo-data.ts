@@ -154,7 +154,7 @@ export const DEMO_COMPANIES = [
     _id: '1',
     companyName: 'EcoClean Rwanda',
     email: 'company@wastrica.io',
-    phoneNumber: '+250 788 123 456',
+    phoneNumber: '+250 788 598 775',
     companyAddress: { district: 'Kigali', sector: 'Kimironko' },
     wasteTypeHandled: ['biodegradable', 'non_biodegradable', 'recyclable'],
     isVerified: true
@@ -249,7 +249,7 @@ export const DEMO_DRIVERS = [
     _id: '1',
     fullName: 'Jean Mugabo',
     email: 'jean.mugabo@ecoclean.rw',
-    phoneNumber: '+250 788 123 456',
+    phoneNumber: '+250 788 598 775',
     licenseNumber: 'RW-DL-001',
     truckPlate: 'RW-001-A',
     status: 'available',
@@ -355,8 +355,8 @@ export const DEMO_SECTORS = [
 export const DEMO_CONTACTS = [
   {
     _id: '1',
-    name: 'Jade Smith',
-    email: 'john@example.com',
+    name: 'Murangwa Innocent',
+    email: 'innoc@wastrica.net',
     subject: 'Request for company account',
     message: 'I would like to register my waste collection company.',
     userRole: 'visitor',

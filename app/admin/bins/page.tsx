@@ -21,7 +21,7 @@ const DEMO_BINS: BinRegistration[] = [
     id: 'REG-001',
     binId: 'BIN-10045',
     userName: 'Jean Paul',
-    userPhone: '+250 788 123 456',
+    userPhone: '+250 788 598 775',
     userLocation: 'Kimironko near market',
     scannedAt: '2023-10-25 14:30',
     status: 'pending',

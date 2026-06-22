@@ -137,8 +137,8 @@ export default function PricingPage() {
                 transition={{ duration: 0.8, delay: 0.5 }}
               >
                 All plans include onboarding support. Contact us at{' '}
-                <a href="mailto:hello@wastrica.io" className="text-[#113222] font-semibold hover:underline">
-                  hello@wastrica.io
+                <a href="mailto:isaprecieux112@gmail.com" className="text-[#113222] font-semibold hover:underline">
+                  isaprecieux112@gmail.com
                 </a>{' '}
                 for custom enterprise pricing.
               </motion.p>

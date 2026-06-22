@@ -39,7 +39,7 @@ export default function FAQPage() {
     {
       question: 'How much does Wastrica cost?',
       answer:
-        'Wastrica offers three plans: Basic at RWF 50,000/month, Standard at RWF 150,000/month, and Enterprise starting at RWF 400,000/month. Visit our pricing page or contact hello@wastrica.io for a customized quote.',
+        'Wastrica offers three plans: Basic at RWF 50,000/month, Standard at RWF 150,000/month, and Enterprise starting at RWF 400,000/month. Visit our pricing page or contact isaprecieux112@gmail.com for a customized quote.',
     },
     {
       question: 'Do I need special equipment to use Wastrica?',

@@ -65,7 +65,7 @@ export default function ContactPage() {
                   </h1>
 
                   <p className="text-[16px] text-gray-600 leading-relaxed mb-12 max-w-md">
-                    Looking for an AI-powered waste intelligence platform tailored to your business? Reach out to us at hello@wastrica.io.
+                    Looking for an AI-powered waste intelligence platform tailored to your business? Reach out to us at isaprecieux112@gmail.com.
                   </p>
 
                   {/* Contact Info Cards */}
@@ -83,7 +83,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-gray-500 mb-1">E-mail</p>
-                        <p className="text-lg font-bold text-gray-900">hello@wastrica.io</p>
+                        <p className="text-lg font-bold text-gray-900">isaprecieux112@gmail.com</p>
                       </div>
                     </motion.div>
 
@@ -100,7 +100,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-gray-500 mb-1">Phone number</p>
-                        <p className="text-lg font-bold text-gray-900">+250 788 123 456</p>
+                        <p className="text-lg font-bold text-gray-900">+250 788 598 775</p>
                       </div>
                     </motion.div>
 
@@ -155,7 +155,7 @@ export default function ContactPage() {
                         value={formData.name}
                         onChange={handleChange}
                         required
-                        placeholder="Jade Smith"
+                        placeholder="Murangwa Innocent"
                         className="w-full px-5 py-4 bg-gray-50 border-0 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#113222] transition-all"
                       />
                     </div>
@@ -171,7 +171,7 @@ export default function ContactPage() {
                         value={formData.email}
                         onChange={handleChange}
                         required
-                        placeholder="john@example.com"
+                        placeholder="innoc@example.com"
                         className="w-full px-5 py-4 bg-gray-50 border-0 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#113222] transition-all"
                       />
                     </div>

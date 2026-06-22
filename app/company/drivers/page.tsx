@@ -250,7 +250,7 @@ function AddDriverModal({ onClose, onSuccess }: { onClose: () => void; onSuccess
           {[
             { label: 'Full Name', key: 'fullName', type: 'text', placeholder: 'Jean Mugabo' },
             { label: 'Email', key: 'email', type: 'email', placeholder: 'jean@company.rw' },
-            { label: 'Phone Number', key: 'phoneNumber', type: 'tel', placeholder: '+250 788 123 456' },
+            { label: 'Phone Number', key: 'phoneNumber', type: 'tel', placeholder: '+250 788 598 775' },
             { label: 'License Number', key: 'licenseNumber', type: 'text', placeholder: 'RW-DL-12345' },
             { label: 'Truck Plate (Optional)', key: 'truckPlate', type: 'text', placeholder: 'RW-001-A' },
           ].map(field => (
