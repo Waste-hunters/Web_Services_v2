@@ -36,11 +36,11 @@ export function ConfusionMatrix() {
         <p className="text-emerald-400/60 text-xs">Model Confusion Matrix (Normalized)</p>
       </div>
 
-      <div className="relative border border-emerald-900/50 rounded-xl bg-black/40 p-4 backdrop-blur-sm">
+      <div className="relative border border-emerald-900/50 rounded-xl bg-black/40 p-4 pt-8 backdrop-blur-sm mt-2">
         {/* Top Labels - Predicted */}
         <div className="flex ml-16 mb-2">
           {wasteTypes.map((type, i) => (
-            <div key={`col-${i}`} className="w-12 text-center text-[10px] text-emerald-300 font-semibold uppercase tracking-wider rotate-[-45deg] origin-bottom-left whitespace-nowrap h-12 flex items-end justify-center">
+            <div key={`col-${i}`} className="w-12 text-[10px] text-emerald-300 font-semibold uppercase tracking-wider -rotate-45 origin-bottom-left whitespace-nowrap flex items-end justify-center translate-x-2">
               {type}
             </div>
           ))}
