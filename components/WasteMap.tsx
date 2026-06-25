@@ -2,12 +2,14 @@
 
 import { useJsApiLoader, GoogleMap, Marker, InfoWindow } from '@react-google-maps/api';
 import { useMemo, useState } from 'react';
+import InteractiveKigaliMap from '@/components/InteractiveKigaliMap';
 
 interface WasteMapProps {
   selectedRegion: string;
+  onRegionSelect?: (region: string) => void;
 }
 
-export default function WasteMap({ selectedRegion }: WasteMapProps) {
+export default function WasteMap({ selectedRegion, onRegionSelect }: WasteMapProps) {
   const [activeMarker, setActiveMarker] = useState<number | null>(null);
 
   const wastePoints = [
@@ -24,6 +26,8 @@ export default function WasteMap({ selectedRegion }: WasteMapProps) {
     medium:   { color: 'bg-yellow-400', label: 'Medium (40–59%)', dot: 'bg-yellow-400', hex: '#EAB308' },
     low:      { color: 'bg-emerald-500', label: 'Low (0–39%)', dot: 'bg-emerald-500', hex: '#10B981' },
   };
+
+  const hasApiKey = !!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
@@ -46,56 +50,66 @@ export default function WasteMap({ selectedRegion }: WasteMapProps) {
       </div>
 
       {/* Map area */}
-      <div className="relative bg-gradient-to-br from-emerald-50 to-gray-100 h-72 mx-6 mt-4 rounded-lg overflow-hidden border border-gray-200">
-        {!isLoaded ? (
-           <div className="w-full h-full flex items-center justify-center text-sm text-gray-500">Loading Map...</div>
-        ) : (
+      {!hasApiKey ? (
+        <div className="mx-6 mt-4">
+          <InteractiveKigaliMap 
+            selectedRegion={selectedRegion} 
+            onRegionSelect={onRegionSelect} 
+            isDistrictView={false}
+          />
+        </div>
+      ) : (
+        <div className="relative bg-gradient-to-br from-emerald-50 to-gray-100 h-72 mx-6 mt-4 rounded-lg overflow-hidden border border-gray-200">
+          {!isLoaded ? (
+            <div className="w-full h-full flex items-center justify-center text-sm text-gray-500">Loading Map...</div>
+          ) : (
             <GoogleMap
-                mapContainerStyle={mapContainerStyle}
-                center={center}
-                zoom={12}
-                options={{ disableDefaultUI: true, zoomControl: true }}
+              mapContainerStyle={mapContainerStyle}
+              center={center}
+              zoom={12}
+              options={{ disableDefaultUI: true, zoomControl: true }}
             >
-                {wastePoints.map((point) => (
-                    <Marker 
-                        key={point.id} 
-                        position={point.pos}
-                        onClick={() => setActiveMarker(point.id)}
-                        icon={{
-                            path: google.maps.SymbolPath.CIRCLE,
-                            scale: 8,
-                            fillColor: statusConfig[point.status].hex,
-                            fillOpacity: 1,
-                            strokeWeight: 2,
-                            strokeColor: '#ffffff',
-                        }}
-                    >
-                        {activeMarker === point.id && (
-                            <InfoWindow onCloseClick={() => setActiveMarker(null)}>
-                                <div className="text-center p-1">
-                                    <p className="font-semibold text-sm text-gray-900">{point.name}</p>
-                                    <p className="text-xs text-gray-700 mt-1">Fill Level: {point.level}%</p>
-                                </div>
-                            </InfoWindow>
-                        )}
-                    </Marker>
-                ))}
+              {wastePoints.map((point) => (
+                <Marker 
+                  key={point.id} 
+                  position={point.pos}
+                  onClick={() => setActiveMarker(point.id)}
+                  icon={{
+                    path: google.maps.SymbolPath.CIRCLE,
+                    scale: 8,
+                    fillColor: statusConfig[point.status].hex,
+                    fillOpacity: 1,
+                    strokeWeight: 2,
+                    strokeColor: '#ffffff',
+                  }}
+                >
+                  {activeMarker === point.id && (
+                    <InfoWindow onCloseClick={() => setActiveMarker(null)}>
+                      <div className="text-center p-1">
+                        <p className="font-semibold text-sm text-gray-900">{point.name}</p>
+                        <p className="text-xs text-gray-700 mt-1">Fill Level: {point.level}%</p>
+                      </div>
+                    </InfoWindow>
+                  )}
+                </Marker>
+              ))}
             </GoogleMap>
-        )}
+          )}
 
-        {/* Legend */}
-        <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow text-xs pointer-events-none">
-          <p className="font-semibold text-gray-700 mb-1.5">Fill Level</p>
-          <div className="space-y-1">
-            {Object.entries(statusConfig).map(([key, val]) => (
-              <div key={key} className="flex items-center gap-2">
-                <div className={`w-2.5 h-2.5 rounded-full ${val.dot}`} />
-                <span className="text-gray-600">{val.label}</span>
-              </div>
-            ))}
+          {/* Legend */}
+          <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow text-xs pointer-events-none">
+            <p className="font-semibold text-gray-700 mb-1.5">Fill Level</p>
+            <div className="space-y-1">
+              {Object.entries(statusConfig).map(([key, val]) => (
+                <div key={key} className="flex items-center gap-2">
+                  <div className={`w-2.5 h-2.5 rounded-full ${val.dot}`} />
+                  <span className="text-gray-600">{val.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Quick stats */}
       <div className="grid grid-cols-4 gap-0 divide-x divide-gray-100 border-t border-gray-100 mt-4">

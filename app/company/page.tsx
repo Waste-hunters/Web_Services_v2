@@ -192,7 +192,7 @@ export default function CompanyDashboard() {
           {/* Map + Hotspots */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
             <div className="lg:col-span-2">
-              <WasteMap selectedRegion={selectedRegion} />
+              <WasteMap selectedRegion={selectedRegion} onRegionSelect={setSelectedRegion} />
             </div>
             <div>
               <WasteHotspots onRegionSelect={setSelectedRegion} />

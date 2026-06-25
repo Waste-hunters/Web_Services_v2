@@ -65,27 +65,26 @@ function KgTooltip({
           initial={{ opacity: 0, y: 8, scale: 0.85 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 4, scale: 0.9 }}
-          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-          className="absolute -top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
+          transition={{ type: 'spring', stiffness: 450, damping: 26 }}
+          className="absolute -top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
         >
           <div
-            className="relative px-3 py-2 rounded-xl shadow-lg border border-white/20 backdrop-blur-md min-w-[88px] text-center"
+            className="relative px-3 py-2 rounded-2xl border border-slate-800/80 backdrop-blur-md min-w-[96px] text-center bg-slate-950/95"
             style={{
-              background: `linear-gradient(135deg, ${color}ee, ${color}cc)`,
+              boxShadow: `0 10px 25px -5px rgba(0,0,0,0.5), 0 0 12px ${color}22`
             }}
           >
-            <p className="text-[10px] font-bold text-white/90 uppercase tracking-wider leading-none mb-1">
+            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">
               {label}
             </p>
-            <p className="text-lg font-black text-white leading-none tabular-nums">
+            <p className="text-sm font-black leading-none tabular-nums" style={{ color }}>
               <AnimatedKg value={value} active={visible} unit="kg" />
             </p>
             {sublabel && (
-              <p className="text-[9px] text-white/75 mt-0.5 font-medium">{sublabel}</p>
+              <p className="text-[9px] text-slate-400 mt-1 font-semibold leading-none">{sublabel}</p>
             )}
             <div
-              className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 border-r border-b border-white/20"
-              style={{ backgroundColor: `${color}dd` }}
+              className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 border-r border-b border-slate-800/80 bg-slate-950"
             />
           </div>
         </motion.div>
@@ -121,83 +120,93 @@ export function AnimatedVerticalBarChart({
   const max = Math.max(...data.map((d) => d.value), 1);
 
   return (
-    <div className="flex items-end justify-between gap-2 sm:gap-3" style={{ height }}>
-      {data.map((item, i) => {
-        const pct = (item.value / max) * 100;
-        const color = item.color || defaultColor;
-        const isHovered = hovered === i;
-        const isDimmed = hovered !== null && !isHovered;
+    <div className="relative w-full" style={{ height }}>
+      {/* Horizontal Dash Grid Lines */}
+      <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-40 z-0">
+        <div className="border-t border-dashed border-gray-100 w-full h-0" />
+        <div className="border-t border-dashed border-gray-100 w-full h-0" />
+        <div className="border-t border-dashed border-gray-100 w-full h-0" />
+        <div className="border-t border-dashed border-gray-100 w-full h-0" />
+      </div>
 
-        return (
-          <div
-            key={item.label}
-            className="flex-1 flex flex-col items-center gap-2 h-full min-w-0"
-            onMouseEnter={() => setHovered(i)}
-            onMouseLeave={() => setHovered(null)}
-          >
-            <div className="relative flex-1 w-full flex items-end justify-center min-h-0">
-              <KgTooltip
-                label={item.label}
-                value={item.value}
-                sublabel={item.sublabel}
-                color={color}
-                visible={isHovered}
-              />
-              <motion.div
-                className={`relative w-full max-w-[48px] rounded-t-lg cursor-pointer origin-bottom ${barClassName}`}
-                style={{
-                  background: isHovered
-                    ? `linear-gradient(180deg, ${color} 0%, ${color}99 100%)`
-                    : `linear-gradient(180deg, ${color}dd 0%, ${color}88 100%)`,
-                  boxShadow: isHovered
-                    ? `0 -4px 20px ${color}55, 0 4px 12px ${color}33`
-                    : 'none',
-                }}
-                initial={{ height: 0, opacity: 0 }}
-                animate={{
-                  height: `${Math.max(pct, 4)}%`,
-                  opacity: isDimmed ? 0.45 : 1,
-                  scaleX: isHovered ? 1.08 : 1,
-                  scaleY: isHovered ? 1.02 : 1,
-                }}
-                transition={{
-                  height: {
-                    duration: 0.7,
-                    delay: stagger ? i * 0.06 : 0,
-                    ease: [0.22, 1, 0.36, 1],
-                  },
-                  opacity: { duration: 0.2 },
-                  scaleX: { type: 'spring', stiffness: 400, damping: 22 },
-                  scaleY: { type: 'spring', stiffness: 400, damping: 22 },
-                }}
-                whileTap={{ scale: 0.96 }}
-              >
-                {isHovered && (
-                  <motion.div
-                    className="absolute inset-0 rounded-t-lg overflow-hidden"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                  >
-                    <motion.div
-                      className="absolute inset-x-0 h-1/3 bg-gradient-to-b from-white/30 to-transparent"
-                      animate={{ y: ['-100%', '200%'] }}
-                      transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
-                    />
-                  </motion.div>
-                )}
-              </motion.div>
-            </div>
-            <motion.span
-              className={`text-xs font-semibold truncate w-full text-center transition-colors ${
-                isHovered ? 'text-gray-900' : 'text-gray-500'
-              }`}
-              animate={{ scale: isHovered ? 1.05 : 1 }}
+      <div className="relative flex items-end justify-between gap-2 sm:gap-3 h-full z-10">
+        {data.map((item, i) => {
+          const pct = (item.value / max) * 100;
+          const color = item.color || defaultColor;
+          const isHovered = hovered === i;
+          const isDimmed = hovered !== null && !isHovered;
+
+          return (
+            <div
+              key={item.label}
+              className="flex-1 flex flex-col items-center gap-2 h-full min-w-0"
+              onMouseEnter={() => setHovered(i)}
+              onMouseLeave={() => setHovered(null)}
             >
-              {item.label}
-            </motion.span>
-          </div>
-        );
-      })}
+              <div className="relative flex-1 w-full flex items-end justify-center min-h-0">
+                <KgTooltip
+                  label={item.label}
+                  value={item.value}
+                  sublabel={item.sublabel}
+                  color={color}
+                  visible={isHovered}
+                />
+                <motion.div
+                  className={`relative w-full max-w-[48px] rounded-t-xl cursor-pointer origin-bottom ${barClassName}`}
+                  style={{
+                    background: isHovered
+                      ? `linear-gradient(180deg, ${color} 0%, ${color}aa 100%)`
+                      : `linear-gradient(180deg, ${color}dd 0%, ${color}77 100%)`,
+                    boxShadow: isHovered
+                      ? `0 -4px 20px ${color}55, 0 4px 12px ${color}22`
+                      : 'none',
+                  }}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{
+                    height: `${Math.max(pct, 4)}%`,
+                    opacity: isDimmed ? 0.45 : 1,
+                    scaleX: isHovered ? 1.08 : 1,
+                    scaleY: isHovered ? 1.02 : 1,
+                  }}
+                  transition={{
+                    height: {
+                      duration: 0.7,
+                      delay: stagger ? i * 0.06 : 0,
+                      ease: [0.22, 1, 0.36, 1],
+                    },
+                    opacity: { duration: 0.2 },
+                    scaleX: { type: 'spring', stiffness: 400, damping: 22 },
+                    scaleY: { type: 'spring', stiffness: 400, damping: 22 },
+                  }}
+                  whileTap={{ scale: 0.96 }}
+                >
+                  {isHovered && (
+                    <motion.div
+                      className="absolute inset-0 rounded-t-xl overflow-hidden"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                    >
+                      <motion.div
+                        className="absolute inset-x-0 h-1/3 bg-gradient-to-b from-white/30 to-transparent"
+                        animate={{ y: ['-100%', '200%'] }}
+                        transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+                      />
+                    </motion.div>
+                  )}
+                </motion.div>
+              </div>
+              <motion.span
+                className={`text-xs font-semibold truncate w-full text-center transition-colors ${
+                  isHovered ? 'text-gray-900 font-bold' : 'text-gray-400'
+                }`}
+                animate={{ scale: isHovered ? 1.05 : 1 }}
+              >
+                {item.label}
+              </motion.span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -319,101 +328,112 @@ export function AnimatedDualBarChart({
   }, []);
 
   return (
-    <div>
-      <div className="flex items-end justify-between gap-2 sm:gap-3" style={{ height }}>
-        {data.map((item, i) => {
-          const primaryPct = (item.primary / max) * 100;
-          const secondaryPct = (item.secondary / max) * 100;
-          const rowHovered = hovered?.index === i;
-          const primaryActive = hovered?.index === i && hovered?.series === 'primary';
-          const secondaryActive = hovered?.index === i && hovered?.series === 'secondary';
-          const isDimmed = hovered !== null && hovered.index !== i;
+    <div className="space-y-4">
+      <div className="relative w-full">
+        {/* Horizontal Dash Grid Lines */}
+        <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-40 z-0" style={{ height }}>
+          <div className="border-t border-dashed border-gray-100 w-full h-0" />
+          <div className="border-t border-dashed border-gray-100 w-full h-0" />
+          <div className="border-t border-dashed border-gray-100 w-full h-0" />
+          <div className="border-t border-dashed border-gray-100 w-full h-0" />
+        </div>
 
-          return (
-            <div key={item.label} className="flex-1 flex flex-col items-center gap-2 h-full min-w-0">
-              <div className="relative flex-1 w-full flex items-end justify-center gap-0.5 min-h-0">
-                {/* Primary bar */}
-                <div
-                  className="relative flex-1 flex items-end justify-center h-full max-w-[22px]"
-                  onMouseEnter={() => handleHover(i, 'primary')}
-                  onMouseLeave={() => handleHover(i, null)}
-                >
-                  <KgTooltip
-                    label={item.primaryLabel || 'Collected'}
-                    value={item.primary}
-                    sublabel={item.label}
-                    color={primaryColor}
-                    visible={primaryActive}
-                  />
-                  <motion.div
-                    className="w-full rounded-t-md cursor-pointer origin-bottom"
-                    style={{
-                      background: primaryActive
-                        ? primaryColor
-                        : `${primaryColor}cc`,
-                      boxShadow: primaryActive ? `0 -4px 16px ${primaryColor}55` : 'none',
-                    }}
-                    initial={{ height: 0 }}
-                    animate={{
-                      height: `${Math.max(primaryPct, 3)}%`,
-                      opacity: isDimmed ? 0.4 : 1,
-                      scaleX: primaryActive ? 1.1 : 1,
-                    }}
-                    transition={{
-                      height: { duration: 0.65, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] },
-                      scaleX: { type: 'spring', stiffness: 400, damping: 22 },
-                    }}
-                  />
+        <div className="relative flex items-end justify-between gap-2 sm:gap-3 z-10" style={{ height }}>
+          {data.map((item, i) => {
+            const primaryPct = (item.primary / max) * 100;
+            const secondaryPct = (item.secondary / max) * 100;
+            const rowHovered = hovered?.index === i;
+            const primaryActive = hovered?.index === i && hovered?.series === 'primary';
+            const secondaryActive = hovered?.index === i && hovered?.series === 'secondary';
+            const isDimmed = hovered !== null && hovered.index !== i;
+
+            return (
+              <div key={item.label} className="flex-1 flex flex-col items-center gap-2 h-full min-w-0">
+                <div className="relative flex-1 w-full flex items-end justify-center gap-0.5 min-h-0">
+                  {/* Primary bar */}
+                  <div
+                    className="relative flex-1 flex items-end justify-center h-full max-w-[22px]"
+                    onMouseEnter={() => handleHover(i, 'primary')}
+                    onMouseLeave={() => handleHover(i, null)}
+                  >
+                    <KgTooltip
+                      label={item.primaryLabel || 'Collected'}
+                      value={item.primary}
+                      sublabel={item.label}
+                      color={primaryColor}
+                      visible={primaryActive}
+                    />
+                    <motion.div
+                      className="w-full rounded-t-md cursor-pointer origin-bottom"
+                      style={{
+                        background: primaryActive
+                          ? primaryColor
+                          : `${primaryColor}cc`,
+                        boxShadow: primaryActive ? `0 -4px 16px ${primaryColor}55` : 'none',
+                      }}
+                      initial={{ height: 0 }}
+                      animate={{
+                        height: `${Math.max(primaryPct, 3)}%`,
+                        opacity: isDimmed ? 0.4 : 1,
+                        scaleX: primaryActive ? 1.1 : 1,
+                      }}
+                      transition={{
+                        height: { duration: 0.65, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] },
+                        scaleX: { type: 'spring', stiffness: 400, damping: 22 },
+                      }}
+                    />
+                  </div>
+                  {/* Secondary bar */}
+                  <div
+                    className="relative flex-1 flex items-end justify-center h-full max-w-[22px]"
+                    onMouseEnter={() => handleHover(i, 'secondary')}
+                    onMouseLeave={() => handleHover(i, null)}
+                  >
+                    <KgTooltip
+                      label={item.secondaryLabel || 'Recycled'}
+                      value={item.secondary}
+                      sublabel={item.label}
+                      color={secondaryColor}
+                      visible={secondaryActive}
+                    />
+                    <motion.div
+                      className="w-full rounded-t-md cursor-pointer origin-bottom"
+                      style={{
+                        background: secondaryActive ? secondaryColor : `${secondaryColor}cc`,
+                        boxShadow: secondaryActive ? `0 -4px 16px ${secondaryColor}55` : 'none',
+                      }}
+                      initial={{ height: 0 }}
+                      animate={{
+                        height: `${Math.max(secondaryPct, 3)}%`,
+                        opacity: isDimmed ? 0.4 : 1,
+                        scaleX: secondaryActive ? 1.1 : 1,
+                      }}
+                      transition={{
+                        height: { duration: 0.65, delay: i * 0.05 + 0.03, ease: [0.22, 1, 0.36, 1] },
+                        scaleX: { type: 'spring', stiffness: 400, damping: 22 },
+                      }}
+                    />
+                  </div>
                 </div>
-                {/* Secondary bar */}
-                <div
-                  className="relative flex-1 flex items-end justify-center h-full max-w-[22px]"
-                  onMouseEnter={() => handleHover(i, 'secondary')}
-                  onMouseLeave={() => handleHover(i, null)}
+                <motion.span
+                  className={`text-xs font-semibold ${rowHovered ? 'text-gray-900 font-bold' : 'text-gray-400'}`}
                 >
-                  <KgTooltip
-                    label={item.secondaryLabel || 'Recycled'}
-                    value={item.secondary}
-                    sublabel={item.label}
-                    color={secondaryColor}
-                    visible={secondaryActive}
-                  />
-                  <motion.div
-                    className="w-full rounded-t-md cursor-pointer origin-bottom"
-                    style={{
-                      background: secondaryActive ? secondaryColor : `${secondaryColor}cc`,
-                      boxShadow: secondaryActive ? `0 -4px 16px ${secondaryColor}55` : 'none',
-                    }}
-                    initial={{ height: 0 }}
-                    animate={{
-                      height: `${Math.max(secondaryPct, 3)}%`,
-                      opacity: isDimmed ? 0.4 : 1,
-                      scaleX: secondaryActive ? 1.1 : 1,
-                    }}
-                    transition={{
-                      height: { duration: 0.65, delay: i * 0.05 + 0.03, ease: [0.22, 1, 0.36, 1] },
-                      scaleX: { type: 'spring', stiffness: 400, damping: 22 },
-                    }}
-                  />
-                </div>
+                  {item.label}
+                </motion.span>
               </div>
-              <motion.span
-                className={`text-xs font-semibold ${rowHovered ? 'text-gray-900' : 'text-gray-500'}`}
-              >
-                {item.label}
-              </motion.span>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
+
       <div className="flex items-center justify-center gap-6 mt-4">
         <div className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: primaryColor }} />
-          <span className="text-xs text-gray-500 font-medium">Collected</span>
+          <span className="text-xs text-slate-500 font-bold">Collected</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: secondaryColor }} />
-          <span className="text-xs text-gray-500 font-medium">Recycled</span>
+          <span className="text-xs text-slate-500 font-bold">Recycled</span>
         </div>
       </div>
     </div>

@@ -65,6 +65,7 @@ export default function LoginPage() {
         'coped@wastrica.io': { role: 'company', route: '/company' },
         'buyer@wastrica.io': { role: 'buyer', route: '/buyer' },
         'serenahotel@wastrica.io': { role: 'organization', route: '/organization' },
+        'dev@wastrica.io': { role: 'developer', route: '/developer' },
       };
 
       if (demoCredentials[email] && password === 'password') {
@@ -108,17 +109,61 @@ export default function LoginPage() {
     }
   };
 
+  const handleQuickLogin = async (demoEmail: string) => {
+    setError('');
+    setLoading(true);
+    try {
+      const demoCredentials: Record<string, { role: string; route: string }> = {
+        'admin@wastrica.io': { role: 'admin', route: '/admin' },
+        'district@wastrica.io': { role: 'district', route: '/district' },
+        'coped@wastrica.io': { role: 'company', route: '/company' },
+        'buyer@wastrica.io': { role: 'buyer', route: '/buyer' },
+        'serenahotel@wastrica.io': { role: 'organization', route: '/organization' },
+        'dev@wastrica.io': { role: 'developer', route: '/developer' },
+      };
+
+      if (demoCredentials[demoEmail]) {
+        const { role, route } = demoCredentials[demoEmail];
+        localStorage.setItem('wastrica_token', `demo_${role}_token`);
+        localStorage.setItem('wastrica_role', role);
+        if (role === 'organization') {
+          localStorage.setItem(
+            'wastrica_org_profile',
+            JSON.stringify({
+              _id: 'org_demo_hotel',
+              organizationName: 'Serena Hotel Kigali',
+              organizationType: 'Hotel',
+              email: 'serenahotel@wastrica.io',
+              phoneNumber: '+250 788 555 005',
+              contactPerson: 'Marie Uwase',
+              location: { district: 'Kigali', sector: 'Kiyovu', address: 'KN 3 Ave' },
+              devicesCount: 3,
+              isVerified: true,
+              registeredAt: '2025-04-01',
+            })
+          );
+        }
+        router.push(route);
+        return;
+      }
+    } catch {
+      setError('Demo Login failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="h-screen bg-[#0d2b1e] flex items-center justify-center" style={{ padding: '30px' }}>
       <div className="w-full h-full bg-white rounded-3xl shadow-2xl overflow-hidden flex">
-        <div className="w-full md:w-[45%] shrink-0 flex items-center justify-center px-8">
+        <div className="w-full md:w-[45%] shrink-0 flex items-center justify-center px-8 overflow-y-auto py-6">
           <div className="w-full max-w-sm">
-            <div className="flex items-center gap-2 mb-8">
+            <div className="flex items-center gap-2 mb-4">
               <Image src="/logo_main.png" alt="Wastrica" width={40} height={40} />
               <span className="text-xl font-bold text-gray-900">Wastrica</span>
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h1>
-            <p className="text-sm text-gray-400 mb-6">Sign in to your portal.</p>
+            <p className="text-sm text-gray-400 mb-4">Sign in to your portal.</p>
 
             {error && (
               <div className="mb-4 p-3 bg-red-50 rounded-xl border border-red-100 flex items-start gap-2">
@@ -185,7 +230,70 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <div className="mt-6 p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+            {/* Showcase Quick Access Panel */}
+            <div className="mt-4 p-4 bg-slate-50 rounded-2xl border border-gray-150 shadow-inner">
+              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-1">
+                <span>✨</span> Showcase Quick Access
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleQuickLogin('admin@wastrica.io')}
+                  className="px-2.5 py-1.5 bg-white border border-gray-100 hover:border-emerald-500 hover:bg-emerald-50/10 text-gray-700 hover:text-emerald-700 rounded-xl text-left text-xs font-semibold transition-all flex flex-col justify-between cursor-pointer"
+                >
+                  <span className="text-[9px] text-gray-400 font-bold block uppercase">Admin</span>
+                  <span>System Admin</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickLogin('district@wastrica.io')}
+                  className="px-2.5 py-1.5 bg-white border border-gray-100 hover:border-emerald-500 hover:bg-emerald-50/10 text-gray-700 hover:text-emerald-700 rounded-xl text-left text-xs font-semibold transition-all flex flex-col justify-between cursor-pointer"
+                >
+                  <span className="text-[9px] text-gray-400 font-bold block uppercase">District</span>
+                  <span>Sector Admin</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickLogin('coped@wastrica.io')}
+                  className="px-2.5 py-1.5 bg-white border border-gray-100 hover:border-emerald-500 hover:bg-emerald-50/10 text-gray-700 hover:text-emerald-700 rounded-xl text-left text-xs font-semibold transition-all flex flex-col justify-between cursor-pointer"
+                >
+                  <span className="text-[9px] text-gray-400 font-bold block uppercase">Company</span>
+                  <span>Waste Company</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickLogin('buyer@wastrica.io')}
+                  className="px-2.5 py-1.5 bg-white border border-gray-100 hover:border-emerald-500 hover:bg-emerald-50/10 text-gray-700 hover:text-emerald-700 rounded-xl text-left text-xs font-semibold transition-all flex flex-col justify-between cursor-pointer"
+                >
+                  <span className="text-[9px] text-gray-400 font-bold block uppercase">Buyer</span>
+                  <span>Waste Buyer</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickLogin('serenahotel@wastrica.io')}
+                  className="col-span-2 px-2.5 py-1.5 bg-white border border-gray-100 hover:border-emerald-500 hover:bg-emerald-50/10 text-gray-700 hover:text-emerald-700 rounded-xl text-left text-xs font-semibold transition-all flex items-center justify-between cursor-pointer"
+                >
+                  <div className="flex flex-col">
+                    <span className="text-[9px] text-gray-400 font-bold block uppercase font-black">Generator Organization</span>
+                    <span>Serena Hotel Kigali</span>
+                  </div>
+                  <span className="text-emerald-500 text-[10px] font-bold">Try me!</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickLogin('dev@wastrica.io')}
+                  className="col-span-2 px-2.5 py-1.5 bg-black border border-emerald-900 hover:border-emerald-500 hover:bg-emerald-950/30 text-white hover:text-emerald-400 rounded-xl text-left text-xs font-semibold transition-all flex items-center justify-between cursor-pointer"
+                >
+                  <div className="flex flex-col">
+                    <span className="text-[9px] text-emerald-500 font-bold block uppercase font-black">AI & Core Systems</span>
+                    <span>Developer Dashboard</span>
+                  </div>
+                  <span className="text-emerald-400 text-[10px] font-bold">New!</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4 p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
               <p className="text-xs font-semibold text-emerald-800 mb-2">
                 Organization?
               </p>

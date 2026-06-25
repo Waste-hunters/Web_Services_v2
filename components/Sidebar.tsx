@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Trash2, Users, Map,
   Building2, BarChart2,
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react';
 
 interface SidebarProps {
-  role: 'company' | 'district' | 'admin' | 'buyer' | 'organization';
+  role: 'company' | 'district' | 'admin' | 'buyer' | 'organization' | 'developer';
 }
 
 export default function Sidebar({ role }: SidebarProps) {
@@ -67,6 +68,12 @@ export default function Sidebar({ role }: SidebarProps) {
     { name: 'My Inquiries',    icon: MessageSquare,   href: '/buyer/inquiries' },
   ];
 
+  const developerMenuItems = [
+    { name: 'AI Analytics',    icon: LayoutDashboard, href: '/developer' },
+    { name: 'Model Logs',      icon: BarChart2,       href: '/developer/logs' },
+    { name: 'API Status',      icon: Settings,        href: '/developer/api' },
+  ];
+
   const orgSupportItems = [
     { name: 'Settings', icon: Settings, href: '/organization/settings' },
   ];
@@ -84,7 +91,9 @@ export default function Sidebar({ role }: SidebarProps) {
           ? buyerMenuItems
           : role === 'organization'
             ? organizationMenuItems
-            : sectorMenuItems;
+            : role === 'developer'
+              ? developerMenuItems
+              : sectorMenuItems;
 
   const handleLogout = () => {
     localStorage.removeItem('wastrica_token');
@@ -101,7 +110,9 @@ export default function Sidebar({ role }: SidebarProps) {
           ? 'Waste Buyer'
           : role === 'organization'
             ? 'Organization'
-            : 'Sector Admin';
+            : role === 'developer'
+              ? 'AI Developer'
+              : 'Sector Admin';
 
   const roleEmail =
     role === 'admin'
@@ -112,7 +123,9 @@ export default function Sidebar({ role }: SidebarProps) {
           ? 'buyer@wastrica.io'
           : role === 'organization'
             ? orgEmail || 'hotel@wastrica.io'
-            : 'district@wastrica.io';
+            : role === 'developer'
+              ? 'dev@wastrica.io'
+              : 'district@wastrica.io';
 
   const roleInitials =
     role === 'admin'
@@ -123,14 +136,18 @@ export default function Sidebar({ role }: SidebarProps) {
           ? 'WB'
           : role === 'organization'
             ? 'OR'
-            : 'SA';
+            : role === 'developer'
+              ? 'DEV'
+              : 'SA';
 
   const portalLabel =
     role === 'district'
       ? 'Sector Portal'
       : role === 'organization'
         ? 'Organization'
-        : role;
+        : role === 'developer'
+          ? 'Developer Portal'
+          : role;
 
   const NavLink = ({ item }: { item: { name: string; icon: React.ElementType; href: string } }) => {
     const isActive = pathname === item.href;
@@ -138,13 +155,22 @@ export default function Sidebar({ role }: SidebarProps) {
     return (
       <a
         href={item.href}
-        className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm font-medium ${
+        className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-semibold group ${
           isActive
-            ? 'bg-emerald-600 text-white'
-            : 'text-white/80 hover:bg-white/10 hover:text-white'
+            ? 'text-white'
+            : 'text-white/70 hover:text-white'
         }`}
       >
-        <Icon className="w-4 h-4 shrink-0" />
+        {isActive && (
+          <motion.div
+            layoutId="activePill"
+            className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-emerald-500 rounded-xl -z-10 shadow-md shadow-emerald-950/20"
+            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+          />
+        )}
+        <Icon className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 duration-200 ${
+          isActive ? 'text-emerald-300' : 'text-white/50 group-hover:text-white/80'
+        }`} />
         <span>{item.name}</span>
       </a>
     );
@@ -152,55 +178,57 @@ export default function Sidebar({ role }: SidebarProps) {
 
   return (
     <>
-      <div className="fixed top-0 left-0 h-screen w-56 bg-[#0d2b1e] flex flex-col z-40">
-        <div className="flex items-center gap-3 px-5 py-5">
-          <Image src="/logo-white.png" alt="Wastrica" width={40} height={40} className="shrink-0" />
+      <div className="fixed top-0 left-0 h-screen w-56 bg-gradient-to-b from-[#061c12] via-[#092418] to-[#0d2b1e] border-r border-white/5 flex flex-col z-40 shadow-2xl">
+        <div className="flex items-center gap-3 px-5 py-5 border-b border-white/5">
+          <Image src="/logo-white.png" alt="Wastrica" width={40} height={40} className="shrink-0 drop-shadow-md" />
           <div>
-            <span className="text-white font-bold text-base leading-none">Wastrica</span>
-            <p className="text-emerald-400 text-xs mt-0.5 capitalize">{portalLabel}</p>
+            <span className="text-white font-extrabold text-base tracking-tight leading-none drop-shadow-sm">Wastrica</span>
+            <p className="text-emerald-400 text-xs font-semibold mt-0.5 tracking-wide uppercase capitalize">{portalLabel}</p>
           </div>
         </div>
 
-        <div className="flex-1 px-3 overflow-y-auto">
-          <p className="text-xs font-semibold text-white/30 uppercase tracking-widest mb-2 px-2 mt-1">
-            Navigation
-          </p>
-          <nav className="space-y-0.5">
-            {menuItems.map((item) => (
-              <NavLink key={item.name} item={item} />
-            ))}
-          </nav>
+        <div className="flex-1 px-3 py-4 overflow-y-auto space-y-4">
+          <div>
+            <p className="text-[10px] font-black text-white/30 uppercase tracking-widest mb-2 px-3">
+              Navigation
+            </p>
+            <nav className="space-y-1">
+              {menuItems.map((item) => (
+                <NavLink key={item.name} item={item} />
+              ))}
+            </nav>
+          </div>
 
           {(role === 'district' || role === 'organization') && (
-            <>
-              <p className="text-xs font-semibold text-white/30 uppercase tracking-widest mb-2 px-2 mt-6">
+            <div>
+              <p className="text-[10px] font-black text-white/30 uppercase tracking-widest mb-2 px-3">
                 Support
               </p>
-              <nav className="space-y-0.5">
+              <nav className="space-y-1">
                 {(role === 'organization' ? orgSupportItems : sectorSupportItems).map((item) => (
                   <NavLink key={item.name} item={item} />
                 ))}
               </nav>
-            </>
+            </div>
           )}
         </div>
 
-        <div className="px-3 pb-4">
-          <div className="flex items-center gap-3 px-2 py-3">
-            <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
+        <div className="px-3 pb-5 border-t border-white/5 pt-4">
+          <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-white/5 border border-white/5 mb-3">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white text-xs font-black shadow-inner shrink-0">
               {roleInitials}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-white text-xs font-semibold truncate">{roleLabel}</p>
-              <p className="text-white/40 text-xs truncate">{roleEmail}</p>
+              <p className="text-white text-xs font-bold truncate leading-tight">{roleLabel}</p>
+              <p className="text-white/40 text-[10px] truncate leading-none mt-1">{roleEmail}</p>
             </div>
           </div>
 
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/70 hover:bg-white/10 hover:text-white transition-colors text-sm font-medium mt-1"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-white/60 hover:bg-red-500/10 hover:text-red-400 transition-all text-sm font-semibold group duration-200"
           >
-            <LogOut className="w-4 h-4 shrink-0" />
+            <LogOut className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-1 duration-200" />
             <span>Log out</span>
           </button>
         </div>
