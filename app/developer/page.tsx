@@ -1,11 +1,51 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
 import { ConfusionMatrix, AccuracyRings, InferenceSpeedChart } from '@/components/charts/AIModelCharts';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function DeveloperDashboard() {
+  const [detections, setDetections] = useState<any[]>([]);
+  const [summary, setSummary] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const detRes = await fetch('http://localhost:8000/api/waste/detections?limit=20');
+        const sumRes = await fetch('http://localhost:8000/api/waste/summary');
+        if (detRes.ok) {
+          const data = await detRes.json();
+          setDetections(data.items || []);
+        }
+        if (sumRes.ok) {
+          const data = await sumRes.json();
+          setSummary(data);
+        }
+      } catch (e) {
+        // AI-API might be offline or CORS blocked; fail silently to avoid Next.js error overlay
+        console.warn("AI-API is not reachable. Ensure the backend is running on port 8000.", e);
+      }
+    };
+    
+    fetchStats();
+    const interval = setInterval(fetchStats, 2000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Helpers to color-code waste types
+  const getWasteColor = (type: string) => {
+    switch (type) {
+      case 'organic': return 'text-green-400';
+      case 'plastic': return 'text-blue-400';
+      case 'paper': return 'text-yellow-400';
+      case 'metal_glass': return 'text-teal-400';
+      case 'none': return 'text-gray-400';
+      default: return 'text-emerald-500/50';
+    }
+  };
+
   return (
     <div className="h-screen bg-[#06140f] flex overflow-hidden font-sans">
       <Sidebar role="developer" />
@@ -32,9 +72,10 @@ export default function DeveloperDashboard() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.1 }}
-                  className="text-sm text-emerald-500/70 mt-1 font-mono uppercase tracking-widest"
+                  className="text-sm text-emerald-500/70 mt-1 font-mono uppercase tracking-widest flex items-center gap-2"
                 >
                   System Status: <span className="text-emerald-400 font-bold drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]">ONLINE</span>
+                  {detections.length > 0 && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>}
                 </motion.p>
               </div>
               <div className="flex gap-3">
@@ -47,16 +88,16 @@ export default function DeveloperDashboard() {
             {/* Top Metrics Row */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                <StatsCard title="Total Inferences" value="1.2M" change="+42K" positive={true} variant="dark" />
+                <StatsCard title="Total Detections" value={summary?.total_detections || 0} change="Live" positive={true} variant="dark" />
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-                <StatsCard title="Global Accuracy" value="94.2%" change="+0.4%" positive={true} variant="dark" />
+                <StatsCard title="Plastics" value={summary?.by_type?.plastic || 0} change="Live" positive={true} variant="dark" />
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-                <StatsCard title="False Positives" value="3.1%" change="-0.2%" positive={true} variant="dark" />
+                <StatsCard title="Organics" value={summary?.by_type?.organic || 0} change="Live" positive={true} variant="dark" />
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-                <StatsCard title="Avg Latency" value="42ms" change="-3ms" positive={true} variant="dark" />
+                <StatsCard title="Metal & Glass" value={summary?.by_type?.metal_glass || 0} change="Live" positive={true} variant="dark" />
               </motion.div>
             </div>
 
@@ -101,21 +142,45 @@ export default function DeveloperDashboard() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.9 }}
-                className="bg-black/30 border border-emerald-900/30 rounded-xl p-6 backdrop-blur-md shadow-lg h-64 flex flex-col"
+                className="bg-black/30 border border-emerald-900/30 rounded-xl p-6 backdrop-blur-md shadow-lg h-64 flex flex-col relative overflow-hidden"
               >
-                <h3 className="text-white font-bold text-lg mb-4">Latest Anomaly Logs</h3>
-                <div className="flex-1 overflow-y-auto pr-2 space-y-2 custom-scrollbar">
-                  {[
-                    { time: '14:02:11', event: 'Confidence low (0.42) for Bin ID #802', type: 'warn' },
-                    { time: '13:45:09', event: 'Unexpected object shape detected', type: 'error' },
-                    { time: '12:12:44', event: 'Multiple items overlapping in view', type: 'warn' },
-                    { time: '11:05:01', event: 'Camera lens obscured on Bin ID #110', type: 'error' },
-                  ].map((log, i) => (
-                    <div key={i} className="flex gap-3 text-xs p-2 rounded bg-emerald-950/20 border border-emerald-900/20">
-                      <span className="text-emerald-500/50 font-mono">{log.time}</span>
-                      <span className={log.type === 'error' ? 'text-red-400' : 'text-yellow-400'}>{log.event}</span>
-                    </div>
-                  ))}
+                <h3 className="text-white font-bold text-lg mb-4 flex items-center justify-between">
+                  <span>Real-time Detections</span>
+                  <span className="text-xs px-2 py-1 bg-emerald-900/50 text-emerald-400 rounded-full font-mono">{detections.length} total</span>
+                </h3>
+                <div className="flex-1 overflow-y-auto pr-2 space-y-2 custom-scrollbar relative z-10">
+                  <AnimatePresence>
+                    {detections.length > 0 ? (
+                      detections.map((det, i) => (
+                        <motion.div 
+                          key={det.timestamp + '-' + i}
+                          initial={{ opacity: 0, x: -20, backgroundColor: 'rgba(52, 211, 153, 0.2)' }}
+                          animate={{ opacity: 1, x: 0, backgroundColor: 'rgba(2, 44, 34, 0.2)' }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.5 }}
+                          className="flex items-center justify-between p-3 rounded-lg border border-emerald-900/20 backdrop-blur-sm"
+                        >
+                          <div className="flex flex-col">
+                            <span className={`font-bold capitalize ${getWasteColor(det.waste_type)}`}>
+                              {det.waste_type}
+                            </span>
+                            <span className="text-emerald-500/50 text-xs font-mono">{det.bin_section}</span>
+                          </div>
+                          <div className="flex flex-col items-end">
+                            <span className="text-white/60 text-xs">{det.source}</span>
+                            <span className="text-emerald-500/40 text-[10px] font-mono">
+                              {det.timestamp.replace(/_/, ' ')}
+                            </span>
+                          </div>
+                        </motion.div>
+                      ))
+                    ) : (
+                      <div className="h-full flex flex-col items-center justify-center text-emerald-500/40 pb-8">
+                        <div className="text-4xl mb-2">◎</div>
+                        <p className="text-sm font-mono">Waiting for objects...</p>
+                      </div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </motion.div>
             </div>

@@ -2,7 +2,7 @@
   "name": "wastrica",
   "version": "0.1.0",
   "private": true,
-  "description": "Wastrica — AI-powered waste intelligence platform",
+  "description": "Wastrica \u2014 AI-powered waste intelligence platform",
   "homepage": "https://wastrica.io",
   "scripts": {
     "dev": "next dev",
