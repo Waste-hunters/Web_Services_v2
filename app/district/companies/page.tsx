@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
 import { Search, Building2 } from 'lucide-react';
@@ -12,7 +12,7 @@ export default function DistrictCompaniesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterWasteType, setFilterWasteType] = useState('all');
 
-  const fetchCompanies = async () => {
+  const fetchCompanies = useCallback(async () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('wastrica_token');
@@ -25,11 +25,17 @@ export default function DistrictCompaniesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filterWasteType]);
 
   useEffect(() => {
-    fetchCompanies();
-  }, [filterWasteType]);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void fetchCompanies();
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchCompanies]);
 
   const filtered = companies.filter(c => {
     const s = searchTerm.toLowerCase();

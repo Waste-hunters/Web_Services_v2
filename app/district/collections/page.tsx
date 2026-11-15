@@ -1,304 +1,399 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Sidebar from '@/components/Sidebar';
-import StatsCard from '@/components/StatsCard';
-import { Search, Filter, Eye, Calendar, MapPin, Building2, User, Truck } from 'lucide-react';
-import { getDistrictCollections } from '@/lib/api';
-import type { WasteCollection } from '@/lib/api';
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import {
+  CheckCircle2,
+  Link2,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Truck,
+} from 'lucide-react';
+import { AdminPageHeader } from '@/components/layout/AdminPageHeader';
+import { AdminStatCard } from '@/components/ui/AdminStatCard';
+import { DataTable, type ColumnDef } from '@/components/ui/DataTable';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
+import { Drawer } from '@/components/ui/Drawer';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { useMockQuery } from '@/providers/QueryProvider';
+import { subscribeStore } from '@/lib/mock/store';
+import { subscribePortalEvent } from '@/lib/events/bus';
+import {
+  linkPayerToCollection,
+  listDistrictCollections,
+  updateDistrictCollectionStatus,
+  verifyCollectionPayment,
+} from '@/lib/api/district/collections';
+import { listDistrictPayers } from '@/lib/api/district/payers';
+import {
+  COLLECTION_VERIFICATION_CONFIG,
+  DISTRICT_COLLECTION_STATUS_CONFIG,
+  KIMIRONKO_ZONES,
+} from '@/lib/constants/district';
+import { useToast } from '@/providers/ToastProvider';
+import type {
+  CollectionVerificationStatus,
+  DistrictCollectionLink,
+  DistrictCollectionStatus,
+  KimironkoZone,
+} from '@/types/district';
 
 export default function DistrictCollectionsPage() {
-  const [collections, setCollections] = useState<WasteCollection[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [selectedCollection, setSelectedCollection] = useState<WasteCollection | null>(null);
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
+  const toast = useToast();
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<DistrictCollectionStatus | 'all'>('all');
+  const [verificationFilter, setVerificationFilter] = useState<CollectionVerificationStatus | 'all'>('all');
+  const [zoneFilter, setZoneFilter] = useState<KimironkoZone | 'all'>('all');
+  const [activeCollection, setActiveCollection] = useState<DistrictCollectionLink | null>(null);
+  const [linkPayerId, setLinkPayerId] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  const fetchCollections = async () => {
+  const { data: collections, isLoading: loading, refetch } = useMockQuery(
+    ['district', 'collections', search, statusFilter, verificationFilter, zoneFilter],
+    () =>
+      listDistrictCollections({
+        search,
+        status: statusFilter,
+        verification: verificationFilter,
+        zone: zoneFilter,
+      })
+  );
+
+  const { data: payers } = useMockQuery(['district', 'payers-list'], () => listDistrictPayers());
+
+  useEffect(() => {
+    const unsubStore = subscribeStore(refetch);
+    const unsubEvent = subscribePortalEvent('company:collection_status_changed', () => refetch());
+    return () => {
+      unsubStore();
+      unsubEvent();
+    };
+  }, [refetch]);
+
+  const stats = useMemo(() => {
+    const list = collections ?? [];
+    return {
+      total: list.length,
+      verified: list.filter((c) => c.paymentVerified === 'verified').length,
+      held: list.filter((c) => c.paymentVerified === 'held' || c.status === 'blocked').length,
+      completed: list.filter((c) => c.status === 'completed').length,
+    };
+  }, [collections]);
+
+  const openDrawer = (col: DistrictCollectionLink) => {
+    setActiveCollection(col);
+    setLinkPayerId(col.payerId ?? payers?.[0]?.id ?? '');
+  };
+
+  const handleLinkPayer = async () => {
+    if (!activeCollection || !linkPayerId) return;
+    setSaving(true);
     try {
-      setLoading(true);
-      const token = localStorage.getItem('wastrica_token');
-      if (!token) return;
-
-      const status = filterStatus !== 'all' ? filterStatus : undefined;
-      const data = await getDistrictCollections(token, 'Kigali', status, page, 20);
-      setCollections(data.collections);
-      setTotal(data.total);
-    } catch (error) {
-      console.error('Error fetching collections:', error);
+      const updated = await linkPayerToCollection(activeCollection.id, linkPayerId);
+      setActiveCollection(updated);
+      toast.success('Payer linked', `${updated.code} linked to ${updated.payerName}.`);
+      refetch();
+    } catch (err) {
+      toast.error('Link failed', err instanceof Error ? err.message : 'Unable to link payer.');
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
-  useEffect(() => {
-    fetchCollections();
-  }, [page, filterStatus]);
-
-  const filtered = collections.filter(c =>
-    c.sector.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.companyId?.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.driverId?.fullName?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const statusStyle = (status: string) => {
-    const styles: Record<string, string> = {
-      pending: 'bg-yellow-50 text-yellow-700',
-      assigned_to_company: 'bg-blue-50 text-blue-700',
-      assigned_to_driver: 'bg-indigo-50 text-indigo-700',
-      in_progress: 'bg-purple-50 text-purple-700',
-      completed: 'bg-emerald-50 text-emerald-700',
-      cancelled: 'bg-rose-50 text-rose-700',
-    };
-    return styles[status] || 'bg-gray-50 text-gray-700';
+  const handleVerifyPayment = async (col: DistrictCollectionLink) => {
+    setSaving(true);
+    try {
+      const updated = await verifyCollectionPayment(col.id);
+      if (activeCollection?.id === col.id) setActiveCollection(updated);
+      toast.success('Payment verified', `${updated.code} cleared for collection.`);
+      refetch();
+    } catch (err) {
+      toast.error('Verification blocked', err instanceof Error ? err.message : 'Cannot verify.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const statusLabel = (status: string) => {
-    const labels: Record<string, string> = {
-      pending: 'Pending',
-      assigned_to_company: 'Assigned to Company',
-      assigned_to_driver: 'Assigned to Driver',
-      in_progress: 'In Progress',
-      completed: 'Completed',
-      cancelled: 'Cancelled',
-    };
-    return labels[status] || status;
+  const handleStatusChange = async (
+    col: DistrictCollectionLink,
+    nextStatus: DistrictCollectionStatus
+  ) => {
+    setSaving(true);
+    try {
+      const updated = await updateDistrictCollectionStatus(col.id, nextStatus);
+      if (activeCollection?.id === col.id) setActiveCollection(updated);
+      toast.success('Status updated', `${updated.code} marked ${nextStatus.replace('_', ' ')}.`);
+      refetch();
+    } catch (err) {
+      toast.error('Action blocked', err instanceof Error ? err.message : 'Cannot update status.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const priorityStyle = (priority: string) => {
-    const styles: Record<string, string> = {
-      low: 'bg-gray-50 text-gray-600',
-      normal: 'bg-blue-50 text-blue-600',
-      high: 'bg-orange-50 text-orange-600',
-      urgent: 'bg-rose-50 text-rose-600',
-    };
-    return styles[priority] || 'bg-gray-50 text-gray-600';
-  };
-
-  const stats = {
-    total: collections.length,
-    pending: collections.filter(c => c.status === 'pending').length,
-    inProgress: collections.filter(c => c.status === 'in_progress').length,
-    completed: collections.filter(c => c.status === 'completed').length,
-  };
+  const columns: ColumnDef<DistrictCollectionLink>[] = [
+    {
+      key: 'code',
+      header: 'Collection',
+      render: (c) => (
+        <div>
+          <p className="font-mono text-xs font-semibold text-[#102A22] dark:text-[#6EE7B7]">{c.code}</p>
+          <p className="text-xs text-[#5F6F68] dark:text-[#A7B9B0]">
+            {c.scheduledDate} · {c.windowStart}–{c.windowEnd}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'payer',
+      header: 'Linked Payer',
+      render: (c) =>
+        c.payerId && c.payerName ? (
+          <div>
+            <Link
+              href={`/district/payers/${c.payerId}`}
+              onClick={(e) => e.stopPropagation()}
+              className="font-medium text-[#102A22] hover:text-[#01402E] hover:underline dark:text-[#E8F1ED] dark:hover:text-[#6EE7B7]"
+            >
+              {c.payerName}
+            </Link>
+            <p className="text-xs text-[#5F6F68] dark:text-[#A7B9B0]">{c.zone}</p>
+          </div>
+        ) : (
+          <span className="text-xs font-medium text-amber-600 dark:text-amber-400">Unlinked ({c.zone})</span>
+        ),
+    },
+    {
+      key: 'driver',
+      header: 'Driver & Load',
+      render: (c) => (
+        <div>
+          <p className="text-sm font-medium text-[#102A22] dark:text-[#E8F1ED]">{c.driverName}</p>
+          <p className="text-xs tabular-nums text-[#5F6F68] dark:text-[#A7B9B0]">
+            {c.collectedKg > 0 ? `${c.collectedKg} kg collected` : `Est. ${c.estimatedKg} kg`}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'verification',
+      header: 'Payment Gate',
+      render: (c) => {
+        const cfg = COLLECTION_VERIFICATION_CONFIG[c.paymentVerified];
+        return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
+      },
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (c) => {
+        const cfg = DISTRICT_COLLECTION_STATUS_CONFIG[c.status];
+        return <Badge tone={cfg.tone}>{cfg.label}</Badge>;
+      },
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (c) => (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={(e) => {
+            e.stopPropagation();
+            openDrawer(c);
+          }}
+        >
+          Manage
+        </Button>
+      ),
+    },
+  ];
 
   return (
-    <div className="h-screen bg-[#0d2b1e] flex overflow-hidden">
-      <Sidebar role="district" />
-      <div className="flex-1 p-4 h-full">
-        <div className="bg-gray-50 rounded-2xl h-full overflow-y-auto p-8">
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Collections Tracking"
+        description="Link scheduled pickups to payers, enforce payment verification, and sync completion with Company dispatch."
+      />
 
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Waste Collections</h1>
-              <p className="text-sm text-gray-500 mt-0.5">Track pickups for payers who paid for waste collection in your sector</p>
-            </div>
-          </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <AdminStatCard
+          label="District Pickups"
+          value={stats.total}
+          icon={Truck}
+          sublabel="Synced with Kigali Green Collect"
+        />
+        <AdminStatCard
+          label="Payment Verified"
+          value={stats.verified}
+          icon={ShieldCheck}
+          sublabel="Cleared for collection"
+        />
+        <AdminStatCard
+          label="Held / Blocked"
+          value={stats.held}
+          icon={ShieldAlert}
+          sublabel="Overdue holds enforced"
+        />
+        <AdminStatCard
+          label="Completed"
+          value={stats.completed}
+          icon={CheckCircle2}
+          sublabel="Verified & weighed"
+        />
+      </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
-            <StatsCard title="Total Collections" value={stats.total.toString()} change={`${total} all-time`} positive={true} />
-            <StatsCard title="Pending" value={stats.pending.toString()} change="Needs assignment" positive={false} />
-            <StatsCard title="In Progress" value={stats.inProgress.toString()} change="Active now" positive={true} />
-            <StatsCard title="Completed" value={stats.completed.toString()} change="This period" positive={true} />
-          </div>
-
-          {/* Filters */}
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 mb-5">
-            <div className="flex flex-col md:flex-row gap-3">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input type="text" placeholder="Search by sector, company, or driver..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-              <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white">
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="assigned_to_company">Assigned to Company</option>
-                <option value="assigned_to_driver">Assigned to Driver</option>
-                <option value="in_progress">In Progress</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Table */}
-          {loading ? (
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
-              <div className="inline-block w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-gray-500 mt-4">Loading collections...</p>
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
-              <Filter className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No collections found</p>
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-b border-gray-100">
-                    <tr>
-                      {['Sector', 'Company', 'Driver', 'Weight', 'Priority', 'Status', 'Scheduled', 'Actions'].map(h => (
-                        <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {filtered.map(collection => (
-                      <tr key={collection._id} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm font-semibold text-gray-900">{collection.sector}</span>
-                          </div>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-700">{collection.companyId?.companyName || 'Unassigned'}</span>
-                          </div>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-2">
-                            {collection.driverId ? (
-                              <>
-                                <User className="w-4 h-4 text-gray-400" />
-                                <span className="text-sm text-gray-700">{collection.driverId.fullName}</span>
-                              </>
-                            ) : (
-                              <span className="text-sm text-gray-400">Not assigned</span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-5 py-3.5 text-sm text-gray-700">
-                          {collection.actualWeight || collection.estimatedWeight} kg
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${priorityStyle(collection.priority)}`}>
-                            {collection.priority}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusStyle(collection.status)}`}>
-                            {statusLabel(collection.status)}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3.5 text-sm text-gray-500">
-                          {new Date(collection.scheduledDate).toLocaleDateString()}
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <button onClick={() => setSelectedCollection(collection)} className="text-emerald-600 hover:text-emerald-700 text-sm font-medium flex items-center gap-1">
-                            <Eye className="w-3.5 h-3.5" /> View
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {/* Pagination */}
-          {total > 20 && (
-            <div className="flex justify-center gap-2 mt-6">
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">
-                Previous
-              </button>
-              <span className="px-4 py-2 text-sm text-gray-700">Page {page} of {Math.ceil(total / 20)}</span>
-              <button onClick={() => setPage(p => p + 1)} disabled={page >= Math.ceil(total / 20)} className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">
-                Next
-              </button>
-            </div>
-          )}
-
-          {/* Detail Modal */}
-          {selectedCollection && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setSelectedCollection(null)}>
-              <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-                <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white">
-                  <h2 className="text-lg font-bold text-gray-900">Collection Details</h2>
-                  <button onClick={() => setSelectedCollection(null)} className="text-gray-400 hover:text-gray-600">×</button>
-                </div>
-                <div className="p-6 space-y-6">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-xs text-gray-500 mb-1">Sector</p>
-                      <p className="font-semibold text-gray-900">{selectedCollection.sector}</p>
-                    </div>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-xs text-gray-500 mb-1">Status</p>
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusStyle(selectedCollection.status)}`}>
-                        {statusLabel(selectedCollection.status)}
-                      </span>
-                    </div>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-xs text-gray-500 mb-1">Company</p>
-                      <p className="font-semibold text-gray-900">{selectedCollection.companyId?.companyName || 'Not assigned'}</p>
-                    </div>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-xs text-gray-500 mb-1">Driver</p>
-                      <p className="font-semibold text-gray-900">{selectedCollection.driverId?.fullName || 'Not assigned'}</p>
-                    </div>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-xs text-gray-500 mb-1">Estimated Weight</p>
-                      <p className="font-semibold text-gray-900">{selectedCollection.estimatedWeight} kg</p>
-                    </div>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-xs text-gray-500 mb-1">Actual Weight</p>
-                      <p className="font-semibold text-gray-900">{selectedCollection.actualWeight || 'N/A'} kg</p>
-                    </div>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-xs text-gray-500 mb-1">Priority</p>
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${priorityStyle(selectedCollection.priority)}`}>
-                        {selectedCollection.priority}
-                          </span>
-                    </div>
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-xs text-gray-500 mb-1">Bins</p>
-                      <p className="font-semibold text-gray-900">{selectedCollection.binIds.length} bins</p>
-                    </div>
-                  </div>
-
-                  {selectedCollection.notes && (
-                    <div className="bg-blue-50 rounded-lg p-4">
-                      <p className="text-xs text-blue-600 font-semibold mb-1">Notes</p>
-                      <p className="text-sm text-blue-900">{selectedCollection.notes}</p>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-3 gap-4 text-sm">
-                    <div>
-                      <p className="text-gray-500 mb-1">Scheduled</p>
-                      <p className="font-medium text-gray-900">{new Date(selectedCollection.scheduledDate).toLocaleString()}</p>
-                    </div>
-                    {selectedCollection.startedAt && (
-                      <div>
-                        <p className="text-gray-500 mb-1">Started</p>
-                        <p className="font-medium text-gray-900">{new Date(selectedCollection.startedAt).toLocaleString()}</p>
-                      </div>
-                    )}
-                    {selectedCollection.completedAt && (
-                      <div>
-                        <p className="text-gray-500 mb-1">Completed</p>
-                        <p className="font-medium text-gray-900">{new Date(selectedCollection.completedAt).toLocaleString()}</p>
-                      </div>
-                    )}
-                  </div>
-
-                  <button onClick={() => setSelectedCollection(null)} className="w-full py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700">
-                    Close
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
+      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-[#E6ECE9] bg-white p-4 shadow-[0_1px_2px_rgba(16,42,34,0.03)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+        <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7D9188]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search collection code, payer, driver..."
+            className="h-8.5 w-full rounded-md border border-[#E6ECE9] bg-[#F7F9F8] pl-8 pr-3 text-[12.5px] text-[#102A22] placeholder:text-[#7D9188] focus:border-[#01402E] focus:bg-white focus:outline-none dark:border-[#1E3A2F] dark:bg-[#081510] dark:text-[#E8F1ED] dark:placeholder:text-[#748E82] dark:focus:border-[#10B981] dark:focus:bg-[#081510]"
+          />
+        </div>
+        <div className="w-40">
+          <Select
+            ariaLabel="Filter by zone"
+            value={zoneFilter}
+            onChange={(v) => setZoneFilter(v as KimironkoZone | 'all')}
+            options={[
+              { value: 'all', label: 'All zones' },
+              ...KIMIRONKO_ZONES.map((z) => ({ value: z, label: z })),
+            ]}
+          />
+        </div>
+        <div className="w-44">
+          <Select
+            ariaLabel="Filter by verification"
+            value={verificationFilter}
+            onChange={(v) => setVerificationFilter(v as CollectionVerificationStatus | 'all')}
+            options={[
+              { value: 'all', label: 'All verification' },
+              { value: 'verified', label: 'Payment verified' },
+              { value: 'unverified', label: 'Needs check' },
+              { value: 'held', label: 'Held (Overdue)' },
+            ]}
+          />
+        </div>
+        <div className="w-36">
+          <Select
+            ariaLabel="Filter by status"
+            value={statusFilter}
+            onChange={(v) => setStatusFilter(v as DistrictCollectionStatus | 'all')}
+            options={[
+              { value: 'all', label: 'All statuses' },
+              { value: 'pending', label: 'Pending' },
+              { value: 'in_progress', label: 'In progress' },
+              { value: 'completed', label: 'Completed' },
+              { value: 'blocked', label: 'Blocked' },
+            ]}
+          />
         </div>
       </div>
+
+      <DataTable
+        data={collections ?? []}
+        columns={columns}
+        rowKey={(c) => c.id}
+        loading={loading}
+        onRowClick={openDrawer}
+        emptyState={
+          <EmptyState
+            title="No collections match filters"
+            description="Adjust filters to view Kimironko sector pickups."
+          />
+        }
+      />
+
+      <Drawer
+        open={Boolean(activeCollection)}
+        onClose={() => setActiveCollection(null)}
+        title={activeCollection ? `Collection ${activeCollection.code}` : 'Collection'}
+        subtitle={
+          activeCollection
+            ? `${activeCollection.zone} · ${activeCollection.scheduledDate} (${activeCollection.windowStart}–${activeCollection.windowEnd})`
+            : undefined
+        }
+      >
+        {activeCollection && (
+          <div className="space-y-6">
+            <div className="rounded-xl border border-[#E6ECE9] bg-[#F7F9F8] p-4 space-y-2.5 text-sm dark:border-[#1E3A2F] dark:bg-[#081510]">
+              <div className="flex items-center justify-between">
+                <span className="text-[#7D9188]">Payment Gate</span>
+                <Badge tone={COLLECTION_VERIFICATION_CONFIG[activeCollection.paymentVerified].tone}>
+                  {COLLECTION_VERIFICATION_CONFIG[activeCollection.paymentVerified].label}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#7D9188]">Pickup Status</span>
+                <Badge tone={DISTRICT_COLLECTION_STATUS_CONFIG[activeCollection.status].tone}>
+                  {DISTRICT_COLLECTION_STATUS_CONFIG[activeCollection.status].label}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#7D9188]">Driver</span>
+                <span className="font-medium text-[#102A22] dark:text-[#E8F1ED]">{activeCollection.driverName}</span>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-[#7D9188]">
+                Link to Sector Payer
+              </label>
+              <Select
+                ariaLabel="Select payer to link"
+                value={linkPayerId}
+                onChange={setLinkPayerId}
+                options={(payers ?? []).map((p) => ({
+                  value: p.id,
+                  label: `${p.name} (${p.zone} · ${p.paymentStatus})`,
+                }))}
+              />
+              <Button
+                variant="secondary"
+                className="w-full"
+                loading={saving}
+                onClick={handleLinkPayer}
+              >
+                <Link2 className="h-4 w-4" />
+                Save payer link
+              </Button>
+            </div>
+
+            <div className="space-y-2.5 border-t border-[#E6ECE9] pt-4 dark:border-[#1E3A2F]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#7D9188]">
+                Verification & Dispatch Actions
+              </p>
+              <Button
+                variant="secondary"
+                className="w-full"
+                loading={saving}
+                disabled={activeCollection.paymentVerified === 'verified'}
+                onClick={() => handleVerifyPayment(activeCollection)}
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Verify payment before pickup
+              </Button>
+              <Button
+                className="w-full"
+                loading={saving}
+                disabled={activeCollection.status === 'completed'}
+                onClick={() => handleStatusChange(activeCollection, 'completed')}
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                Mark pickup completed
+              </Button>
+            </div>
+          </div>
+        )}
+      </Drawer>
     </div>
   );
 }

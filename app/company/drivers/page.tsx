@@ -1,292 +1,832 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Sidebar from '@/components/Sidebar';
-import StatsCard from '@/components/StatsCard';
-import { getCompanyDrivers, addDriver, updateDriverStatus, type Driver } from '@/lib/api';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  Award,
+  Clock,
+  Coffee,
+  Info,
+  MoreHorizontal,
+  Plus,
+  Search,
+  Truck,
+  UserCheck,
+  Users,
+} from 'lucide-react';
+import { AdminPageHeader } from '@/components/layout/AdminPageHeader';
+import { AdminStatCard } from '@/components/ui/AdminStatCard';
+import { Tabs } from '@/components/ui/Tabs';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Avatar } from '@/components/ui/Avatar';
+import { Badge } from '@/components/ui/Badge';
+import { DataTable, type ColumnDef } from '@/components/ui/DataTable';
+import { DropdownMenu } from '@/components/ui/DropdownMenu';
+import { Dialog } from '@/components/ui/Dialog';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { Tooltip } from '@/components/ui/Tooltip';
+import { ShiftGrid } from '@/components/ui/ShiftGrid';
+import { BarChart } from '@/components/charts/BarChart';
+import { DriverFormDialog } from '@/features/company/DriverFormDialog';
+import { useCompanyPortal } from '../layout';
+import { useMockQuery } from '@/providers/QueryProvider';
+import { useToast } from '@/providers/ToastProvider';
+import { DISTRICT_MAP } from '@/lib/constants/admin';
+import {
+  COMPANY_SERVICE_DISTRICT_IDS,
+  DRIVER_STATUS_CONFIG,
+  VEHICLE_TYPE_CONFIG,
+} from '@/lib/constants/company';
+import {
+  computeDriverPerformanceScore,
+  copyPreviousWeekShifts,
+  deactivateCompanyDriver,
+  getWeeklyShifts,
+  listCompanyDrivers,
+  saveWeeklyShifts,
+  setCompanyDriverStatus,
+} from '@/lib/api/company/drivers';
+import type {
+  CompanyDriverProfile,
+  CompanyDriverStatus,
+  DayOfWeek,
+  DriverShift,
+  ShiftType,
+  VehicleType,
+} from '@/types/company';
 
-interface DriverUI extends Driver {
-  // UI-specific fields if needed
-}
+type DriversTab = 'drivers' | 'availability' | 'performance';
 
-export default function DriversPage() {
-  const [selectedDriver, setSelectedDriver] = useState<string | null>(null);
-  const [drivers, setDrivers] = useState<DriverUI[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [actionDriver, setActionDriver] = useState<DriverUI | null>(null);
-  const [actionType, setActionType] = useState<'assign' | 'history' | null>(null);
-  const [page, setPage] = useState(1);
+function DriversPageInner() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { success, error } = useToast();
+  const { refreshTick, portalStatus, triggerRefresh } = useCompanyPortal();
 
-  const fetchDrivers = async () => {
+  const initialTab = (searchParams.get('tab') as DriversTab) || 'drivers';
+  const [tab, setTab] = useState<DriversTab>(initialTab);
+  const [layoutMode, setLayoutMode] = useState<'table' | 'cards'>('table');
+  const [statusFilter, setStatusFilter] = useState<CompanyDriverStatus | 'all'>('all');
+  const [regionFilter, setRegionFilter] = useState<string>('all');
+  const [vehicleFilter, setVehicleFilter] = useState<VehicleType | 'all'>('all');
+  const [search, setSearch] = useState('');
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingDriver, setEditingDriver] = useState<CompanyDriverProfile | null>(null);
+  const [deactivateTarget, setDeactivateTarget] = useState<CompanyDriverProfile | null>(null);
+
+  // Off-duty reassign guard modal
+  const [reassignDialog, setReassignDialog] = useState<{
+    driver: CompanyDriverProfile;
+    activeCount: number;
+  } | null>(null);
+  const [reassignToId, setReassignToId] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  // Availability grid local draft state
+  const [shifts, setShifts] = useState<DriverShift[]>([]);
+  const [shiftsDirty, setShiftsDirty] = useState(false);
+  const [savingShifts, setSavingShifts] = useState(false);
+
+  const { data, isLoading, refetch } = useMockQuery(
+    ['company-drivers', statusFilter, regionFilter, vehicleFilter, search, refreshTick],
+    () =>
+      listCompanyDrivers({
+        status: statusFilter,
+        districtId: regionFilter,
+        vehicleType: vehicleFilter,
+        search,
+      })
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    void getWeeklyShifts().then((res) => {
+      if (!cancelled) {
+        setShifts(res);
+        setShiftsDirty(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshTick]);
+
+  const handleTabChange = (nextTab: DriversTab) => {
+    setTab(nextTab);
+    const next = new URLSearchParams(searchParams.toString());
+    next.set('tab', nextTab);
+    router.replace(`/company/drivers?${next.toString()}`, { scroll: false });
+  };
+
+  const handleStatusChange = async (
+    driver: CompanyDriverProfile,
+    nextStatus: CompanyDriverStatus
+  ) => {
     try {
-      setLoading(true);
-      const token = localStorage.getItem('wastrica_token');
-      if (!token) return;
-
-      const result = await getCompanyDrivers(token, undefined, page, 20);
-      setDrivers(result.drivers as DriverUI[]);
-    } catch (error) {
-      console.error('Error fetching drivers:', error);
-    } finally {
-      setLoading(false);
+      await setCompanyDriverStatus(driver.id, nextStatus);
+      success(
+        `${driver.name} updated`,
+        `Status set to ${DRIVER_STATUS_CONFIG[nextStatus].label}`
+      );
+      triggerRefresh();
+      refetch();
+    } catch (err) {
+      const e = err as Error & { activeCount?: number };
+      if (e.activeCount && e.activeCount > 0) {
+        setReassignToId('');
+        setReassignDialog({ driver, activeCount: e.activeCount });
+      } else {
+        error('Could not update status', e.message);
+      }
     }
   };
 
-  useEffect(() => { fetchDrivers(); }, [page]);
-
-  const statusStyle = (status: string) => {
-    if (status === 'available') return 'bg-emerald-50 text-emerald-700';
-    if (status === 'on_route') return 'bg-blue-50 text-blue-700';
-    if (status === 'maintenance') return 'bg-yellow-50 text-yellow-700';
-    return 'bg-gray-100 text-gray-500';
+  const handleConfirmReassignOffDuty = async () => {
+    if (!reassignDialog || !reassignToId) return;
+    setBusy(true);
+    try {
+      await setCompanyDriverStatus(reassignDialog.driver.id, 'off_duty', reassignToId);
+      success(
+        'Reassigned & marked Off Duty',
+        `${reassignDialog.activeCount} collection(s) transferred.`
+      );
+      setReassignDialog(null);
+      triggerRefresh();
+      refetch();
+    } catch (err) {
+      error('Reassign failed', err instanceof Error ? err.message : undefined);
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const availableCount = drivers.filter((d) => d.status === 'available').length;
-  const onRouteCount = drivers.filter((d) => d.status === 'on_route').length;
-  const avgRating = drivers.length > 0
-    ? (drivers.reduce((sum, d) => sum + d.rating, 0) / drivers.length).toFixed(1)
-    : '0.0';
+  const handleDeactivate = async () => {
+    if (!deactivateTarget) return;
+    setBusy(true);
+    try {
+      await deactivateCompanyDriver(deactivateTarget.id);
+      success('Driver deactivated', `${deactivateTarget.name} removed from active dispatch.`);
+      setDeactivateTarget(null);
+      triggerRefresh();
+      refetch();
+    } catch (err) {
+      error('Deactivation failed', err instanceof Error ? err.message : undefined);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleShiftCellChange = (driverId: string, day: DayOfWeek, next: ShiftType) => {
+    setShifts((prev) =>
+      prev.map((row) =>
+        row.driverId === driverId
+          ? { ...row, shifts: { ...row.shifts, [day]: next } }
+          : row
+      )
+    );
+    setShiftsDirty(true);
+  };
+
+  const handleSaveShifts = async () => {
+    setSavingShifts(true);
+    try {
+      await saveWeeklyShifts(shifts);
+      setShiftsDirty(false);
+      success('Weekly shift grid saved', 'Availability schedule synced for all active drivers.');
+      triggerRefresh();
+    } catch (err) {
+      error('Could not save shifts', err instanceof Error ? err.message : undefined);
+    } finally {
+      setSavingShifts(false);
+    }
+  };
+
+  const handleCopyLastWeek = async () => {
+    try {
+      const next = await copyPreviousWeekShifts();
+      setShifts(next);
+      setShiftsDirty(false);
+      success('Copied previous week schedule', 'Shift assignments rotated and applied.');
+    } catch (err) {
+      error('Copy failed', err instanceof Error ? err.message : undefined);
+    }
+  };
+
+  const rankedDrivers = useMemo(() => {
+    return [...(data?.allDrivers ?? [])]
+      .map((d) => ({
+        driver: d,
+        score: computeDriverPerformanceScore(d),
+      }))
+      .sort((a, b) => b.score - a.score);
+  }, [data?.allDrivers]);
+
+  const topPerformer = rankedDrivers[0];
+
+  const columns: ColumnDef<CompanyDriverProfile>[] = [
+    {
+      id: 'name',
+      header: 'Driver',
+      render: (row) => (
+        <div className="flex items-center gap-2.5">
+          <Avatar name={row.name} size="sm" />
+          <div>
+            <Link
+              href={`/company/drivers/${row.id}`}
+              className="font-semibold text-[#102A22] hover:text-[#01402E] hover:underline dark:text-[#E8F1ED] dark:hover:text-[#6EE7B7]"
+            >
+              {row.name}
+            </Link>
+            <p className="text-[11.5px] text-[#7D9188]">{row.phone}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      render: (row) => {
+        const cfg = DRIVER_STATUS_CONFIG[row.status];
+        const tone =
+          row.status === 'available'
+            ? 'green'
+            : row.status === 'on_route'
+              ? 'blue'
+              : row.status === 'on_break'
+                ? 'amber'
+                : 'neutral';
+        return (
+          <Badge tone={tone} dotColor={cfg.color}>
+            {cfg.label}
+          </Badge>
+        );
+      },
+    },
+    {
+      id: 'vehicle',
+      header: 'Vehicle',
+      render: (row) => (
+        <div>
+          <p className="font-medium text-[#102A22] dark:text-[#E8F1ED]">{row.vehicle.plate}</p>
+          <p className="text-[11.5px] text-[#7D9188]">
+            {VEHICLE_TYPE_CONFIG[row.vehicle.type].label} · {row.vehicle.capacityKg} kg
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'regions',
+      header: 'Regions',
+      render: (row) => (
+        <span className="text-[12px] text-[#475E54] dark:text-[#A4B8AF]">
+          {row.assignedRegions.map((id) => DISTRICT_MAP[id]?.name ?? id).join(', ')}
+        </span>
+      ),
+    },
+    {
+      id: 'stops',
+      header: 'Today Stops',
+      align: 'right',
+      render: (row) => (
+        <span className="font-semibold text-[#102A22] tabular-nums dark:text-[#E8F1ED]">
+          {row.stopsCompletedToday} / {row.stopsAssignedToday}
+        </span>
+      ),
+    },
+    {
+      id: 'onTime',
+      header: 'On-Time',
+      align: 'right',
+      render: (row) => (
+        <span className="font-semibold text-[#01402E] tabular-nums dark:text-[#6EE7B7]">
+          {row.onTimeRate}%
+        </span>
+      ),
+    },
+    {
+      id: 'actions',
+      header: '',
+      align: 'right',
+      render: (row) => (
+        <div onClick={(e) => e.stopPropagation()}>
+          <DropdownMenu
+            trigger={
+              <button
+                type="button"
+                aria-label={`Actions for ${row.name}`}
+                className="rounded-lg p-1.5 text-[#7D9188] hover:bg-[#F0F5F2] hover:text-[#102A22] dark:hover:bg-[#132E24]"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </button>
+            }
+            items={[
+              {
+                id: 'detail',
+                label: 'View driver profile',
+                onClick: () => router.push(`/company/drivers/${row.id}`),
+              },
+              ...(!portalStatus.readOnly
+                ? [
+                    {
+                      id: 'edit',
+                      label: 'Edit driver',
+                      onClick: () => {
+                        setEditingDriver(row);
+                        setFormOpen(true);
+                      },
+                    },
+                    {
+                      id: 'available',
+                      label: 'Set Available',
+                      onClick: () => void handleStatusChange(row, 'available'),
+                    },
+                    {
+                      id: 'break',
+                      label: 'Set On Break',
+                      onClick: () => void handleStatusChange(row, 'on_break'),
+                    },
+                    {
+                      id: 'off',
+                      label: 'Set Off Duty',
+                      onClick: () => void handleStatusChange(row, 'off_duty'),
+                    },
+                    {
+                      id: 'deactivate',
+                      label: 'Deactivate driver',
+                      danger: true,
+                      separatorBefore: true,
+                      onClick: () => setDeactivateTarget(row),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        </div>
+      ),
+    },
+  ];
+
+  const stats = data?.stats;
 
   return (
-    <div className="h-screen bg-[#0d2b1e] flex overflow-hidden">
-      <Sidebar role="company" />
-
-      <div className="flex-1 p-4 h-full">
-        <div className="bg-gray-50 rounded-2xl h-full overflow-y-auto p-8">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">Driver Management</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Manage your fleet drivers and their assignments</p>
-        </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
-          <StatsCard title="Total Drivers" value={loading ? '...' : drivers.length.toString()} change="+1" positive={true} />
-          <StatsCard title="Available" value={loading ? '...' : availableCount.toString()} change="0" positive={true} />
-          <StatsCard title="On Route" value={loading ? '...' : onRouteCount.toString()} change="+1" positive={true} />
-          <StatsCard title="Avg Rating" value={loading ? '...' : avgRating} change="+0.2" positive={true} />
-        </div>
-
-        {/* Driver cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {loading ? (
-            <div className="col-span-2 py-12 text-center text-gray-400">Loading drivers...</div>
-          ) : drivers.map((driver) => (
-            <div
-              key={driver._id}
-              onClick={() => setSelectedDriver(driver._id)}
-              className={`bg-white rounded-xl border-2 p-6 cursor-pointer transition-all shadow-sm ${
-                selectedDriver === driver._id ? 'border-emerald-500' : 'border-gray-100 hover:border-emerald-200'
-              }`}
-            >
-              {/* Header */}
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 font-bold text-sm">
-                    {driver.fullName.split(' ').map((n: string) => n[0]).join('')}
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{driver.fullName}</h3>
-                    <p className="text-xs text-gray-500">{driver.truckPlate || 'No truck assigned'}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{driver.rating} rating · {driver.totalCollections} collections</p>
-                  </div>
-                </div>
-                <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusStyle(driver.status)}`}>
-                  {driver.status.replace('_', ' ')}
-                </span>
-              </div>
-
-              {/* Details grid */}
-              <div className="grid grid-cols-2 gap-3 mb-4 text-sm">
-                <div>
-                  <p className="text-xs text-gray-400 mb-0.5">Phone</p>
-                  <p className="font-medium text-gray-800">{driver.phoneNumber}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-400 mb-0.5">License</p>
-                  <p className="font-medium text-gray-800">{driver.licenseNumber}</p>
-                </div>
-                <div className="col-span-2">
-                  <p className="text-xs text-gray-400 mb-0.5">Email</p>
-                  <p className="font-medium text-gray-800 truncate">{driver.email}</p>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex gap-2">
-                <button onClick={(e) => { e.stopPropagation(); setActionDriver(driver); setActionType('history'); }} className="flex-1 py-2 px-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-medium text-gray-700">
-                  View History
-                </button>
-                <button onClick={(e) => { e.stopPropagation(); setActionDriver(driver); setActionType('assign'); }} className="flex-1 py-2 px-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-xs font-medium">
-                  Assign Task
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Add driver */}
-        <div className="mt-5">
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="w-full py-4 border-2 border-dashed border-gray-200 rounded-xl hover:border-emerald-400 hover:bg-emerald-50 transition-all text-gray-500 hover:text-emerald-700 font-medium text-sm"
+    <div className="space-y-5">
+      <AdminPageHeader
+        title="Driver Management"
+        subtitle="Manage your 24 waste collection operators, vehicles, weekly shifts, and KPIs."
+        actions={
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={portalStatus.readOnly}
+            onClick={() => {
+              setEditingDriver(null);
+              setFormOpen(true);
+            }}
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
           >
-            + Add New Driver
-          </button>
-        </div>
+            Add driver
+          </Button>
+        }
+      />
 
-        {/* Add Driver Modal */}
-        {showAddModal && (
-          <AddDriverModal
-            onClose={() => setShowAddModal(false)}
-            onSuccess={() => { setShowAddModal(false); fetchDrivers(); }}
+      {/* 4 Summary Cards */}
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <AdminStatCard
+          label="Total Drivers"
+          value={stats?.total ?? 24}
+          sublabel="Registered operators"
+          icon={Users}
+          active={statusFilter === 'all'}
+          onClick={() => setStatusFilter('all')}
+        />
+        <AdminStatCard
+          label="Available"
+          value={stats?.available ?? 6}
+          sublabel="Ready for dispatch"
+          icon={UserCheck}
+          active={statusFilter === 'available'}
+          onClick={() => setStatusFilter('available')}
+        />
+        <AdminStatCard
+          label="On Route"
+          value={stats?.onRoute ?? 12}
+          sublabel="Executing pickups"
+          icon={Truck}
+          active={statusFilter === 'on_route'}
+          onClick={() => setStatusFilter('on_route')}
+        />
+        <AdminStatCard
+          label="On Break"
+          value={stats?.onBreak ?? 3}
+          sublabel="Scheduled rest"
+          icon={Coffee}
+          active={statusFilter === 'on_break'}
+          onClick={() => setStatusFilter('on_break')}
+        />
+      </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6ECE9] pb-3 dark:border-[#1E3A2F]">
+        <Tabs
+          activeTab={tab}
+          onChange={handleTabChange}
+          tabs={[
+            { id: 'drivers', label: 'Drivers', count: stats?.total ?? 24 },
+            { id: 'availability', label: 'Availability Schedule' },
+            { id: 'performance', label: 'Performance' },
+          ]}
+        />
+
+        {tab === 'drivers' && (
+          <SegmentedControl
+            ariaLabel="Driver list layout"
+            value={layoutMode}
+            onChange={(v) => setLayoutMode(v)}
+            options={[
+              { value: 'table', label: 'Table' },
+              { value: 'cards', label: 'Cards' },
+            ]}
           />
         )}
-
-        {/* Action Modals */}
-        {actionDriver && actionType === 'history' && (
-           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setActionType(null)}>
-              <div className="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-xl" onClick={e => e.stopPropagation()}>
-                 <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-                    <h2 className="text-lg font-bold text-gray-900">{actionDriver.fullName}&apos;s Route History</h2>
-                    <button onClick={() => setActionType(null)} className="text-gray-400 hover:text-gray-600">&times;</button>
-                 </div>
-                 <div className="p-6">
-                    <ul className="space-y-4">
-                       <li className="flex items-center justify-between text-sm">
-                          <div><p className="font-semibold text-gray-900">Kigali North Collection</p><p className="text-xs text-gray-500">2026-04-20 14:00</p></div>
-                          <span className="text-emerald-600 font-medium">Completed</span>
-                       </li>
-                       <li className="flex items-center justify-between text-sm">
-                          <div><p className="font-semibold text-gray-900">Remera Sector Routine</p><p className="text-xs text-gray-500">2026-04-19 09:30</p></div>
-                          <span className="text-emerald-600 font-medium">Completed</span>
-                       </li>
-                       <li className="flex items-center justify-between text-sm">
-                          <div><p className="font-semibold text-gray-900">Gikondo Industrial</p><p className="text-xs text-gray-500">2026-04-18 11:15</p></div>
-                          <span className="text-emerald-600 font-medium">Completed</span>
-                       </li>
-                    </ul>
-                 </div>
-              </div>
-           </div>
-        )}
-
-        {actionDriver && actionType === 'assign' && (
-           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setActionType(null)}>
-              <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-xl" onClick={e => e.stopPropagation()}>
-                 <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-                    <h2 className="text-lg font-bold text-gray-900">Assign Task to {actionDriver.fullName}</h2>
-                    <button onClick={() => setActionType(null)} className="text-gray-400 hover:text-gray-600">&times;</button>
-                 </div>
-                 <div className="p-6 space-y-4">
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">Select Location</label>
-                      <select className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none text-gray-900 bg-white">
-                         <option>Gikondo Industrial</option>
-                         <option>Kimironko Market</option>
-                         <option>Nyabugogo Station</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">Priority</label>
-                      <select className="w-full text-sm border-gray-200 border rounded-lg px-3 py-2 outline-none text-gray-900 bg-white">
-                         <option>Normal</option>
-                         <option>Urgent</option>
-                      </select>
-                    </div>
-                    <button onClick={() => { alert('Task assigned successfully!'); setActionType(null); }} className="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700">Assign Driver</button>
-                 </div>
-              </div>
-           </div>
-        )}
-
-        </div>
       </div>
+
+      {/* Tab 1: Drivers Directory */}
+      {tab === 'drivers' && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E6ECE9] bg-white p-4 shadow-[0_1px_3px_rgba(16,42,34,0.04)] sm:grid-cols-2 lg:grid-cols-4 dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#7D9188]" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search name, phone, plate..."
+                className="pl-9"
+              />
+            </div>
+
+            <Select
+              aria-label="Filter drivers by status"
+              value={statusFilter}
+              options={[
+                { value: 'all', label: 'All statuses' },
+                ...Object.entries(DRIVER_STATUS_CONFIG).map(([key, cfg]) => ({
+                  value: key,
+                  label: cfg.label,
+                })),
+              ]}
+              onChange={(e) => setStatusFilter(e.target.value as CompanyDriverStatus | 'all')}
+            />
+
+            <Select
+              aria-label="Filter drivers by region"
+              value={regionFilter}
+              options={[
+                { value: 'all', label: 'All service regions' },
+                ...COMPANY_SERVICE_DISTRICT_IDS.map((id) => ({
+                  value: id,
+                  label: DISTRICT_MAP[id]?.name ?? id,
+                })),
+              ]}
+              onChange={(e) => setRegionFilter(e.target.value)}
+            />
+
+            <Select
+              aria-label="Filter drivers by vehicle type"
+              value={vehicleFilter}
+              options={[
+                { value: 'all', label: 'All vehicle types' },
+                ...Object.entries(VEHICLE_TYPE_CONFIG).map(([key, cfg]) => ({
+                  value: key,
+                  label: cfg.label,
+                })),
+              ]}
+              onChange={(e) => setVehicleFilter(e.target.value as VehicleType | 'all')}
+            />
+          </div>
+
+          {layoutMode === 'table' ? (
+            <DataTable
+              data={data?.items ?? []}
+              columns={columns}
+              rowKey={(row) => row.id}
+              loading={isLoading && !data}
+              onRowClick={(row) => router.push(`/company/drivers/${row.id}`)}
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {(data?.items ?? []).map((drv) => {
+                const cfg = DRIVER_STATUS_CONFIG[drv.status];
+                const tone =
+                  drv.status === 'available'
+                    ? 'green'
+                    : drv.status === 'on_route'
+                      ? 'blue'
+                      : drv.status === 'on_break'
+                        ? 'amber'
+                        : 'neutral';
+                return (
+                  <div
+                    key={drv.id}
+                    className="flex flex-col justify-between rounded-xl border border-[#E6ECE9] bg-white p-4 shadow-[0_1px_3px_rgba(16,42,34,0.04)] dark:border-[#1E3A2F] dark:bg-[#0D211A]"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <Link href={`/company/drivers/${drv.id}`} className="flex items-center gap-3">
+                        <Avatar name={drv.name} size="md" />
+                        <div>
+                          <p className="text-[14px] font-semibold text-[#102A22] hover:underline dark:text-[#E8F1ED]">
+                            {drv.name}
+                          </p>
+                          <p className="text-[12px] text-[#7D9188]">{drv.phone}</p>
+                        </div>
+                      </Link>
+                      <Badge tone={tone} dotColor={cfg.color}>
+                        {cfg.label}
+                      </Badge>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-[#EFF4F1] bg-[#FAFBF9] p-2.5 text-center text-[12px] dark:border-[#173127] dark:bg-[#081510]">
+                      <div>
+                        <p className="text-[#7D9188]">Stops</p>
+                        <p className="font-bold tabular-nums">
+                          {drv.stopsCompletedToday}/{drv.stopsAssignedToday}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[#7D9188]">On-time</p>
+                        <p className="font-bold text-[#01402E] tabular-nums dark:text-[#6EE7B7]">
+                          {drv.onTimeRate}%
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[#7D9188]">Vehicle</p>
+                        <p className="truncate font-semibold">{drv.vehicle.plate}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between pt-2">
+                      <span className="text-[11.5px] text-[#7D9188]">
+                        {drv.assignedRegions.map((id) => DISTRICT_MAP[id]?.name ?? id).join(', ')}
+                      </span>
+                      <Link
+                        href={`/company/drivers/${drv.id}`}
+                        className="text-[12px] font-semibold text-[#01402E] hover:underline dark:text-[#6EE7B7]"
+                      >
+                        Details
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 2: Weekly Shift Availability Grid */}
+      {tab === 'availability' && (
+        <ShiftGrid
+          drivers={data?.allDrivers ?? []}
+          shifts={shifts}
+          readOnly={portalStatus.readOnly}
+          dirty={shiftsDirty}
+          saving={savingShifts}
+          onChangeShift={handleShiftCellChange}
+          onSave={handleSaveShifts}
+          onCopyLastWeek={handleCopyLastWeek}
+        />
+      )}
+
+      {/* Tab 3: Performance Leaderboard & Charts */}
+      {tab === 'performance' && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {topPerformer && (
+              <div className="flex flex-col justify-between rounded-xl border border-[#E6ECE9] bg-white p-5 shadow-[0_1px_3px_rgba(16,42,34,0.04)] lg:col-span-4 dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 rounded-md bg-[#E6F0EC] px-2.5 py-1 text-[#01402E] dark:bg-[#10B981]/15 dark:text-[#6EE7B7]">
+                    <Award className="h-3.5 w-3.5" />
+                    <span className="text-[11px] font-semibold uppercase tracking-wider">
+                      Top Performer · This Month
+                    </span>
+                  </div>
+                  <div className="mt-4 flex items-center gap-3">
+                    <Avatar name={topPerformer.driver.name} size="lg" />
+                    <div>
+                      <Link
+                        href={`/company/drivers/${topPerformer.driver.id}`}
+                        className="text-[17px] font-bold text-[#102A22] hover:underline dark:text-[#E8F1ED]"
+                      >
+                        {topPerformer.driver.name}
+                      </Link>
+                      <p className="text-[12.5px] text-[#5F6F68] dark:text-[#9CB2A8]">
+                        {topPerformer.driver.vehicle.plate} · {topPerformer.driver.collectionsThisMonth}{' '}
+                        pickups
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#EFF4F1] pt-4 text-center dark:border-[#1E3A2F]">
+                  <div>
+                    <p className="text-[11px] text-[#7D9188]">Composite</p>
+                    <p className="tabular-nums text-[18px] font-bold text-[#01402E] dark:text-[#6EE7B7]">
+                      {topPerformer.score}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-[#7D9188]">On-Time</p>
+                    <p className="tabular-nums text-[18px] font-bold">{topPerformer.driver.onTimeRate}%</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-[#7D9188]">Avg Stop</p>
+                    <p className="tabular-nums text-[18px] font-bold">{topPerformer.driver.avgStopMinutes}m</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-xl border border-[#E6ECE9] bg-white p-5 shadow-[0_1px_3px_rgba(16,42,34,0.04)] lg:col-span-8 dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+              <h3 className="text-[15px] font-semibold text-[#102A22] dark:text-[#E8F1ED]">
+                Monthly Collections by Top Drivers
+              </h3>
+              <p className="mb-3 text-[12px] text-[#7D9188]">
+                Completed pickups recorded this month across service sectors
+              </p>
+              <BarChart
+                ariaLabel="Top drivers monthly collections"
+                unit="pickups"
+                data={rankedDrivers.slice(0, 8).map((item) => ({
+                  label: item.driver.name.split(' ')[0],
+                  value: item.driver.collectionsThisMonth,
+                }))}
+              />
+            </div>
+          </div>
+
+          <DataTable
+            data={rankedDrivers}
+            rowKey={(item) => item.driver.id}
+            onRowClick={(item) => router.push(`/company/drivers/${item.driver.id}`)}
+            headerBar={
+              <div className="flex items-center justify-between border-b border-[#E6ECE9] px-5 py-3.5 dark:border-[#1E3A2F]">
+                <div className="flex items-center gap-1.5">
+                  <h3 className="text-[15px] font-semibold text-[#102A22] dark:text-[#E8F1ED]">
+                    Fleet Performance Ranking
+                  </h3>
+                  <Tooltip
+                    side="top"
+                    content="Score = 50% On-Time + 30% Completion + 20% Stop Speed efficiency"
+                  >
+                    <button type="button" aria-label="Score formula" className="text-[#7D9188]">
+                      <Info className="h-3.5 w-3.5" />
+                    </button>
+                  </Tooltip>
+                </div>
+                <Badge tone="green">{rankedDrivers.length} active drivers</Badge>
+              </div>
+            }
+            columns={[
+              {
+                id: 'rank',
+                header: 'Rank',
+                render: (item) => (
+                  <span className="font-bold tabular-nums text-[#7D9188]">
+                    #{rankedDrivers.findIndex((r) => r.driver.id === item.driver.id) + 1}
+                  </span>
+                ),
+              },
+              {
+                id: 'driver',
+                header: 'Driver',
+                render: (item) => (
+                  <Link
+                    href={`/company/drivers/${item.driver.id}`}
+                    className="font-semibold text-[#102A22] hover:underline dark:text-[#E8F1ED]"
+                  >
+                    {item.driver.name}
+                  </Link>
+                ),
+              },
+              {
+                id: 'onTime',
+                header: 'On-Time',
+                align: 'right',
+                render: (item) => <span className="tabular-nums">{item.driver.onTimeRate}%</span>,
+              },
+              {
+                id: 'completion',
+                header: 'Completion',
+                align: 'right',
+                render: (item) => <span className="tabular-nums">{item.driver.completionRate}%</span>,
+              },
+              {
+                id: 'avgStop',
+                header: 'Avg Stop Time',
+                align: 'right',
+                render: (item) => (
+                  <span className="inline-flex items-center gap-1 tabular-nums">
+                    <Clock className="h-3 w-3 text-[#7D9188]" />
+                    {item.driver.avgStopMinutes} min
+                  </span>
+                ),
+              },
+              {
+                id: 'tons',
+                header: 'Tons / Mo',
+                align: 'right',
+                render: (item) => <span className="tabular-nums">{item.driver.tonsThisMonth} t</span>,
+              },
+              {
+                id: 'score',
+                header: 'Score',
+                align: 'right',
+                render: (item) => (
+                  <Badge tone={item.score >= 92 ? 'green' : 'neutral'}>{item.score} / 100</Badge>
+                ),
+              },
+            ]}
+          />
+        </div>
+      )}
+
+      <DriverFormDialog
+        open={formOpen}
+        driver={editingDriver}
+        onClose={() => setFormOpen(false)}
+        onSaved={() => {
+          triggerRefresh();
+          refetch();
+        }}
+      />
+
+      {/* Reassign Active Collections Before Off-Duty */}
+      <Dialog
+        open={Boolean(reassignDialog)}
+        onClose={() => setReassignDialog(null)}
+        title="Reassign Active Collections"
+        subtitle={
+          reassignDialog
+            ? `${reassignDialog.driver.name} still has ${reassignDialog.activeCount} active collection(s) today. Select a standby driver to hand off stops before going Off Duty.`
+            : undefined
+        }
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-4">
+          <Select
+            aria-label="Choose standby driver"
+            value={reassignToId}
+            options={[
+              { value: '', label: 'Choose standby driver...' },
+              ...(data?.allDrivers ?? [])
+                .filter(
+                  (d) =>
+                    d.id !== reassignDialog?.driver.id &&
+                    (d.status === 'available' || d.status === 'on_route')
+                )
+                .map((d) => ({
+                  value: d.id,
+                  label: `${d.name} (${d.stopsAssignedToday}/8 stops)`,
+                })),
+            ]}
+            onChange={(e) => setReassignToId(e.target.value)}
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setReassignDialog(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!reassignToId}
+              loading={busy}
+              onClick={handleConfirmReassignOffDuty}
+            >
+              Transfer &amp; set Off Duty
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(deactivateTarget)}
+        onClose={() => setDeactivateTarget(null)}
+        onConfirm={handleDeactivate}
+        title={`Deactivate ${deactivateTarget?.name}?`}
+        description="Pending pickups assigned to this driver will become unassigned."
+        confirmLabel="Deactivate driver"
+        tone="danger"
+        loading={busy}
+      />
     </div>
   );
 }
 
-function AddDriverModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
-  const [form, setForm] = useState({
-    fullName: '', email: '', phoneNumber: '', licenseNumber: '', truckPlate: ''
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-
-    try {
-      const token = localStorage.getItem('wastrica_token');
-      if (!token) {
-        setError('Not authenticated');
-        return;
-      }
-
-      await addDriver(token, form);
-      onSuccess();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to add driver');
-    } finally {
-      setLoading(false);
-    }
-  };
-
+export default function CompanyDriversPage() {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
-        <div className="px-6 py-5 border-b border-gray-100">
-          <h3 className="text-lg font-bold text-gray-900">Add New Driver</h3>
-          <p className="text-sm text-gray-500 mt-0.5">Register a new driver to your fleet</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {error && (
-            <div className="p-3 bg-red-50 rounded-lg text-xs text-red-600">{error}</div>
-          )}
-
-          {[
-            { label: 'Full Name', key: 'fullName', type: 'text', placeholder: 'Jean Mugabo' },
-            { label: 'Email', key: 'email', type: 'email', placeholder: 'jean@company.rw' },
-            { label: 'Phone Number', key: 'phoneNumber', type: 'tel', placeholder: '+250 788 598 775' },
-            { label: 'License Number', key: 'licenseNumber', type: 'text', placeholder: 'RW-DL-12345' },
-            { label: 'Truck Plate (Optional)', key: 'truckPlate', type: 'text', placeholder: 'RW-001-A' },
-          ].map(field => (
-            <div key={field.key}>
-              <label className="block text-xs font-semibold text-gray-600 mb-1.5">{field.label}</label>
-              <input
-                type={field.type}
-                value={form[field.key as keyof typeof form]}
-                onChange={(e) => setForm(prev => ({ ...prev, [field.key]: e.target.value }))}
-                placeholder={field.placeholder}
-                required={field.key !== 'truckPlate'}
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-gray-900"
-              />
-            </div>
-          ))}
-
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 py-2.5 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex-1 py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Adding...</>
-              ) : 'Add Driver'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <Suspense fallback={<div className="p-6 text-sm text-[#7D9188]">Loading drivers...</div>}>
+      <DriversPageInner />
+    </Suspense>
   );
 }

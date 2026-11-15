@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
 import { RefreshCw, AlertTriangle, CheckCircle, Clock, X } from 'lucide-react';
@@ -119,7 +119,7 @@ export default function SmartBinsPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [detailSector, setDetailSector] = useState<SectorData | null>(null);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setRefreshing(true);
     try {
       const token = localStorage.getItem('wastrica_token');
@@ -143,9 +143,17 @@ export default function SmartBinsPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void fetchData();
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchData]);
 
   const totalBins    = sectors.reduce((s, r) => s + r.totalBins, 0);
   const totalWeight  = sectors.reduce((s, r) => s + r.totalEstimatedWeight, 0);

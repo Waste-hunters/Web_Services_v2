@@ -4,8 +4,15 @@ import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import { motion } from 'framer-motion';
 
+interface DetectionLog {
+  timestamp: string;
+  source?: string;
+  waste_type: string;
+  bin_section: string;
+}
+
 export default function ModelLogs() {
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<DetectionLog[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

@@ -1,34 +1,137 @@
-# Wastrica  Web Services (District & Company Portals)
+# Wastrica Web Services (Admin, District, Company, Organization, Buyer & Developer Portals)
 
-Wastrica AI-powered waste intelligence platform. Next.js 16 + TypeScript + Tailwind CSS 4 web dashboards for district administrators and waste collection companies.
+Wastrica AI-powered waste intelligence platform (*"Know your waste, grow your value."*). Built with Next.js 16 (App Router), React 19, TypeScript, and Tailwind CSS 4.
 
 ---
 
 ## Quick Start
 
 ```bash
-cd Web-Services
 npm install
-echo "NEXT_PUBLIC_API_URL=http://localhost:5000" > .env.local
 npm run dev
 # runs on http://localhost:3000
 ```
 
+> Optional environment variables (create `.env.local`):
+> - `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`: enables live Google Maps inside Bin Area Management and Bins Management (falls back seamlessly to a built-in interactive Rwanda SVG map when omitted).
+> - `NEXT_PUBLIC_MOCK_ERRORS=true`: simulates a 5% API failure rate in `lib/api/*` for testing error/retry states.
+
 ---
 
-## Demo Login
+## Demo Login Credentials
 
+### Upgraded Admin Portal (`/admin`)
+| Scenario | Email | Password | Notes |
+|----------|-------|----------|-------|
+| **Admin (Eric Mugisha)** | `admin@wastrica.rw` | `Admin@12345` | Full access to `/admin/*` |
+| **First-login Forced Password Change** | `pending.admin@wastrica.rw` | `Admin@12345` | Redirects immediately to `/auth/change-password?forced=1` |
+
+### Upgraded Company Portal (`/company` — Kigali Green Collect Ltd)
+| Scenario | Email | Password | Notes |
+|----------|-------|----------|-------|
+| **Company Manager (Aline Uwase)** | `company@wastrica.rw` | `Company@12345` | Full access to `/company/*` across Gasabo, Kicukiro, Nyarugenge, and Bugesera |
+| **Legacy Company Alias** | `agruin@wastrica.com` | `12345678` | Routes to the same upgraded Company Portal session |
+
+### Upgraded District / Sector Portal (`/district` — Kimironko Sector, Gasabo)
+| Scenario | Email | Password | Notes |
+|----------|-------|----------|-------|
+| **Sector Officer (Claudine Mukamana)** | `district@wastrica.rw` | `District@12345` | Full access to `/district/*` for Kimironko Sector |
+| **Legacy District Alias** | `agruni@wastrica.io` | `12345678` | Routes to the upgraded District Portal session |
+| **Admin-Created District Users** | Created in `/admin/users` | `District@12345` or `Admin@12345` | Supports forced `/auth/change-password?forced=1` on first login |
+
+### Upgraded Organization Portal (`/organization` — Umutuzo Grand Hotel)
+| Scenario | Email | Password | Notes |
+|----------|-------|----------|-------|
+| **Primary Organization (Amina Ingabire)** | `organization@wastrica.rw` | `Organization@12345` | Full access to `/organization/*` (Umutuzo Grand Hotel, 120 rooms, Kimironko Sector, Gasabo District, Verified) |
+| **Pending Verification Org User** | `neworg@wastrica.rw` | `Organization@12345` | Kigali Logistics Hub Ltd — pending verification state for testing warning banners and locked selling |
+| **Legacy Organization Alias** | `serenahotel@wastrica.io` | `12345678` | Routes to the Organization Portal session |
+
+### Existing Portal Demo Accounts (Preserved)
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | admin@wastrica.io | password |
-| District admin | district@wastrica.io | password |
-| Company | company@wastrica.io | password |
-| Waste buyer | buyer@wastrica.io | password |
-| Organization (hotel demo) | hotel@wastrica.io | password |
+| District admin | `agruni@wastrica.io` | `12345678` |
+| Organization (Serena Hotel) | `serenahotel@wastrica.io` | `12345678` |
+| Developer | `dev@wastrica.io` | `12345678` |
 
-Organizations can also **register** at `/auth/register` (schools, hospitals, hotels, etc.).
+Organizations can also **register** at `/auth/register`.
 
-These demo credentials bypass the backend and load static data so you can explore the UI without a running server.
+---
+
+## Company Portal Architecture & Inferred Rules (`/company`)
+
+- **Audit & Generalized Shell**: `docs/company-portal-audit.md` maps shared Admin primitives, the configurable `PortalSidebar` / `PortalTopbar` shell, and extended `lib/mock/store.ts` slices (`companyDrivers`, `companyCollections`, `companyRoutes`, `companyHotspots`, `companyShifts`, `companyNotifications`).
+- **Admin <-> Company Live Sync**: Verifying or deactivating **Kigali Green Collect Ltd (`comp-002`)** inside `/admin/companies` immediately surfaces an amber verification lock or red read-only banner inside `/company/*`.
+- **Routes**:
+  - `/company` — Live Operations Dashboard (5s simulation paused when tab is hidden), 6 sparkline KPI cards, 7d/30d/6m `StackedBarChart` with clickable stream legend, `Collection status` donut (`90 Today`), interactive `RegionMap`, 7 ranked `Waste hotspots`, inline `DriverSelect` + Undo toast + `Auto-assign all` preview, and `Drivers on duty`.
+  - `/company/collections` — Multi-tab List / Kanban Board / Weekly Calendar manager with bulk actions, 520px `CollectionDrawer`, and `ScheduleCollectionDialog` (`Select all >= 80%` bin shortcut).
+  - `/company/drivers` & `/company/drivers/[id]` — 24-driver directory (Table/Card views), off-duty active collection reassign guard, interactive Mon–Sun `ShiftGrid`, performance leaderboard, and driver stop timeline.
+  - `/company/routes` — Corridor planner, interactive `RouteMap` polyline preview, `SortableStopList` stop reordering, nearest-neighbor route optimizer preview, and `Stepper` route creation wizard.
+- **Inferred Rules (Not Specified in System Architecture)**:
+  - **Hotspot Detection Rule**: An area is flagged when average smart-bin fill `>= 75%` or when `>= 2` overflows occur in the trailing 7 days.
+  - **Shift Coverage Demand Threshold**: `ShiftGrid` highlights any day where fewer than `12` active drivers are scheduled (`Morning` or `Afternoon`).
+  - **Driver Composite Score Formula**: `50% On-Time Rate + 30% Completion Rate + 20% Stop Speed Efficiency` (`100` at `<= 20 min`, scaled down by `2 pts/min`).
+  - **Route Optimizer Heuristic**: Nearest-neighbor TSP greedy ordering with a `-0.35 km` priority weighting for stops at `>= 80%` fill, computing road-adjusted distance savings without invoking paid Google Directions API.
+
+---
+
+## District (Sector) Portal Architecture & Inferred Rules (`/district`)
+
+- **Audit & Cross-Portal Event Bus**: `docs/district-portal-audit.md` documents reused primitives, `PortalSidebar` / `PortalTopbar` shell integration, `lib/mock/districtSeed.ts` slices, and `lib/events/bus.ts` (`district:*`, `company:collection_status_changed`, `admin:user_created`).
+- **Routes**:
+  - `/district` — Sector Dashboard with automated 4-card KPI slideshow, Revenue/Payment Rate toggle `AreaChart`, Payment Status `DonutChart`, Zone Performance `DataTable`, and Overdue Alerts.
+  - `/district/payers` & `/district/payers/[id]` — Payer registry (single registration + CSV batch import), Payment recording with receipt generation, Table/By-Zone views, SMS/Email reminders, and Payer detail page.
+  - `/district/collections` — Link scheduled Company pickups to Kimironko payers, verify payment before pickup, apply/clear overdue holds, and sync completion status with `/company/collections`.
+  - `/district/reports` — Generate Payment Summary, Collection Log, Overdue Audit, and Zone Analytics reports with CSV export.
+  - `/district/notifications` — Filterable sector alerts (Overdue, Reminders, Collections) synced with the sidebar badge and topbar bell.
+  - `/district/settings` — Sector tariff, grace period, auto-hold, payment-before-pickup gate, and reminder schedule configuration.
+- **Inferred Rules (Not Specified in System Architecture)**:
+  - **Automatic Collection Hold Threshold**: Accounts overdue by `>= 15 days` (configurable in `/district/settings`) automatically receive a pickup hold that blocks linked collections until payment is recorded or the hold is manually lifted.
+  - **Payment-Before-Pickup Gate**: When enabled in `/district/settings`, collections cannot be marked `Completed` unless `paymentVerified === 'verified'`.
+  - **Receipt & Reminder Defaults**: Payment receipts follow `RCP-KIM-XXXX`, and reminder dispatches append an auditable entry to `districtNotifications`.
+
+---
+
+## Organization Portal Architecture & Inferred Rules (`/organization`)
+
+- **Audit & Shared Shell**: `docs/organization-portal-audit.md` details reuse of municipal tokens (`#0E7A4F`), `PortalSidebar` with role pill `ORGANIZATION`, unread inquiries badge, topbar search & notifications, and deterministic seed slices in `lib/mock/organizationSeed.ts`.
+- **Cross-Portal Event Bus Integration**:
+  - `org.registered`: Emitted from `/auth/register`; triggers admin pending verification alert in `/admin/alerts`.
+  - `org.verified` & `org.rejected`: Emitted from `/admin/users` user details drawer; unlocks or locks marketplace selling and smart bin requests in `/organization/*`.
+  - `bin.requested`: Emitted from `/organization/settings` (Locations & Smart Bins); surfaces alert for municipal logistics in `/admin/alerts`.
+  - `bin.assigned`: Emitted when admin links a bin to an organization in `/admin/bins`; deploys telemetry to `/organization/settings`.
+  - `payer.statusChanged`: Emitted from `/district/payers` when payment status changes (overdue vs paid); renders or clears the collection-fee warning banner in `/organization/*`.
+  - `inquiry.confirmed` & `sale.completed`: Emitted from `/organization/listings`; appends trade to sales ledger and updates realized revenue.
+- **Routes**:
+  - `/organization` — Enterprise Dashboard: 6 KPI cards, 5-second live smart bin telemetry simulation (`useSmartBinSimulation`), 14-day daily stacked bar generation chart, composition snapshot donut, live activity table with thumbnail inspection dialog, REMA score snapshot, and marketplace trading highlights.
+  - `/organization/analytics` — 5-tab analytics suite (`Overview`, `Streams & Diversion` with `StreamFlow`, `Trends & Heatmap` with 7x24 diurnal intensity grid, `AI Insights` with `InsightCard`, and `Sensor Activity Log` with misclassification error reporting).
+  - `/organization/sell` — 4-step marketplace listing wizard with subtype cascades, grade/contamination sliders, volume pricing, `PhotoDropzone`, and sticky live `ListingCard` buyer preview.
+  - `/organization/listings` — 3-tab portal: `Listings` (Card/Table views + detail drawer + status toggle), `Inquiries` (2-pane negotiation inbox with `InquiryThread`, official offer cards, counter-offer modal, and quick reply chips), and `Sales` (completed trades ledger and PDF waybill export).
+  - `/organization/compliance` — REMA Environmental Compliance Center: `Overview` with radial `ScoreGauge` (87/100, Band Good) and 4-factor scoring breakdown, `Obligations` tracker with legal references and evidence attachment dialog, `Reports` with print-ready (`window.print()`) `ReportPreview` document view and mock REMA API submission, and `Automation` settings.
+  - `/organization/settings` — 7-section settings center: Organization Profile, Locations & Smart Bins (request container modal), Team Management (roles: admin, manager, viewer), Public Marketplace Profile, Sustainability Targets, Municipal Collection (Gasabo District payer link & collection schedule), and Preferences (EN/RW + Dark/Light theme).
+  - `/auth/register` — Split-screen 2-step organization registration with TIN/RDB validation, password strength meter, and compliance acknowledgment.
+- **Inferred Rules (Not Specified in System Architecture)**:
+  - **Compliance Score 4-Pillar Formulation**: `Diversion Rate (35 pts) + Segregation Accuracy (30 pts) + Regulatory Obligations Met (20 pts) + Hazardous Material Manifest Custody (15 pts) = 100 max score`.
+  - **Verification Gate**: While an organization's status is `pending`, banner alerts inform the manager that public marketplace selling and bin requests are queued until municipal clearance.
+  - **Collection-Fee Warning Gate**: When the linked Gasabo District commercial payer is in `overdue` status, an alert banner warns facility management that municipal collection service is subject to hold.
+
+---
+
+## Admin Portal Upgrade Architecture (`v3`)
+
+- **Audit & Mapping**: Full route audit and before/after checklist recorded in `docs/admin-upgrade-audit.md`.
+- **Routes**:
+  - `/auth/login` & `/auth/change-password` — Split topographic sign-in, EN/RW toggle, forgot-password dialog, password strength meter, and first-login guard.
+  - `/admin` — Dashboard with 6 sparkline KPI cards, 6-month User Growth `AreaChart`, Users by Role `DonutChart`, Top Districts `BarList`, Open Alerts feed, and quick-create dialogs.
+  - `/admin/users` — 1,248 seeded accounts across 30 Rwandan districts, URL-synced filters, CSV export, bulk status updates, 480px `UserDetailsDrawer`, District User creation with one-time `CredentialsDialog`.
+  - `/admin/companies` & `/admin/companies/[id]` — 41 waste collection companies, RDB verification workflow, waste-stream chips, type-name deactivation confirmation, 6-month collections `BarChart`, and driver roster.
+  - `/admin/areas` — 214 bin areas across 30 districts with dependent Sector filters, List/Map toggle, inline status switches, and interactive map coordinate picker.
+  - `/admin/bins` — 1,962 smart bins with fill-level bars, bulk area assignment, auto-generated bin code preview, and telemetry detail drawer with 24h fill sparkline.
+  - `/admin/alerts` — Real-time system alerts (7 open + 18 historical) with Acknowledge/Resolve workflows synced live with the sidebar badge and topbar notification bell.
+  - `/admin/settings` — Tabbed system settings (General, Security, Alerts & Thresholds, Roles & Permissions matrix, Maps, Appearance/Dark Mode) + Reset Mock Store utility.
+- **Mock API & Persistence**: Deterministic seeded PRNG (`mulberry32(2025)`) in `lib/mock/seed.ts` + reactive `localStorage` store in `lib/mock/store.ts`, fronted by async `lib/api/*.ts` endpoints annotated with `TODO(backend)` comments.
+- **Assumptions**:
+  - Single-session frontend demo without an active backend; Admin mock mutations persist locally in `localStorage` and can be restored anytime under **System Settings -> Reset mock data**.
+  - Zero-extra-dependency native SVG/React primitives, charts, and Rwanda fallback map are used alongside the existing `package.json` stack (`next`, `react`, `framer-motion`, `lucide-react`, `@react-google-maps/api`).
 
 ---
 

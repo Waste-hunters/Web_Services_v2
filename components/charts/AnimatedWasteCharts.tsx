@@ -19,8 +19,13 @@ function AnimatedKg({
 
   useEffect(() => {
     if (!active) {
-      setDisplay(0);
-      return;
+      let resetActive = true;
+      Promise.resolve().then(() => {
+        if (resetActive) setDisplay(0);
+      });
+      return () => {
+        resetActive = false;
+      };
     }
     const startTime = performance.now();
     const duration = 500;
@@ -450,17 +455,25 @@ export function AnimatedDonutChart({
   const total = segments.reduce((s, seg) => s + seg.value, 0);
   const radius = 40;
   const circumference = 2 * Math.PI * radius;
-  let offset = 0;
+  const slices = segments.reduce<
+    Array<{
+      seg: { label: string; value: number; color: string; unit?: string };
+      dash: number;
+      currentOffset: number;
+    }>
+  >((acc, seg) => {
+    const currentOffset = acc.reduce((sum, item) => sum + item.dash, 0);
+    const pct = total > 0 ? seg.value / total : 0;
+    const dash = pct * circumference;
+    acc.push({ seg, dash, currentOffset });
+    return acc;
+  }, []);
 
   return (
     <div className="flex flex-col sm:flex-row items-center gap-6">
       <div className="relative w-44 h-44 shrink-0">
         <svg viewBox="0 0 100 100" className="-rotate-90 w-full h-full">
-          {segments.map((seg, i) => {
-            const pct = seg.value / total;
-            const dash = pct * circumference;
-            const currentOffset = offset;
-            offset += dash;
+          {slices.map(({ seg, dash, currentOffset }, i) => {
             const isHovered = hovered === i;
             const isDimmed = hovered !== null && !isHovered;
 

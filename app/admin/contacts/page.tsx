@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Sidebar from '@/components/Sidebar';
-import StatsCard from '@/components/StatsCard';
-import { Search, X } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { AdminStatCard } from '@/components/ui/AdminStatCard';
+import { AlertTriangle, CheckCircle2, Clock, Mail, Search, X } from 'lucide-react';
 import { getAllContacts, type Contact } from '@/lib/api';
 
 export default function AdminContactsPage() {
@@ -12,12 +11,12 @@ export default function AdminContactsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterPriority, setFilterPriority] = useState('all');
-  const [page, setPage] = useState(1);
+  const [page] = useState(1);
   const [total, setTotal] = useState(0);
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
 
-  const fetchContacts = async () => {
+  const fetchContacts = useCallback(async () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('wastrica_token');
@@ -37,11 +36,17 @@ export default function AdminContactsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filterStatus, filterPriority, page]);
 
   useEffect(() => {
-    fetchContacts();
-  }, [page, filterStatus, filterPriority]);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void fetchContacts();
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchContacts]);
 
   const filtered = contacts.filter(c => {
     const s = searchTerm.toLowerCase();
@@ -73,21 +78,39 @@ export default function AdminContactsPage() {
   const highPriorityCount = contacts.filter(c => c.priority === 'high' || c.priority === 'urgent').length;
 
   return (
-    <div className="h-screen bg-[#0d2b1e] flex overflow-hidden">
-      <Sidebar role="admin" />
-      <div className="flex-1 p-4 h-full">
-        <div className="bg-gray-50 rounded-2xl h-full overflow-y-auto p-8">
+    <div className="space-y-6">
 
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-gray-900">Contact Messages</h1>
             <p className="text-sm text-gray-500 mt-0.5">Manage and respond to user inquiries</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
-            <StatsCard title="Total Messages" value={loading ? '...' : total.toString()} change="+5" positive={true} />
-            <StatsCard title="Pending" value={loading ? '...' : pendingCount.toString()} change="+3" positive={false} />
-            <StatsCard title="Resolved" value={loading ? '...' : resolvedCount.toString()} change="+2" positive={true} />
-            <StatsCard title="High Priority" value={loading ? '...' : highPriorityCount.toString()} change="+1" positive={false} />
+          <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <AdminStatCard
+              label="Total Messages"
+              value={loading ? '...' : total.toString()}
+              icon={Mail}
+              trendValue="+5"
+              trendPeriod="recent"
+            />
+            <AdminStatCard
+              label="Pending"
+              value={loading ? '...' : pendingCount.toString()}
+              icon={Clock}
+              sublabel="Awaiting reply"
+            />
+            <AdminStatCard
+              label="Resolved"
+              value={loading ? '...' : resolvedCount.toString()}
+              icon={CheckCircle2}
+              sublabel="Completed threads"
+            />
+            <AdminStatCard
+              label="High Priority"
+              value={loading ? '...' : highPriorityCount.toString()}
+              icon={AlertTriangle}
+              sublabel="Urgent follow-up"
+            />
           </div>
 
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 mb-5">
@@ -117,10 +140,10 @@ export default function AdminContactsPage() {
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-100">
+                <thead className="bg-[#01402E] text-white dark:bg-[#013325]">
                   <tr>
                     {['Contact', 'Subject', 'Role', 'Priority', 'Status', 'Date', 'Actions'].map(h => (
-                      <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
+                      <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-white/95 uppercase tracking-wide">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -159,7 +182,7 @@ export default function AdminContactsPage() {
                         {new Date(contact.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-5 py-3.5">
-                        <button onClick={() => { setSelectedContact(contact); setShowDetailModal(true); }} className="text-emerald-600 hover:text-emerald-700 text-sm font-medium">
+                        <button onClick={() => { setSelectedContact(contact); setShowDetailModal(true); }} className="text-[#01402E] hover:text-[#012F22] text-sm font-medium">
                           View
                         </button>
                       </td>
@@ -174,8 +197,6 @@ export default function AdminContactsPage() {
             <ContactDetailModal contact={selectedContact} onClose={() => setShowDetailModal(false)} onUpdate={fetchContacts} />
           )}
 
-        </div>
-      </div>
     </div>
   );
 }

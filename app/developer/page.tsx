@@ -6,9 +6,25 @@ import StatsCard from '@/components/StatsCard';
 import { ConfusionMatrix, AccuracyRings, InferenceSpeedChart } from '@/components/charts/AIModelCharts';
 import { motion, AnimatePresence } from 'framer-motion';
 
+interface DetectionLog {
+  timestamp: string;
+  source?: string;
+  waste_type: string;
+  bin_section: string;
+}
+
+interface DetectionSummary {
+  total_detections?: number;
+  by_type?: {
+    plastic?: number;
+    organic?: number;
+    metal_glass?: number;
+  };
+}
+
 export default function DeveloperDashboard() {
-  const [detections, setDetections] = useState<any[]>([]);
-  const [summary, setSummary] = useState<any>(null);
+  const [detections, setDetections] = useState<DetectionLog[]>([]);
+  const [summary, setSummary] = useState<DetectionSummary | null>(null);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -88,16 +104,16 @@ export default function DeveloperDashboard() {
             {/* Top Metrics Row */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                <StatsCard title="Total Detections" value={summary?.total_detections || 0} change="Live" positive={true} variant="dark" />
+                <StatsCard title="Total Detections" value={String(summary?.total_detections ?? 0)} change="Live" positive={true} variant="dark" />
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-                <StatsCard title="Plastics" value={summary?.by_type?.plastic || 0} change="Live" positive={true} variant="dark" />
+                <StatsCard title="Plastics" value={String(summary?.by_type?.plastic ?? 0)} change="Live" positive={true} variant="dark" />
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-                <StatsCard title="Organics" value={summary?.by_type?.organic || 0} change="Live" positive={true} variant="dark" />
+                <StatsCard title="Organics" value={String(summary?.by_type?.organic ?? 0)} change="Live" positive={true} variant="dark" />
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-                <StatsCard title="Metal & Glass" value={summary?.by_type?.metal_glass || 0} change="Live" positive={true} variant="dark" />
+                <StatsCard title="Metal & Glass" value={String(summary?.by_type?.metal_glass ?? 0)} change="Live" positive={true} variant="dark" />
               </motion.div>
             </div>
 

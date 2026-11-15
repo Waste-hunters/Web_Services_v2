@@ -160,8 +160,8 @@ export function AccuracyRings() {
 }
 
 export function InferenceSpeedChart() {
-  // Mock realtime data points
-  const points = Array.from({ length: 40 }, () => Math.floor(Math.random() * 15) + 35); // 35-50ms
+  // Deterministic mock latency points (35-49ms)
+  const points = Array.from({ length: 40 }, (_, i) => ((i * 7 + 5) % 15) + 35);
 
   return (
     <div className="w-full h-full p-4 flex flex-col">

@@ -54,7 +54,7 @@ export default function ContactPage() {
                 >
                   <div className="mb-6">
                     <span className="text-[#113222] text-xs font-bold uppercase tracking-wider">
-                      WE'RE HERE TO HELP YOU
+                      WE&apos;RE HERE TO HELP YOU
                     </span>
                   </div>
 
@@ -138,7 +138,7 @@ export default function ContactPage() {
                       animate={{ opacity: 1, y: 0 }}
                     >
                       <p className="text-[#113222] font-semibold text-sm">
-                        ✓ Message sent successfully! We'll get back to you soon.
+                        ✓ Message sent successfully! We&apos;ll get back to you soon.
                       </p>
                     </motion.div>
                   )}

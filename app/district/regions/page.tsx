@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Sidebar from '@/components/Sidebar';
 import StatsCard from '@/components/StatsCard';
 import { Search, X, Plus, MapPin } from 'lucide-react';
@@ -14,7 +14,7 @@ export default function RegionsPage() {
   const [selectedSector, setSelectedSector] = useState<Sector | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
 
-  const fetchSectors = async () => {
+  const fetchSectors = useCallback(async () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('wastrica_token');
@@ -27,11 +27,17 @@ export default function RegionsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchSectors();
-  }, []);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void fetchSectors();
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchSectors]);
 
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this sector?')) return;

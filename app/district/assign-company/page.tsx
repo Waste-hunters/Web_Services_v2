@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Sidebar from '@/components/Sidebar';
 import { Search, X, Calendar, AlertCircle } from 'lucide-react';
 import { getAllSectors, getAvailableCompanies, assignCompanyToSector, type Sector, type Company } from '@/lib/api';
@@ -13,11 +13,7 @@ export default function AssignCompanyPage() {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
-    fetchSectors();
-  }, []);
-
-  const fetchSectors = async () => {
+  const fetchSectors = useCallback(async () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('wastrica_token');
@@ -30,7 +26,17 @@ export default function AssignCompanyPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void fetchSectors();
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchSectors]);
 
   const handleSelectSector = async (sector: Sector) => {
     setSelectedSector(sector);

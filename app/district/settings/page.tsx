@@ -1,84 +1,187 @@
 'use client';
 
-import { useState } from 'react';
-import Sidebar from '@/components/Sidebar';
-import { User, Lock, Save } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Save } from 'lucide-react';
+import { AdminPageHeader } from '@/components/layout/AdminPageHeader';
+import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useMockQuery } from '@/providers/QueryProvider';
+import { getDistrictSettings, updateDistrictSettings } from '@/lib/api/district/settings';
+import { useToast } from '@/providers/ToastProvider';
+import type { DistrictSettings } from '@/types/district';
 
-export default function DistrictSettings() {
-  const [profile, setProfile] = useState({ name: 'Sector Admin', email: 'district@wastrica.io', phone: '+250 788 598 775', sector: 'Kimironko' });
-  const [password, setPassword] = useState({ current: '', new: '', confirm: '' });
+export default function DistrictSettingsPage() {
+  const toast = useToast();
+  const { data, isLoading: loading, refetch } = useMockQuery(['district', 'settings'], getDistrictSettings);
+  const [form, setForm] = useState<DistrictSettings | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const handleProfileSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (data) setForm(data);
+  }, [data]);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert('Profile saved successfully!');
+    if (!form) return;
+    setSaving(true);
+    try {
+      await updateDistrictSettings(form);
+      toast.success('Settings saved', 'Gasabo District fee & enforcement rules updated.');
+      refetch();
+    } catch (err) {
+      toast.error('Save failed', err instanceof Error ? err.message : 'Unable to save settings.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handlePasswordSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password.new !== password.confirm) return alert('Passwords do not match');
-    alert('Password updated successfully!');
-  };
+  if (loading || !form) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-12 w-64" />
+        <Skeleton className="h-80 w-full" />
+      </div>
+    );
+  }
 
   return (
-    <div className="h-screen bg-[#0d2b1e] flex overflow-hidden">
-      <Sidebar role="district" />
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="District Settings"
+        description="Configure monthly waste tariffs, grace periods, and collection enforcement rules for Gasabo District."
+      />
 
-      <div className="flex-1 p-4 h-full">
-        <div className="bg-gray-50 rounded-2xl h-full overflow-y-auto p-8">
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-            <p className="text-sm text-gray-500 mt-0.5">Manage your sector account and security preferences</p>
-          </div>
-
-          <div className="max-w-2xl grid gap-6">
-            <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2"><User className="w-5 h-5" /> Profile Settings</h2>
-              <form onSubmit={handleProfileSave} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                  <input type="text" value={profile.name} onChange={e => setProfile({...profile, name: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                  <input type="email" value={profile.email} onChange={e => setProfile({...profile, email: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
-                  <input type="text" value={profile.phone} onChange={e => setProfile({...profile, phone: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Sector</label>
-                  <input type="text" value={profile.sector} onChange={e => setProfile({...profile, sector: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" />
-                </div>
-                <button type="submit" className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition">
-                  <Save className="w-4 h-4" /> Save Profile
-                </button>
-              </form>
+      <form onSubmit={handleSave} className="space-y-6 max-w-3xl">
+        <div className="rounded-xl border border-[#E6ECE9] bg-white p-6 space-y-4 shadow-[0_1px_2px_rgba(16,42,34,0.03)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+          <h2 className="font-[family-name:var(--font-outfit)] text-[15px] font-bold text-[#102A22] dark:text-[#E8F1ED]">
+            Officer & District Profile
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[#102A22] dark:text-[#E8F1ED]">District Name</label>
+              <input
+                type="text"
+                value={form.sectorName}
+                onChange={(e) => setForm({ ...form, sectorName: e.target.value })}
+                className="w-full rounded-md border border-[#E6ECE9] bg-[#F7F9F8] px-3 py-2 text-sm text-[#102A22] focus:border-[#01402E] focus:bg-white focus:outline-none dark:border-[#1E3A2F] dark:bg-[#081510] dark:text-[#E8F1ED]"
+              />
             </div>
-
-            <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2"><Lock className="w-5 h-5" /> Security</h2>
-              <form onSubmit={handlePasswordSave} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
-                  <input type="password" value={password.current} onChange={e => setPassword({...password, current: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
-                  <input type="password" value={password.new} onChange={e => setPassword({...password, new: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
-                  <input type="password" value={password.confirm} onChange={e => setPassword({...password, confirm: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white" />
-                </div>
-                <button type="submit" className="flex items-center gap-2 px-4 py-2 bg-[#0d2b1e] text-white rounded-lg text-sm font-medium hover:bg-[#1a3d2b] transition">
-                  <Save className="w-4 h-4" /> Update Password
-                </button>
-              </form>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[#102A22] dark:text-[#E8F1ED]">Officer Name</label>
+              <input
+                type="text"
+                value={form.officerName}
+                onChange={(e) => setForm({ ...form, officerName: e.target.value })}
+                className="w-full rounded-md border border-[#E6ECE9] bg-[#F7F9F8] px-3 py-2 text-sm text-[#102A22] focus:border-[#01402E] focus:bg-white focus:outline-none dark:border-[#1E3A2F] dark:bg-[#081510] dark:text-[#E8F1ED]"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[#102A22] dark:text-[#E8F1ED]">Email</label>
+              <input
+                type="email"
+                value={form.officerEmail}
+                onChange={(e) => setForm({ ...form, officerEmail: e.target.value })}
+                className="w-full rounded-md border border-[#E6ECE9] bg-[#F7F9F8] px-3 py-2 text-sm text-[#102A22] focus:border-[#01402E] focus:bg-white focus:outline-none dark:border-[#1E3A2F] dark:bg-[#081510] dark:text-[#E8F1ED]"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[#102A22] dark:text-[#E8F1ED]">Phone</label>
+              <input
+                type="text"
+                value={form.officerPhone}
+                onChange={(e) => setForm({ ...form, officerPhone: e.target.value })}
+                className="w-full rounded-md border border-[#E6ECE9] bg-[#F7F9F8] px-3 py-2 text-sm text-[#102A22] focus:border-[#01402E] focus:bg-white focus:outline-none dark:border-[#1E3A2F] dark:bg-[#081510] dark:text-[#E8F1ED]"
+              />
             </div>
           </div>
         </div>
-      </div>
+
+        <div className="rounded-xl border border-[#E6ECE9] bg-white p-6 space-y-4 shadow-[0_1px_2px_rgba(16,42,34,0.03)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+          <h2 className="font-[family-name:var(--font-outfit)] text-[15px] font-bold text-[#102A22] dark:text-[#E8F1ED]">
+            Tariff & Enforcement Rules
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[#102A22] dark:text-[#E8F1ED]">
+                Residential Fee (RWF)
+              </label>
+              <input
+                type="number"
+                min={1000}
+                step={500}
+                value={form.residentialFeeRwf}
+                onChange={(e) => setForm({ ...form, residentialFeeRwf: Number(e.target.value) })}
+                className="w-full rounded-md border border-[#E6ECE9] bg-[#F7F9F8] px-3 py-2 text-sm tabular-nums text-[#102A22] focus:border-[#01402E] focus:bg-white focus:outline-none dark:border-[#1E3A2F] dark:bg-[#081510] dark:text-[#E8F1ED]"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[#102A22] dark:text-[#E8F1ED]">
+                Business Baseline (RWF)
+              </label>
+              <input
+                type="number"
+                min={5000}
+                step={1000}
+                value={form.businessFeeRwf}
+                onChange={(e) => setForm({ ...form, businessFeeRwf: Number(e.target.value) })}
+                className="w-full rounded-md border border-[#E6ECE9] bg-[#F7F9F8] px-3 py-2 text-sm tabular-nums text-[#102A22] focus:border-[#01402E] focus:bg-white focus:outline-none dark:border-[#1E3A2F] dark:bg-[#081510] dark:text-[#E8F1ED]"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[#102A22] dark:text-[#E8F1ED]">
+                Grace Period (Days)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={45}
+                value={form.gracePeriodDays}
+                onChange={(e) => setForm({ ...form, gracePeriodDays: Number(e.target.value) })}
+                className="w-full rounded-md border border-[#E6ECE9] bg-[#F7F9F8] px-3 py-2 text-sm tabular-nums text-[#102A22] focus:border-[#01402E] focus:bg-white focus:outline-none dark:border-[#1E3A2F] dark:bg-[#081510] dark:text-[#E8F1ED]"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <label className="flex items-center gap-3 text-sm font-medium text-[#102A22] cursor-pointer dark:text-[#E8F1ED]">
+              <Checkbox
+                checked={form.autoHoldOverdue}
+                ariaLabel="Automatically apply pickup hold when overdue exceeds grace period"
+                onCheckedChange={(checked) => setForm({ ...form, autoHoldOverdue: checked })}
+              />
+              <span>Automatically apply pickup hold when overdue exceeds grace period</span>
+            </label>
+
+            <label className="flex items-center gap-3 text-sm font-medium text-[#102A22] cursor-pointer dark:text-[#E8F1ED]">
+              <Checkbox
+                checked={form.requirePaymentBeforePickup}
+                ariaLabel="Require payment verification before marking collections completed"
+                onCheckedChange={(checked) =>
+                  setForm({ ...form, requirePaymentBeforePickup: checked })
+                }
+              />
+              <span>Require payment verification before marking collections completed</span>
+            </label>
+
+            <label className="flex items-center gap-3 text-sm font-medium text-[#102A22] cursor-pointer dark:text-[#E8F1ED]">
+              <Checkbox
+                checked={form.smsRemindersEnabled}
+                ariaLabel="Enable automated monthly SMS payment reminders"
+                onCheckedChange={(checked) => setForm({ ...form, smsRemindersEnabled: checked })}
+              />
+              <span>Enable automated monthly SMS reminders (day {form.reminderDayOfMonth} of month)</span>
+            </label>
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <Button type="submit" loading={saving}>
+            <Save className="h-4 w-4" />
+            Save settings
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

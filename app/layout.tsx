@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Outfit } from "next/font/google";
 import "./globals.css";
+import { AdminProviders } from "@/providers/AdminProviders";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
     icon: "/logo_main.png",
   },
   openGraph: {
-    title: "Wastrica  Waste Intelligence Platform",
+    title: "Wastrica Waste Intelligence Platform",
     description: "Know your waste, grow your value.",
     siteName: "Wastrica",
   },
@@ -38,9 +40,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${outfit.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="h-full">{children}</body>
+      <body className={`${outfit.className} h-full bg-[var(--background)] font-sans text-[var(--foreground)]`}>
+        <AdminProviders>{children}</AdminProviders>
+      </body>
     </html>
   );
 }

@@ -17,8 +17,27 @@ interface SectorWasteTableProps {
   loading?: boolean;
 }
 
+type SortColumn = 'fillLevel' | 'weight' | 'bins';
+
+function SortIcon({
+  col,
+  sortBy,
+  sortDir,
+}: {
+  col: SortColumn;
+  sortBy: SortColumn;
+  sortDir: 'asc' | 'desc';
+}) {
+  if (sortBy !== col) return <ChevronDown className="w-3 h-3 text-gray-300" />;
+  return sortDir === 'desc' ? (
+    <ChevronDown className="w-3 h-3 text-emerald-600" />
+  ) : (
+    <ChevronUp className="w-3 h-3 text-emerald-600" />
+  );
+}
+
 export default function SectorWasteTable({ sectors, loading }: SectorWasteTableProps) {
-  const [sortBy, setSortBy] = useState<'fillLevel' | 'weight' | 'bins'>('fillLevel');
+  const [sortBy, setSortBy] = useState<SortColumn>('fillLevel');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [selectedSector, setSelectedSector] = useState<string | null>(null);
@@ -45,13 +64,6 @@ export default function SectorWasteTable({ sectors, loading }: SectorWasteTableP
       setSortBy(col);
       setSortDir('desc');
     }
-  };
-
-  const SortIcon = ({ col }: { col: typeof sortBy }) => {
-    if (sortBy !== col) return <ChevronDown className="w-3 h-3 text-gray-300" />;
-    return sortDir === 'desc'
-      ? <ChevronDown className="w-3 h-3 text-emerald-600" />
-      : <ChevronUp className="w-3 h-3 text-emerald-600" />;
   };
 
   const fillBg = (level: number) => {
@@ -103,19 +115,19 @@ export default function SectorWasteTable({ sectors, loading }: SectorWasteTableP
                   className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:text-gray-700"
                   onClick={() => toggleSort('fillLevel')}
                 >
-                  <div className="flex items-center gap-1">Fill Level <SortIcon col="fillLevel" /></div>
+                  <div className="flex items-center gap-1">Fill Level <SortIcon col="fillLevel" sortBy={sortBy} sortDir={sortDir} /></div>
                 </th>
                 <th
                   className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:text-gray-700"
                   onClick={() => toggleSort('bins')}
                 >
-                  <div className="flex items-center gap-1">Bins <SortIcon col="bins" /></div>
+                  <div className="flex items-center gap-1">Bins <SortIcon col="bins" sortBy={sortBy} sortDir={sortDir} /></div>
                 </th>
                 <th
                   className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer hover:text-gray-700"
                   onClick={() => toggleSort('weight')}
                 >
-                  <div className="flex items-center gap-1">Est. Weight <SortIcon col="weight" /></div>
+                  <div className="flex items-center gap-1">Est. Weight <SortIcon col="weight" sortBy={sortBy} sortDir={sortDir} /></div>
                 </th>
                 <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
                 <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Action</th>

@@ -1,31 +1,64 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #111827;
   --wastrica-deep: #0d2b1e;
   --wastrica-primary: #166534;
   --wastrica-light: #dcfce7;
+
+  /* Admin portal design tokens */
+  --admin-bg: #F7F9F8;
+  --admin-surface: #FFFFFF;
+  --admin-surface-2: #F0F5F2;
+  --admin-border: #E6ECE9;
+  --admin-text: #102A22;
+  --admin-text-muted: #5F6F68;
+  --admin-text-subtle: #7D9188;
+  --admin-primary: #01402E;
+  --admin-primary-hover: #012F22;
+  --admin-primary-soft: #E6F0EC;
+  --admin-danger: #DC2626;
+  --admin-warning: #D97706;
+  --admin-info: #0284C7;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #081510;
+  --foreground: #E8F1ED;
+  --admin-bg: #081510;
+  --admin-surface: #0D211A;
+  --admin-surface-2: #122B22;
+  --admin-border: #1E3A2F;
+  --admin-text: #E8F1ED;
+  --admin-text-muted: #9CB2A8;
+  --admin-text-subtle: #748E82;
+  --admin-primary: #10B981;
+  --admin-primary-hover: #059669;
+  --admin-primary-soft: rgba(16, 185, 129, 0.14);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-outfit), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-outfit), system-ui, -apple-system, sans-serif;
 }
 
-/* Force all form elements to use dark text — fixes invisible text on inputs/dropdowns */
+/* Force light-mode form elements to use dark text — fixes invisible text on inputs/dropdowns */
 input,
 select,
 textarea {
-  color: #111827 !important;
+  color: #111827;
 }
 
 option {
@@ -33,17 +66,50 @@ option {
   background: #ffffff;
 }
 
-/* Fix date/time picker text visibility */
 input[type="date"],
 input[type="time"],
 input[type="datetime-local"] {
-  color: #111827 !important;
+  color: #111827;
 }
 
-/* Ensure select dropdowns never inherit white text */
 select option {
   color: #111827;
   background-color: #ffffff;
+}
+
+.dark input,
+.dark select,
+.dark textarea,
+.dark input[type="date"],
+.dark input[type="time"],
+.dark input[type="datetime-local"] {
+  color: #E8F1ED;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #748E82;
+}
+
+.dark option,
+.dark select option {
+  color: #E8F1ED;
+  background-color: #0D211A;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Smooth scroll behavior */
@@ -98,4 +164,63 @@ html {
 /* Page transition */
 .page-transition {
   animation: fadeIn 0.5s ease-out;
+}
+
+/* Modern sleek scrollbars without chunky arrows or white tracks */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 42, 34, 0.2) transparent;
+}
+
+.dark * {
+  scrollbar-color: rgba(16, 185, 129, 0.25) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 42, 34, 0.18);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.22);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 42, 34, 0.35);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.4);
+}
+
+/* Completely remove native Windows/browser scrollbar up/down arrow buttons */
+*::-webkit-scrollbar-button,
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+
+/* Remove number input spinners in all browsers */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield !important;
 }

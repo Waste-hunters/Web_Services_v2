@@ -6,10 +6,11 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Trash2, Users, Map,
-  Building2, BarChart2,
+  BarChart2,
   Settings, LogOut, Store, MessageSquare,
   Wallet, Bell, Recycle, FileCheck,
 } from 'lucide-react';
+import { AdminSidebar } from '@/components/layout/AdminSidebar';
 
 interface SidebarProps {
   role: 'company' | 'district' | 'admin' | 'buyer' | 'organization' | 'developer';
@@ -21,15 +22,30 @@ export default function Sidebar({ role }: SidebarProps) {
   const [orgEmail, setOrgEmail] = useState('');
 
   useEffect(() => {
-    if (role === 'organization') {
+    if (role !== 'organization') return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
       try {
         const profile = JSON.parse(localStorage.getItem('wastrica_org_profile') || '{}');
         setOrgEmail(profile.email || 'hotel@wastrica.io');
       } catch {
         setOrgEmail('hotel@wastrica.io');
       }
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [role]);
+
+  if (role === 'admin') {
+    return (
+      <AdminSidebar
+        mobileOpen={false}
+        onCloseMobile={() => {}}
+      />
+    );
+  }
 
   const companyMenuItems = [
     { name: 'Dashboard',   icon: LayoutDashboard, href: '/company' },
@@ -54,14 +70,6 @@ export default function Sidebar({ role }: SidebarProps) {
     { name: 'Compliance',  icon: FileCheck,       href: '/organization/compliance' },
   ];
 
-  const adminMenuItems = [
-    { name: 'Dashboard',  icon: LayoutDashboard, href: '/admin' },
-    { name: 'Manage Users', icon: Users,         href: '/admin/users' },
-    { name: 'Manage Areas', icon: Map,           href: '/admin/areas' },
-    { name: 'Manage Bins',  icon: Building2,     href: '/admin/bins' },
-    { name: 'System Settings', icon: Settings,   href: '/admin/settings' },
-  ];
-
   const buyerMenuItems = [
     { name: 'Dashboard',       icon: LayoutDashboard, href: '/buyer' },
     { name: 'Browse Sellers',  icon: Store,           href: '/buyer/companies' },
@@ -83,17 +91,15 @@ export default function Sidebar({ role }: SidebarProps) {
   ];
 
   const menuItems =
-    role === 'admin'
-      ? adminMenuItems
-      : role === 'company'
-        ? companyMenuItems
-        : role === 'buyer'
-          ? buyerMenuItems
-          : role === 'organization'
-            ? organizationMenuItems
-            : role === 'developer'
-              ? developerMenuItems
-              : sectorMenuItems;
+    role === 'company'
+      ? companyMenuItems
+      : role === 'buyer'
+        ? buyerMenuItems
+        : role === 'organization'
+          ? organizationMenuItems
+          : role === 'developer'
+            ? developerMenuItems
+            : sectorMenuItems;
 
   const handleLogout = () => {
     localStorage.removeItem('wastrica_token');
@@ -102,43 +108,37 @@ export default function Sidebar({ role }: SidebarProps) {
   };
 
   const roleLabel =
-    role === 'admin'
-      ? 'System Admin'
-      : role === 'company'
-        ? 'Waste Company'
-        : role === 'buyer'
-          ? 'Waste Buyer'
-          : role === 'organization'
-            ? 'Organization'
-            : role === 'developer'
-              ? 'AI Developer'
-              : 'Sector Admin';
+    role === 'company'
+      ? 'Waste Company'
+      : role === 'buyer'
+        ? 'Waste Buyer'
+        : role === 'organization'
+          ? 'Organization'
+          : role === 'developer'
+            ? 'AI Developer'
+            : 'Sector Admin';
 
   const roleEmail =
-    role === 'admin'
-      ? 'admin@wastrica.io'
-      : role === 'company'
-        ? 'company@wastrica.io'
-        : role === 'buyer'
-          ? 'buyer@wastrica.io'
-          : role === 'organization'
-            ? orgEmail || 'hotel@wastrica.io'
-            : role === 'developer'
-              ? 'dev@wastrica.io'
-              : 'district@wastrica.io';
+    role === 'company'
+      ? 'company@wastrica.io'
+      : role === 'buyer'
+        ? 'buyer@wastrica.io'
+        : role === 'organization'
+          ? orgEmail || 'hotel@wastrica.io'
+          : role === 'developer'
+            ? 'dev@wastrica.io'
+            : 'district@wastrica.io';
 
   const roleInitials =
-    role === 'admin'
-      ? 'AD'
-      : role === 'company'
-        ? 'WC'
-        : role === 'buyer'
-          ? 'WB'
-          : role === 'organization'
-            ? 'OR'
-            : role === 'developer'
-              ? 'DEV'
-              : 'SA';
+    role === 'company'
+      ? 'WC'
+      : role === 'buyer'
+        ? 'WB'
+        : role === 'organization'
+          ? 'OR'
+          : role === 'developer'
+            ? 'DEV'
+            : 'SA';
 
   const portalLabel =
     role === 'district'
@@ -178,7 +178,7 @@ export default function Sidebar({ role }: SidebarProps) {
 
   return (
     <>
-      <div className="fixed top-0 left-0 h-screen w-56 bg-gradient-to-b from-[#061c12] via-[#092418] to-[#0d2b1e] border-r border-white/5 flex flex-col z-40 shadow-2xl">
+      <div className="fixed top-0 left-0 h-screen w-56 bg-gradient-to-b from-[#01402E] via-[#013627] to-[#01291D] border-r border-white/5 flex flex-col z-40 shadow-2xl">
         <div className="flex items-center gap-3 px-5 py-5 border-b border-white/5">
           <Image src="/logo-white.png" alt="Wastrica" width={40} height={40} className="shrink-0 drop-shadow-md" />
           <div>
