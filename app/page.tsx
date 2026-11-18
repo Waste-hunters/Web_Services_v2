@@ -1098,75 +1098,92 @@ export default function HomePage() {
           </section>
 
           {/* ================================================================
-              3. FOUR-STAGE CLOSED-LOOP PROCESS (Vaynex Stepped Workflow Grid)
+              4. FOUR-STAGE CLOSED-LOOP PROCESS (2-Column Contained Card + 01–04 Horizontal List)
              ================================================================ */}
           <section className="py-24 bg-[#F6F8F7] border-t border-[#E4EDE8]">
-            <div className="mx-auto max-w-[1360px] px-6">
-              <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
-                <div>
-                  <span className="inline-block px-4 py-1.5 bg-[#113222]/10 text-[#113222] text-xs font-bold uppercase tracking-wider rounded-full border border-[#113222]/15 mb-4">
-                    Closed-Loop Workflow
-                  </span>
-                  <h2 className="text-[36px] md:text-[46px] font-black leading-[1.08] text-[#102A22] tracking-tight">
-                    Four stages from disposal to value
-                  </h2>
+            <div className="mx-auto max-w-[1160px] px-6">
+              <motion.div
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.55 }}
+                className="relative overflow-hidden rounded-[34px] border border-[#D4E3DC] bg-[radial-gradient(60%_70%_at_18%_25%,rgba(19,74,60,0.08)_0%,rgba(244,249,246,0.6)_48%,#FFFFFF_100%)] p-8 sm:p-12 lg:p-16 shadow-[0_24px_65px_-20px_rgba(19,74,60,0.1)]"
+              >
+                <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10 items-start">
+                  {/* Left Column: Glowing Medallion + Pill + Bold 2-Line Heading + Subtext */}
+                  <div className="lg:col-span-5 flex flex-col items-start">
+                    {/* Glowing Circular Medallion */}
+                    <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-[#134A3C]/20 bg-[radial-gradient(circle_at_center,rgba(19,74,60,0.18)_0%,rgba(19,74,60,0.04)_65%,transparent_100%)] shadow-[0_0_40px_rgba(19,74,60,0.12)]">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#134A3C] text-white shadow-sm">
+                        <Recycle className="h-6 w-6" />
+                      </div>
+                    </div>
+
+                    {/* Small Pill Badge */}
+                    <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#D4E3DC] bg-white px-3.5 py-1 text-[11.5px] font-semibold text-[#134A3C] shadow-2xs">
+                      <span className="h-2 w-2 rounded-xs bg-[#134A3C]" />
+                      <span>Closed-Loop Process</span>
+                    </div>
+
+                    {/* 2-Line Heading */}
+                    <h2 className="mt-5 text-[36px] sm:text-[44px] font-bold leading-[1.08] tracking-[-0.03em] text-[#0C221B]">
+                      Your waste,
+                      <br />
+                      tracked end to end.
+                    </h2>
+
+                    {/* Supporting Copy */}
+                    <p className="mt-4 max-w-[360px] text-[14.5px] leading-[1.65] text-[#4E635B]">
+                      We built Wastrica as a closed-loop operating system, not a manual logbook.
+                      Every kilogram is classified, routed, traded, and reported automatically.
+                    </p>
+                  </div>
+
+                  {/* Right Column: 01–04 Horizontal Divider Rows with Right Circular Icon */}
+                  <div className="lg:col-span-7 border-t border-[#DCE8E2]">
+                    {CLOSED_LOOP_STAGES.map((item, idx) => (
+                      <motion.div
+                        key={item.step}
+                        initial={{ opacity: 0, y: 14 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: idx * 0.07 }}
+                        className="group flex items-start justify-between gap-6 border-b border-[#DCE8E2] py-7 transition-colors hover:bg-[#F3F8F5]/60 px-2 rounded-xl"
+                      >
+                        <div className="flex items-start gap-6 sm:gap-9">
+                          {/* Step Number */}
+                          <span className="mt-1 text-[13px] font-bold tracking-wider text-[#134A3C] tabular-nums">
+                            {item.step}
+                          </span>
+
+                          {/* Title & Description */}
+                          <div className="max-w-[430px]">
+                            <h3 className="text-[18px] sm:text-[19px] font-bold tracking-[-0.015em] text-[#0C221B] group-hover:text-[#134A3C] transition-colors">
+                              {item.title}
+                            </h3>
+                            <p className="mt-1.5 text-[13.5px] leading-[1.65] text-[#4E635B]">
+                              {item.description}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Right Circular Outlined Icon */}
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#CFDFD8] bg-white text-[#134A3C] shadow-2xs transition-all group-hover:border-[#134A3C] group-hover:bg-[#134A3C] group-hover:text-white">
+                          {idx === 0 ? (
+                            <Cpu className="h-4 w-4" />
+                          ) : idx === 1 ? (
+                            <Layers className="h-4 w-4" />
+                          ) : idx === 2 ? (
+                            <Recycle className="h-4 w-4" />
+                          ) : (
+                            <FileCheck2 className="h-4 w-4" />
+                          )}
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
                 </div>
-                <p className="text-[#5F6F68] text-[15.5px] max-w-md leading-relaxed">
-                  Every item placed in a Wastrica Smart Bin triggers an automated chain of
-                  classification, logistics, trading, and statutory reporting.
-                </p>
-              </div>
-
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                {CLOSED_LOOP_STAGES.map((item, idx) => (
-                  <motion.div
-                    key={item.step}
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: idx * 0.08 }}
-                    whileHover={{ y: -4 }}
-                    className="group flex flex-col justify-between rounded-3xl border border-[#E4EDE8] bg-[#FAFBF9] p-6 transition-all hover:border-[#113222]/40 hover:bg-white hover:shadow-xl"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-5">
-                        <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#113222] text-[15px] font-black text-white">
-                          {item.step}
-                        </span>
-                        <span className="rounded-full border border-[#DCE7E1] bg-white px-3 py-1 text-[11px] font-bold text-[#0E7A4F]">
-                          {item.tag}
-                        </span>
-                      </div>
-
-                      <div className="my-4 flex h-[130px] items-center justify-center rounded-2xl border border-[#EBF1EE] bg-white p-3">
-                        <Image
-                          src={item.image}
-                          alt={item.title}
-                          width={140}
-                          height={110}
-                          className="h-[100px] w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-
-                      <h3 className="text-[19px] font-black text-[#102A22] mb-2 leading-snug">
-                        {item.title}
-                      </h3>
-                      <p className="text-[13.5px] text-[#5F6F68] leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 border-t border-[#E6ECE9] pt-4 flex items-baseline justify-between">
-                      <span className="text-[20px] font-black text-[#113222] tabular-nums">
-                        {item.metric}
-                      </span>
-                      <span className="text-[11.5px] font-semibold text-[#7D9188]">
-                        {item.metricLabel}
-                      </span>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+              </motion.div>
             </div>
           </section>
 

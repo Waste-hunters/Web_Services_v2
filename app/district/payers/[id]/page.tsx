@@ -227,13 +227,6 @@ export default function DistrictPayerDetailPage({
           </p>
         </div>
       </div>
-        <div>
-          <p className="text-xs text-slate-500">Remaining Balance</p>
-          <p className="mt-1 font-[family-name:var(--font-outfit)] text-xl font-semibold tabular-nums text-slate-900">
-            {formatRwf(payer.balanceRwf)}
-          </p>
-        </div>
-      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <DataTable
