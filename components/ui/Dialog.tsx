@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { IconButton } from './IconButton';
@@ -77,14 +78,20 @@ export function Dialog({
   if (!open) return null;
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.16 }}
       className="fixed inset-0 z-[80] flex items-center justify-center bg-[#06140F]/50 p-4 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) attemptClose();
       }}
     >
-      <div
+      <motion.div
         ref={panelRef}
+        initial={{ opacity: 0, scale: 0.96, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 30 }}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -143,8 +150,8 @@ export function Dialog({
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

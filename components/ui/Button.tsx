@@ -57,7 +57,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={isDisabled}
         className={cn(
-          'inline-flex items-center justify-center font-medium transition-colors whitespace-nowrap',
+          'inline-flex items-center justify-center font-medium transition-all duration-150 whitespace-nowrap active:scale-[0.97] hover:-translate-y-[0.5px]',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01402E]/50 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-[#081510]',
           'disabled:pointer-events-none disabled:opacity-50',
           VARIANT_CLASSES[variant],

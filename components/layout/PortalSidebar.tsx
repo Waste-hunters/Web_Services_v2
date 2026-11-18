@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { ChevronsUpDown, HelpCircle, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Avatar } from '@/components/ui/Avatar';
@@ -134,22 +135,29 @@ export function PortalSidebar({
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70',
                 collapsed ? 'justify-center px-0' : 'gap-3 px-3.5',
                 active
-                  ? 'border-white/25 bg-white/15 font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md'
-                  : 'border-transparent font-medium text-white/75 hover:bg-white/[0.08] hover:text-white'
+                  ? 'border-transparent font-semibold text-white'
+                  : 'border-transparent font-medium text-white/75 hover:bg-white/[0.08] hover:text-white hover:translate-x-0.5'
               )}
             >
+              {active && (
+                <motion.span
+                  layoutId={`sidebar-active-${rolePill || 'portal'}`}
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 -z-0 rounded-md border border-white/25 bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md"
+                />
+              )}
               <Icon
                 className={cn(
-                  'h-[17px] w-[17px] shrink-0 transition-colors',
+                  'relative z-10 h-[17px] w-[17px] shrink-0 transition-transform duration-200 group-hover:scale-110',
                   active ? 'text-white' : 'text-white/60 group-hover:text-white'
                 )}
                 aria-hidden="true"
               />
-              {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+              {!collapsed && <span className="relative z-10 flex-1 truncate">{item.label}</span>}
               {!collapsed && typeof item.badge === 'number' && item.badge > 0 && (
                 <span
                   className={cn(
-                    'tabular-nums inline-flex h-5 min-w-5 items-center justify-center rounded px-1.5 text-[11px] font-semibold',
+                    'relative z-10 tabular-nums inline-flex h-5 min-w-5 items-center justify-center rounded px-1.5 text-[11px] font-semibold',
                     active ? 'bg-white/25 text-white' : 'bg-white/15 text-white/90'
                   )}
                 >
@@ -159,7 +167,7 @@ export function PortalSidebar({
               {collapsed && typeof item.badge === 'number' && item.badge > 0 && (
                 <span
                   className={cn(
-                    'absolute right-2.5 top-2 h-2 w-2 rounded-full',
+                    'absolute right-2.5 top-2 z-10 h-2 w-2 rounded-full',
                     active ? 'bg-white' : 'bg-[#6EE7B7]'
                   )}
                 />

@@ -33,7 +33,9 @@ function readStoredSession(): AdminSession | null {
         (parsed.role === 'admin' ||
           parsed.role === 'company' ||
           parsed.role === 'district' ||
-          parsed.role === 'organization') &&
+          parsed.role === 'organization' ||
+          parsed.role === 'buyer' ||
+          parsed.role === 'developer') &&
         parsed.email
       ) {
         return parsed;
@@ -86,6 +88,17 @@ function readStoredSession(): AdminSession | null {
         role: 'company',
         companyId: 'comp-002',
         companyName: 'Kigali Green Collect Ltd',
+        mustChangePassword: false,
+        rememberMe: true,
+        signedInAt: new Date().toISOString(),
+      };
+    }
+    if (legacyRole === 'developer' && legacyToken) {
+      return {
+        userId: 'usr-dev-001',
+        name: 'Didier Habimana',
+        email: 'developer@wastrica.rw',
+        role: 'developer',
         mustChangePassword: false,
         rememberMe: true,
         signedInAt: new Date().toISOString(),

@@ -81,8 +81,37 @@ export default function DownloadPage() {
                 >
                   <div className="absolute inset-0 bg-[url('/pattern.svg')] opacity-10" />
                   <div className="relative z-10">
-                    <div className="w-64 h-[500px] bg-white rounded-[3rem] shadow-2xl flex items-center justify-center">
-                      <p className="text-2xl font-black text-gray-300">App Screenshot</p>
+                    <div className="w-72 rounded-[2.5rem] border-4 border-white/20 bg-white p-5 shadow-2xl text-[#0C221B]">
+                      <div className="mx-auto mb-4 h-1.5 w-14 rounded-full bg-gray-200" />
+                      <div className="rounded-2xl bg-[#134A3C] p-4 text-white mb-4">
+                        <div className="text-[11px] font-semibold text-emerald-200">
+                          Kimironko Sector · Gasabo
+                        </div>
+                        <div className="mt-1 text-xl font-black">RWF 3,500</div>
+                        <div className="mt-0.5 text-[11px] text-white/75">
+                          Monthly Household Collection · Paid ✓
+                        </div>
+                      </div>
+                      <div className="space-y-2.5">
+                        <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
+                          <div className="text-xs font-bold text-[#0C221B]">Next Pickup</div>
+                          <div className="text-[11px] text-gray-500">
+                            Saturday, 08:30 AM · Agruni Ltd
+                          </div>
+                        </div>
+                        <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
+                          <div className="text-xs font-bold text-[#0C221B]">Payment Method</div>
+                          <div className="text-[11px] text-gray-500">
+                            MTN MoMo · Instant Receipt
+                          </div>
+                        </div>
+                        <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
+                          <div className="text-xs font-bold text-[#134A3C]">6-Month On-Time Streak</div>
+                          <div className="text-[11px] text-[#134A3C]/80">
+                            Sector Green Citizen Verified
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </motion.div>

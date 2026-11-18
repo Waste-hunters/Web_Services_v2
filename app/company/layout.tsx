@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { AlertTriangle, ShieldAlert } from 'lucide-react';
 import { CompanySidebar } from '@/components/layout/CompanySidebar';
 import { CompanyTopbar } from '@/components/layout/CompanyTopbar';
+import { PageTransition } from '@/components/layout/PageTransition';
+import { SystemStatusBanner } from '@/components/layout/SystemStatusBanner';
 import { CompanyProfileDialog } from '@/features/company/ProfileDialog';
 import { useAuth } from '@/providers/AuthProvider';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -153,6 +155,7 @@ export default function CompanyLayout({ children }: { children: React.ReactNode 
         />
 
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <SystemStatusBanner />
           <CompanyTopbar
             onOpenMobileMenu={() => setMobileOpen(true)}
             sidebarCollapsed={collapsed}
@@ -182,7 +185,9 @@ export default function CompanyLayout({ children }: { children: React.ReactNode 
             id="company-main-content"
             className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-7"
           >
-            <div className="mx-auto max-w-[1440px] space-y-5">{children}</div>
+            <PageTransition className="mx-auto max-w-[1440px] space-y-5">
+              {children}
+            </PageTransition>
           </main>
         </div>
 

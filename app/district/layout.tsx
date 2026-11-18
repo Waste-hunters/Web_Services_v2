@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { DistrictSidebar } from '@/components/layout/DistrictSidebar';
 import { DistrictTopbar } from '@/components/layout/DistrictTopbar';
+import { PageTransition } from '@/components/layout/PageTransition';
+import { SystemStatusBanner } from '@/components/layout/SystemStatusBanner';
 import { useAuth } from '@/providers/AuthProvider';
 import { Skeleton } from '@/components/ui/Skeleton';
 
@@ -86,6 +88,7 @@ export default function DistrictLayout({ children }: { children: React.ReactNode
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <SystemStatusBanner />
         <DistrictTopbar
           onOpenMobileMenu={() => setMobileOpen(true)}
           sidebarCollapsed={collapsed}
@@ -96,7 +99,9 @@ export default function DistrictLayout({ children }: { children: React.ReactNode
           id="district-main-content"
           className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-7"
         >
-          <div className="mx-auto w-full max-w-[1440px] space-y-5">{children}</div>
+          <PageTransition className="mx-auto w-full max-w-[1440px] space-y-5">
+            {children}
+          </PageTransition>
         </main>
       </div>
     </div>

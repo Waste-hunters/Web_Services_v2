@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Clock, ShieldAlert, Building2, ShieldCheck, Mail, Phone, MapPin, Tag } from 'lucide-react';
 import { BuyerSidebar } from '@/components/layout/BuyerSidebar';
 import { BuyerTopbar } from '@/components/layout/BuyerTopbar';
+import { PageTransition } from '@/components/layout/PageTransition';
+import { SystemStatusBanner } from '@/components/layout/SystemStatusBanner';
 import { useAuth } from '@/providers/AuthProvider';
 import { getStore, subscribeStore } from '@/lib/mock/store';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -105,6 +107,7 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <SystemStatusBanner />
         <BuyerTopbar
           onOpenMobileMenu={() => setMobileOpen(true)}
           sidebarCollapsed={collapsed}
@@ -135,7 +138,9 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
         )}
 
         <main id="buyer-main-content" className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-6 sm:px-6">
-          <div className="mx-auto w-full max-w-[1440px] overflow-x-hidden">{children}</div>
+          <PageTransition className="mx-auto w-full max-w-[1440px] overflow-x-hidden">
+            {children}
+          </PageTransition>
         </main>
       </div>
 

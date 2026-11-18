@@ -3,6 +3,7 @@ import { createCompanySeedSlices } from './companySeed';
 import { createDistrictSeedSlices } from './districtSeed';
 import { createOrganizationSeedSlices, UMUTUZO_ORG_ID } from './organizationSeed';
 import { createBuyerSeedSlices } from './buyerSeed';
+import { createDeveloperSeedSlices } from './developerSeed';
 import type { Organization } from '@/types/organization';
 
 const STORAGE_KEY = 'wastrica.admin.store.v1';
@@ -180,6 +181,23 @@ export function getStore(): MockDatabase {
                 mustChangePassword: false,
               }
             );
+          }
+          if (!Array.isArray(parsed.developerModels) || !Array.isArray(parsed.developerServices)) {
+            Object.assign(parsed, createDeveloperSeedSlices());
+          }
+          if (!parsed.users.some((u) => u.email === 'developer@wastrica.rw')) {
+            parsed.users.unshift({
+              id: 'usr-dev-001',
+              name: 'Didier Habimana',
+              email: 'developer@wastrica.rw',
+              phone: '+250 788 889 900',
+              role: 'developer',
+              status: 'active',
+              districtId: 'dist-gasabo',
+              sector: 'Kacyiru',
+              createdAt: new Date().toISOString(),
+              mustChangePassword: false,
+            });
           }
           memoryDb = parsed;
           return memoryDb;

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { IconButton } from './IconButton';
 
@@ -45,14 +46,20 @@ export function Drawer({
   if (!open) return null;
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18 }}
       className="fixed inset-0 z-[75] flex justify-end bg-[#06140F]/45 backdrop-blur-[1px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
+      <motion.div
         ref={panelRef}
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 34 }}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -82,8 +89,8 @@ export function Drawer({
             {footer}
           </div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

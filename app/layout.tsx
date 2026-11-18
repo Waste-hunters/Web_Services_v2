@@ -1,18 +1,6 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Outfit } from "next/font/google";
 import "./globals.css";
 import { AdminProviders } from "@/providers/AdminProviders";
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Wastrica | Waste Intelligence Platform",
@@ -42,9 +30,20 @@ export default function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${outfit.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
-      <body className={`${outfit.className} h-full bg-[var(--background)] font-sans text-[var(--foreground)]`}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body
+        style={{ fontFamily: "'Outfit', sans-serif" }}
+        className="h-full bg-[var(--background)] font-sans text-[var(--foreground)]"
+      >
         <AdminProviders>{children}</AdminProviders>
       </body>
     </html>

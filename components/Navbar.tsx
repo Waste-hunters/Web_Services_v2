@@ -10,76 +10,76 @@ export default function Navbar() {
   const pathname = usePathname();
 
   const navItems = [
-    { name: 'Home', href: '/' },
-    { name: 'About Us', href: '/about' },
-    { name: 'How It Works', href: '/how-it-works' },
+    { name: 'Features', href: '/#features' },
+    { name: 'Solutions', href: '/#portals' },
     { name: 'Pricing', href: '/pricing' },
-    { name: 'FAQ', href: '/faq' },
-    { name: 'Contact', href: '/contact' },
+    { name: 'About', href: '/about' },
+    { name: 'Resources', href: '/faq' },
   ];
 
   const isActive = (href: string) => pathname === href;
 
   return (
-    <nav className="fixed top-0 w-full z-50 pt-6 px-6">
-      <div className="max-w-[1400px] mx-auto bg-white/80 backdrop-blur-md shadow-lg rounded-full border border-gray-200/50 px-8 py-4 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <Image
-            src="/logo_main.png"
-            alt="wastrica"
-            width={28}
-            height={28}
-            style={{ width: 'auto', height: 'auto' }}
-            className="transition-transform group-hover:scale-110"
-          />
-          <span className="text-[22px] font-extrabold text-[#113222] tracking-tight">
-            Wastrica
+    <nav className="fixed top-0 left-0 right-0 z-50 pt-5 px-4 sm:px-6">
+      <div className="max-w-[1120px] mx-auto bg-white rounded-full shadow-[0_10px_35px_rgba(0,0,0,0.08)] border border-black/[0.04] pl-3.5 pr-2.5 py-2 flex items-center justify-between">
+        {/* Left Brand Logo (Rounded square icon + Uppercase Brand Name) */}
+        <Link href="/" className="flex items-center gap-2.5 group pl-1">
+          <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-gradient-to-b from-[#1B5E4B] to-[#0F3D30] text-white shadow-2xs transition-transform group-hover:scale-105">
+            <Image
+              src="/logo_main.png"
+              alt="Wastrica"
+              width={18}
+              height={18}
+              style={{ width: 'auto', height: 'auto' }}
+              className="h-4 w-auto object-contain brightness-0 invert"
+            />
+          </div>
+          <span className="text-[15.5px] font-extrabold uppercase tracking-[0.04em] text-[#0D261E]">
+            WASTRICA
           </span>
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Center Plain Navigation Links (Exact VAYNEX 5-link row) */}
         <div className="hidden md:flex items-center gap-8">
-          {navItems.map((item) => (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={`text-[14px] font-bold transition-all relative group ${
-                isActive(item.href)
-                  ? 'text-emerald-600'
-                  : 'text-[#113222] hover:text-emerald-600'
-              }`}
-            >
-              {item.name}
-              <span
-                className={`absolute -bottom-1 left-0 h-0.5 bg-emerald-600 transition-all ${
-                  isActive(item.href) ? 'w-full' : 'w-0 group-hover:w-full'
+          {navItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`text-[13.5px] font-medium transition-colors ${
+                  active
+                    ? 'text-[#0D261E] font-semibold'
+                    : 'text-[#5A6B65] hover:text-[#0D261E]'
                 }`}
-              />
-            </Link>
-          ))}
+              >
+                {item.name}
+              </Link>
+            );
+          })}
         </div>
 
-        {/* CTA Buttons */}
-        <div className="hidden md:flex items-center gap-3">
-          <Link
-            href="/contact"
-            className="px-6 py-2.5 bg-[#113222] hover:bg-emerald-600 text-white text-[13px] font-bold rounded-full transition-all hover:scale-105 shadow-sm"
-          >
-            Request a Pilot
-          </Link>
+        {/* Right CTA Actions: Plain "Log in" + Pill "Get Started" */}
+        <div className="hidden md:flex items-center gap-5">
           <Link
             href="/auth/login"
-            className="px-6 py-2.5 border-2 border-[#113222] hover:bg-[#113222] text-[#113222] hover:text-white text-[13px] font-bold rounded-full transition-all hover:scale-105"
+            className="text-[13.5px] font-medium text-[#5A6B65] hover:text-[#0D261E] transition-colors"
           >
-            Log In
+            Log in
+          </Link>
+          <Link
+            href="/auth/register"
+            className="px-5 py-2.5 bg-[#124B3B] hover:bg-[#0C362A] text-white text-[13.5px] font-semibold rounded-full transition-all hover:scale-[1.02] shadow-2xs"
+          >
+            Get Started
           </Link>
         </div>
 
         {/* Mobile Toggle */}
         <button
-          className="md:hidden p-2 text-[#113222] hover:text-emerald-600 transition-colors"
+          className="md:hidden p-2 text-[#0D261E] hover:text-[#124B3B] transition-colors"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Toggle navigation menu"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -94,31 +94,33 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden mt-4 mx-6 bg-white/90 backdrop-blur-md shadow-xl rounded-3xl py-6 px-6 flex flex-col gap-4 animate-slideDown border border-gray-200/50">
+        <div className="md:hidden mt-3 mx-2 bg-white shadow-xl rounded-3xl py-5 px-6 flex flex-col gap-3 animate-slideDown border border-[#DCE6E1]">
           {navItems.map((item) => (
             <Link
               key={item.name}
               href={item.href}
-              className={`text-[16px] font-bold transition-colors ${
-                isActive(item.href) ? 'text-emerald-600' : 'text-[#113222] hover:text-emerald-600'
+              className={`text-[15px] font-medium transition-colors py-1 ${
+                isActive(item.href) ? 'text-[#124B3B] font-semibold' : 'text-[#5A6B65] hover:text-[#0D261E]'
               }`}
               onClick={() => setMobileMenuOpen(false)}
             >
               {item.name}
             </Link>
           ))}
-          <div className="flex flex-col gap-2 mt-4">
+          <div className="flex flex-col gap-2.5 mt-3 pt-3 border-t border-[#E4EDE8]">
             <Link
-              href="/contact"
-              className="text-center py-3 bg-[#113222] hover:bg-emerald-600 text-white text-[14px] font-bold rounded-full transition-colors"
+              href="/auth/register"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-center py-3 bg-[#124B3B] hover:bg-[#0C362A] text-white text-[14px] font-semibold rounded-full transition-colors"
             >
-              Request a Pilot
+              Get Started
             </Link>
             <Link
               href="/auth/login"
-              className="text-center py-3 border-2 border-[#113222] hover:bg-[#113222] text-[#113222] hover:text-white text-[14px] font-bold rounded-full transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-center py-3 border border-[#DCE6E1] text-[#0D261E] text-[14px] font-semibold rounded-full transition-colors"
             >
-              Log In
+              Log in
             </Link>
           </div>
         </div>

@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { AlertTriangle, Clock, ShieldAlert, X } from 'lucide-react';
 import { OrganizationSidebar } from '@/components/layout/OrganizationSidebar';
 import { OrganizationTopbar } from '@/components/layout/OrganizationTopbar';
+import { PageTransition } from '@/components/layout/PageTransition';
+import { SystemStatusBanner } from '@/components/layout/SystemStatusBanner';
 import { useAuth } from '@/providers/AuthProvider';
 import { getStore, subscribeStore } from '@/lib/mock/store';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -110,6 +112,7 @@ export default function OrganizationLayout({ children }: { children: React.React
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <SystemStatusBanner />
         <OrganizationTopbar
           onOpenMobileMenu={() => setMobileOpen(true)}
           sidebarCollapsed={collapsed}
@@ -155,7 +158,9 @@ export default function OrganizationLayout({ children }: { children: React.React
         )}
 
         <main id="org-main-content" className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
-          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+          <PageTransition className="mx-auto w-full max-w-[1440px]">
+            {children}
+          </PageTransition>
         </main>
       </div>
     </div>

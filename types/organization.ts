@@ -52,6 +52,13 @@ export interface WasteEvent {
   cloudReclassified: boolean;
   modelVersion: string;
   imageKey?: string;
+  edgePrediction?: WasteType;
+  finalType?: WasteType;
+  labelSource?: 'edge' | 'cloud' | 'human';
+  inferenceMs?: number;
+  hasError?: boolean;
+  errorType?: string;
+  reportedByOrg?: boolean;
 }
 
 export interface MisclassificationReport {
@@ -60,6 +67,8 @@ export interface MisclassificationReport {
   reportedType: WasteType;
   note?: string;
   createdAt: string;
+  status?: 'open' | 'confirmed' | 'rejected' | 'needs_info';
+  resolvedAt?: string;
 }
 
 export interface Listing {

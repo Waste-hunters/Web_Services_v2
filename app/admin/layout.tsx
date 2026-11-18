@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { AdminSidebar } from '@/components/layout/AdminSidebar';
 import { AdminTopbar } from '@/components/layout/AdminTopbar';
+import { PageTransition } from '@/components/layout/PageTransition';
+import { SystemStatusBanner } from '@/components/layout/SystemStatusBanner';
 import { useAuth } from '@/providers/AuthProvider';
 import { Skeleton } from '@/components/ui/Skeleton';
 
@@ -81,6 +83,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <SystemStatusBanner />
         <AdminTopbar
           onOpenMobileMenu={() => setMobileOpen(true)}
           sidebarCollapsed={collapsed}
@@ -90,7 +93,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           id="admin-main-content"
           className="flex-1 overflow-y-auto px-4 py-6 sm:px-6"
         >
-          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+          <PageTransition className="mx-auto w-full max-w-[1440px]">
+            {children}
+          </PageTransition>
         </main>
       </div>
     </div>

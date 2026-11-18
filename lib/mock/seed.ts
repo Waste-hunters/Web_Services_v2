@@ -39,7 +39,18 @@ import { createCompanySeedSlices } from './companySeed';
 import { createDistrictSeedSlices } from './districtSeed';
 import { createOrganizationSeedSlices, UMUTUZO_ORG_ID } from './organizationSeed';
 import { createBuyerSeedSlices } from './buyerSeed';
+import { createDeveloperSeedSlices } from './developerSeed';
 import type { Buyer, SellerRating, BuyerNotification } from '@/types/buyer';
+import type {
+  DeveloperModelVersion,
+  DeveloperTrainingJob,
+  DeveloperErrorIssue,
+  DeveloperService,
+  DeveloperIncident,
+  DeveloperIntegration,
+  DeveloperEndpoint,
+  DeveloperWebhook,
+} from '@/types/developer';
 import type {
   Organization,
   WasteEvent,
@@ -167,6 +178,14 @@ export interface MockDatabase {
   buyers: Buyer[];
   sellerRatings: SellerRating[];
   buyerNotifications: BuyerNotification[];
+  developerModels: DeveloperModelVersion[];
+  developerTrainingJobs: DeveloperTrainingJob[];
+  developerErrorIssues: DeveloperErrorIssue[];
+  developerServices: DeveloperService[];
+  developerIncidents: DeveloperIncident[];
+  developerIntegrations: DeveloperIntegration[];
+  developerEndpoints: DeveloperEndpoint[];
+  developerWebhooks: DeveloperWebhook[];
 }
 
 export const DEFAULT_SETTINGS: SystemSettings = {
@@ -706,6 +725,7 @@ export function createSeedDatabase(): MockDatabase {
   const districtSlices = createDistrictSeedSlices(companySlices.companyCollections);
   const orgSlices = createOrganizationSeedSlices();
   const buyerSlices = createBuyerSeedSlices();
+  const developerSlices = createDeveloperSeedSlices();
 
   // Combine organizations so all 42 verified sellers are present
   const orgMap = new Map<string, Organization>();
@@ -718,8 +738,20 @@ export function createSeedDatabase(): MockDatabase {
     b.orgId = UMUTUZO_ORG_ID;
   });
 
-  // Seed organization & buyer demo accounts in users list
+  // Seed developer, organization & buyer demo accounts in users list
   users.unshift(
+    {
+      id: 'usr-dev-001',
+      name: 'Didier Habimana',
+      email: 'developer@wastrica.rw',
+      phone: '+250 788 889 900',
+      role: 'developer',
+      status: 'active',
+      districtId: 'dist-gasabo',
+      sector: 'Kacyiru',
+      createdAt: isoMinusDays(350),
+      mustChangePassword: false,
+    },
     {
       id: 'usr-buyer-001',
       name: 'Jean Paul Nkurunziza',
@@ -801,6 +833,7 @@ export function createSeedDatabase(): MockDatabase {
     buyers: buyerSlices.buyers,
     sellerRatings: buyerSlices.sellerRatings,
     buyerNotifications: buyerSlices.buyerNotifications,
+    ...developerSlices,
   };
 }
 

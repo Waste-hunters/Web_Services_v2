@@ -82,14 +82,40 @@ export default function AboutPage() {
                 </motion.div>
 
                 <motion.div
-                  className="h-[500px] rounded-3xl border-2 border-dashed border-[#113222]/20 bg-gradient-to-br from-[#113222]/5 to-emerald-50/80 flex items-center justify-center"
+                  className="relative h-[460px] rounded-3xl border border-[#DCE6E1] bg-[#0B261F] overflow-hidden shadow-xl flex flex-col justify-between p-8 text-white"
                   initial={{ opacity: 0, x: 50 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.8, delay: 0.2 }}
                 >
-                  <p className="text-3xl md:text-4xl font-black text-[#113222]/40 tracking-tight">
-                    Coming soon
-                  </p>
+                  <video
+                    src="/login-video.mp4"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="absolute inset-0 h-full w-full object-cover opacity-75"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061A13]/90 via-[#061A13]/30 to-black/30" />
+                  <div className="relative z-10 flex items-center justify-between">
+                    <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-200 backdrop-blur-md">
+                      Kigali, Rwanda
+                    </span>
+                    <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-bold text-white backdrop-blur-md">
+                      30 Districts Connected
+                    </span>
+                  </div>
+                  <div className="relative z-10 rounded-2xl border border-white/15 bg-black/40 p-6 backdrop-blur-xl">
+                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1">
+                      Circular Economy Infrastructure
+                    </p>
+                    <h3 className="text-2xl font-black text-white leading-snug mb-2">
+                      Built in Rwanda for East Africa&apos;s sustainable cities.
+                    </h3>
+                    <p className="text-sm text-white/80 leading-relaxed">
+                      Connecting Edge AI Smart Bins, commercial generators, licensed haulers, and
+                      RDB-certified recyclers on a single real-time platform.
+                    </p>
+                  </div>
                 </motion.div>
               </div>
             </div>
@@ -100,15 +126,35 @@ export default function AboutPage() {
             <div className="max-w-[1400px] mx-auto px-6">
               <div className="grid lg:grid-cols-2 gap-12 items-center">
                 <motion.div
-                  className="h-[500px] rounded-3xl border-2 border-dashed border-[#113222]/20 bg-gradient-to-br from-[#113222]/5 to-emerald-50/80 flex items-center justify-center"
+                  className="rounded-3xl border border-[#DCE6E1] bg-[#F6F8F7] p-8 flex flex-col justify-between gap-6"
                   initial={{ opacity: 0, x: -50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.8 }}
                 >
-                  <p className="text-3xl md:text-4xl font-black text-[#113222]/40 tracking-tight">
-                    Coming soon
-                  </p>
+                  <div className="flex items-center justify-center rounded-2xl bg-white border border-[#E4EDE8] p-6">
+                    <Image
+                      src="/2.png"
+                      alt="Wastrica Platform"
+                      width={280}
+                      height={220}
+                      className="h-[200px] w-auto object-contain"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="rounded-2xl border border-[#DCE6E1] bg-white p-5">
+                      <div className="text-2xl font-black text-[#134A3C] mb-1">88.6%</div>
+                      <div className="text-xs font-semibold text-gray-600">
+                        Field AI Classification Precision Across 7 Waste Fractions
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-[#DCE6E1] bg-white p-5">
+                      <div className="text-2xl font-black text-[#134A3C] mb-1">100%</div>
+                      <div className="text-xs font-semibold text-gray-600">
+                        Automated REMA Environmental Compliance Reporting
+                      </div>
+                    </div>
+                  </div>
                 </motion.div>
 
                 <motion.div

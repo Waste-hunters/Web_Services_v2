@@ -257,6 +257,48 @@ export async function loginAdmin(input: {
     };
   }
 
+  // Primary demo developer portal account
+  if (email === 'developer@wastrica.rw') {
+    const validPasswords = ['Developer@12345', '12345678', 'password', getAdminPassword()];
+    if (!validPasswords.includes(input.password)) {
+      throw new Error('Invalid email or password. Try developer@wastrica.rw / Developer@12345.');
+    }
+    const devUser = db.users.find((u) => u.email === 'developer@wastrica.rw');
+    if (devUser?.status === 'suspended') {
+      throw new Error('Your account has been suspended. Contact the administrator.');
+    }
+    return {
+      userId: devUser?.id ?? 'usr-dev-001',
+      name: devUser?.name ?? 'Didier Habimana',
+      email: 'developer@wastrica.rw',
+      role: 'developer',
+      mustChangePassword: false,
+      rememberMe: input.rememberMe,
+      signedInAt: new Date().toISOString(),
+    };
+  }
+
+  // Any developer team user stored in db.users
+  const matchedDevUser = db.users.find((u) => u.email.toLowerCase() === email && u.role === 'developer');
+  if (matchedDevUser) {
+    if (matchedDevUser.status === 'suspended') {
+      throw new Error('Your account has been suspended. Contact the administrator.');
+    }
+    const validPasswords = ['Developer@12345', '12345678', 'password', getAdminPassword()];
+    if (!validPasswords.includes(input.password)) {
+      throw new Error('Invalid password for this developer account.');
+    }
+    return {
+      userId: matchedDevUser.id,
+      name: matchedDevUser.name,
+      email: matchedDevUser.email,
+      role: 'developer',
+      mustChangePassword: matchedDevUser.mustChangePassword,
+      rememberMe: input.rememberMe,
+      signedInAt: new Date().toISOString(),
+    };
+  }
+
   // First-login test account
   if (email === 'pending.admin@wastrica.rw' && input.password === 'Admin@12345') {
     const pendingUser = db.users.find((u) => u.email === 'pending.admin@wastrica.rw');
