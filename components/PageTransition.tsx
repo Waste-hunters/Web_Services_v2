@@ -13,6 +13,9 @@ export default function PageTransition({ children }: PageTransitionProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
+      transformTemplate={({ y }) =>
+        y === 0 || y === '0px' || y === undefined ? 'none' : `translateY(${y})`
+      }
       transition={{
         duration: 0.5,
         ease: [0.22, 1, 0.36, 1],
