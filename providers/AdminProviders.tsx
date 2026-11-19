@@ -1,20 +1,14 @@
-'use client';
+"use client";
 
-import React, { useEffect } from 'react';
-import { AuthProvider } from './AuthProvider';
-import { I18nProvider } from './I18nProvider';
-import { QueryProvider } from './QueryProvider';
-import { ThemeProvider } from './ThemeProvider';
-import { ToastProvider } from './ToastProvider';
-import { initPortalEventHandlers } from '@/lib/events/handlers';
+import React from "react";
+import { AuthProvider } from "./AuthProvider";
+import { I18nProvider } from "./I18nProvider";
+import { ThemeProvider } from "./ThemeProvider";
+import { ToastProvider } from "./ToastProvider";
 
 export function AdminProviders({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    initPortalEventHandlers();
-  }, []);
-
   return (
-    <QueryProvider>
+    <>
       <ThemeProvider>
         <I18nProvider>
           <AuthProvider>
@@ -22,7 +16,6 @@ export function AdminProviders({ children }: { children: React.ReactNode }) {
           </AuthProvider>
         </I18nProvider>
       </ThemeProvider>
-    </QueryProvider>
+    </>
   );
 }
-

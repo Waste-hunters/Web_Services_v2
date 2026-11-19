@@ -1,0 +1,80 @@
+name: Frontend integration checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan source before installing dependencies
+        run: python3 scripts/security_check.py --history
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Regenerate and verify the API contract
+        run: |
+          python3 scripts/generate_contract.py
+          git diff --exit-code -- lib/backend/generated.ts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:contract
+      - run: npm run build
+  browser-integration:
+    if: github.event_name != 'pull_request'
+    needs: contracts-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check private backend checkout prerequisite
+        id: access
+        shell: bash
+        env:
+          BACKEND_READ_TOKEN: ${{ secrets.BACKEND_READ_TOKEN }}
+        run: |
+          if test -z "$BACKEND_READ_TOKEN"; then
+            echo 'available=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Browser tests require BACKEND_READ_TOKEN with read access to the private backend repository. No live browser tests ran.'
+          else
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: steps.access.outputs.available == 'true'
+        with:
+          path: Web_Services_v2
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: steps.access.outputs.available == 'true'
+        with:
+          repository: Waste-hunters/wastrica-platform-api
+          ref: integration/frontend-platform-modules
+          path: wastrica-platform-api
+          token: ${{ secrets.BACKEND_READ_TOKEN }}
+          persist-credentials: false
+      - name: Build isolated integration images
+        if: steps.access.outputs.available == 'true'
+        working-directory: Web_Services_v2
+        run: docker compose -f compose.integration.yaml build api frontend e2e
+      - name: Run actual API and browser journeys
+        if: steps.access.outputs.available == 'true'
+        working-directory: Web_Services_v2
+        run: |
+          docker compose -f compose.integration.yaml up -d --wait frontend
+          docker compose -f compose.integration.yaml run --rm --no-deps e2e
+      - name: Show application logs on failure
+        if: failure() && steps.access.outputs.available == 'true'
+        working-directory: Web_Services_v2
+        run: docker compose -f compose.integration.yaml logs --tail 100 api frontend
+      - name: Clean up isolated containers
+        if: always() && steps.access.outputs.available == 'true'
+        working-directory: Web_Services_v2
+        run: docker compose -f compose.integration.yaml down

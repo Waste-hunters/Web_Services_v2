@@ -2,13 +2,16 @@
   "name": "wastrica",
   "version": "0.1.0",
   "private": true,
-  "description": "Wastrica \u2014 AI-powered waste intelligence platform",
+  "description": "Wastrica — AI-powered waste intelligence platform",
   "homepage": "https://wastrica.io",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test:contract": "playwright test --project=contract",
+    "test:e2e": "playwright test --project=browser"
   },
   "dependencies": {
     "@react-google-maps/api": "^2.20.8",
@@ -20,6 +23,8 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.5",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",
     "@types/leaflet": "^1.9.22",
     "@types/node": "^20",

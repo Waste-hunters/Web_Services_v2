@@ -1,11 +1,16 @@
-'use client';
+"use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import type { Language } from '@/types/admin';
-import { getDictionary, translate, type I18nDictionary } from '@/lib/i18n';
-import { getStore, mutateStore, subscribeStore } from '@/lib/mock/store';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import type { Language } from "@/types/admin";
+import { getDictionary, translate, type I18nDictionary } from "@/lib/i18n";
 
-const LANG_STORAGE_KEY = 'wastrica.lang';
+const LANG_STORAGE_KEY = "wastrica.lang";
 
 interface I18nContextValue {
   language: Language;
@@ -15,24 +20,24 @@ interface I18nContextValue {
 }
 
 const I18nContext = createContext<I18nContextValue>({
-  language: 'en',
-  dict: getDictionary('en'),
+  language: "en",
+  dict: getDictionary("en"),
   setLanguage: () => {},
-  t: (key, vars) => translate('en', key, vars),
+  t: (key, vars) => translate("en", key, vars),
 });
 
 function readSavedLanguage(): Language {
   try {
     const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
-    if (stored === 'en' || stored === 'rw') return stored;
-    return getStore().settings.general.defaultLanguage;
+    if (stored === "en" || stored === "rw") return stored;
+    return "en";
   } catch {
-    return 'en';
+    return "en";
   }
 }
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>('en');
+  const [language, setLanguageState] = useState<Language>("en");
 
   useEffect(() => {
     let cancelled = false;
@@ -40,17 +45,13 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       if (!cancelled) setLanguageState(readSavedLanguage());
     });
 
-    const unsubscribe = subscribeStore(() => {
-      setLanguageState(readSavedLanguage());
-    });
     return () => {
       cancelled = true;
-      unsubscribe();
     };
   }, []);
 
   useEffect(() => {
-    if (typeof document !== 'undefined') {
+    if (typeof document !== "undefined") {
       document.documentElement.lang = language;
     }
   }, [language]);
@@ -62,14 +63,12 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore
     }
-    mutateStore((db) => {
-      db.settings.general.defaultLanguage = lang;
-    });
   }, []);
 
   const t = useCallback(
-    (key: string, vars?: Record<string, string | number>) => translate(language, key, vars),
-    [language]
+    (key: string, vars?: Record<string, string | number>) =>
+      translate(language, key, vars),
+    [language],
   );
 
   const dict = getDictionary(language);
