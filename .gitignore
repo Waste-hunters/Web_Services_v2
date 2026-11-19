@@ -46,3 +46,4 @@ upload_all_changes.bat
 
 # Local npm cache
 /.npm-cache/
+.env*

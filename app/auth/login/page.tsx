@@ -197,7 +197,7 @@ function LoginPageInner() {
         initial={{ opacity: 0, y: 14, scale: 0.99 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 grid w-full max-w-[980px] grid-cols-1 rounded-[16px] bg-white p-2 shadow-[0_28px_70px_rgba(0,0,0,0.5)] lg:min-h-[580px] lg:grid-cols-12"
+        className="relative z-10 grid w-full max-w-[1040px] grid-cols-1 rounded-[16px] bg-white p-2 shadow-[0_28px_70px_rgba(0,0,0,0.5)] lg:min-h-[600px] lg:grid-cols-12"
       >
         {/* LEFT PANEL: Inset Video Showcase with Tighter Radius */}
         <div className="relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[12px] bg-[#08221A] p-6 sm:p-7 lg:col-span-6 lg:min-h-full">
@@ -213,6 +213,7 @@ function LoginPageInner() {
 
           {/* Subtle top vignette only for logo legibility */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#061A14]/95 via-[#061A14]/50 to-transparent" />
 
           {/* Top-Left Logo */}
           <div className="relative z-10 flex items-center justify-between">
@@ -230,6 +231,16 @@ function LoginPageInner() {
                 Wastrica
               </span>
             </Link>
+          </div>
+
+          {/* Bottom Showcase Content */}
+          <div className="relative z-10 space-y-2 pt-6 max-w-[480px]">
+            <h2 className="text-[24px] font-black leading-tight text-white sm:text-[28px]">
+              Know your waste, grow your value.
+            </h2>
+            <p className="text-[13.5px] leading-relaxed text-emerald-100/90">
+              Connect facilities with smart IoT weighing, verified recycling diversion, and automated REMA regulatory reporting.
+            </p>
           </div>
         </div>
 
@@ -409,7 +420,7 @@ function LoginPageInner() {
             <p className="mt-6 text-center text-[13px] text-[#64748B]">
               Don&apos;t have an account?{' '}
               <Link
-                href="/auth/register"
+                href="/register"
                 className="font-bold text-[#083D32] underline-offset-4 hover:underline"
               >
                 Sign up

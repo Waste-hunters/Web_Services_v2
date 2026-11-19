@@ -166,7 +166,7 @@ const HOME_PRICING_TIERS = [
       'Secure Operator Dashboard',
     ],
     buttonText: 'Get Started',
-    buttonHref: '/auth/register',
+    buttonHref: '/register',
     highlighted: false,
   },
   {
@@ -184,7 +184,7 @@ const HOME_PRICING_TIERS = [
       'Wastrica Edge Intelligence',
     ],
     buttonText: 'Start Plus',
-    buttonHref: '/auth/register?plan=plus',
+    buttonHref: '/register?plan=plus',
     highlighted: false,
   },
   {
@@ -203,7 +203,7 @@ const HOME_PRICING_TIERS = [
       'Custom ERP & Weighbridge Sync',
     ],
     buttonText: 'Go Pro',
-    buttonHref: '/auth/register?plan=pro',
+    buttonHref: '/register?plan=pro',
     highlighted: true,
   },
 ];
@@ -1172,7 +1172,7 @@ function ConnectedEcosystemCTASection() {
         <div className="mt-6 lg:mt-8 flex flex-col items-center justify-center gap-3 relative z-20">
           <div className="flex flex-wrap items-center justify-center gap-3.5">
             <Link
-              href="/auth/register"
+              href="/register"
               className="inline-flex items-center gap-2.5 rounded-full bg-[#134A3C] px-8 py-4 text-[14.5px] font-bold text-white shadow-[0_14px_32px_rgba(19,74,60,0.28)] transition-all hover:bg-[#0B352A] hover:scale-[1.02]"
             >
               <span>Start for Free</span>
@@ -1515,7 +1515,7 @@ export default function HomePage() {
                 {/* Dual Centered Pill Buttons */}
                 <div className="relative z-20 mt-8 flex flex-wrap items-center justify-center gap-3.5">
                   <Link
-                    href="/auth/register"
+                    href="/register"
                     className="rounded-full bg-white px-7 py-3 text-[13.5px] font-semibold text-[#0E4333] shadow-sm transition hover:bg-emerald-50 hover:scale-[1.02]"
                   >
                     Start for Free

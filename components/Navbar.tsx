@@ -578,14 +578,14 @@ export default function Navbar() {
                 <div className="flex items-center gap-2">
                   <KnotchNavItem
                     name="Log in"
-                    href="/auth/login"
-                    active={pathname === '/auth/login'}
+                    href="/login"
+                    active={pathname === '/login'}
                     hoveredItem={hoveredItem}
                     setHoveredItem={setHoveredItem}
                   />
 
                   <Link
-                    href="/auth/register"
+                    href="/register"
                     onMouseEnter={() => setCtaHovered(true)}
                     onMouseLeave={() => setCtaHovered(false)}
                     className="group relative inline-flex items-center gap-2.5 rounded-full bg-[#134A3C] pl-4 pr-2 py-1.5 text-[13px] font-semibold text-white shadow-[0_6px_18px_rgba(19,74,60,0.22)] transition-shadow hover:shadow-[0_10px_26px_rgba(19,74,60,0.34)]"
@@ -828,14 +828,14 @@ export default function Navbar() {
 
                     <div className="mt-2 pt-3 border-t border-[#E4EDE8] grid grid-cols-2 gap-2">
                       <Link
-                        href="/auth/login"
+                        href="/login"
                         onClick={() => setMobileMenuOpen(false)}
                         className="rounded-full border border-[#CFE2D9] bg-[#F7FAF8] py-2.5 text-center text-[13px] font-semibold text-[#0C221B] hover:bg-[#EAF3EE] transition-colors"
                       >
                         Log in
                       </Link>
                       <Link
-                        href="/auth/register"
+                        href="/register"
                         onClick={() => setMobileMenuOpen(false)}
                         className="rounded-full bg-[#134A3C] py-2.5 text-center text-[13px] font-semibold text-white hover:bg-[#0D352B] transition-colors"
                       >
