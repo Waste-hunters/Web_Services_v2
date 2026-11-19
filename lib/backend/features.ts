@@ -78,6 +78,7 @@ const reports: Panel = {
     {
       label: "Record manual submission",
       path: "/v1/reports/current/{id}/manual-submissions",
+      roles: [...generatorAdmins, "district_admin", "collector_admin", "buyer_admin"],
     },
   ],
 };
