@@ -1,17 +1,19 @@
-'use client';
+"use client";
 
-import React, { useState, useRef } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import Navbar from '@/components/Navbar';
-import PageTransition from '@/components/PageTransition';
+import React, { useState, useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import Navbar from "@/components/Navbar";
+import PageTransition from "@/components/PageTransition";
+import { backend } from "@/lib/backend/client";
+import { useToast } from "@/providers/ToastProvider";
 import {
   motion,
   AnimatePresence,
   useScroll,
   useTransform,
   useSpring,
-} from 'framer-motion';
+} from "framer-motion";
 import {
   ArrowRight,
   Building2,
@@ -30,13 +32,13 @@ import {
   Sparkles,
   Truck,
   Wallet,
-} from 'lucide-react';
+} from "lucide-react";
 
 // Clean, Elegantly-Calibrated Diagonal Technical Blueprint Grid with Subtle Intersecting Dots
 const DIAGONAL_GRID_BG = `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 20 L20 0 L40 20 L20 40 Z' fill='none' stroke='%23134A3C' stroke-width='0.65' stroke-opacity='0.075'/%3E%3Ccircle cx='20' cy='20' r='1.35' fill='%23134A3C' fill-opacity='0.17'/%3E%3Ccircle cx='0' cy='0' r='1.35' fill='%23134A3C' fill-opacity='0.17'/%3E%3Ccircle cx='40' cy='0' r='1.35' fill='%23134A3C' fill-opacity='0.17'/%3E%3Ccircle cx='0' cy='40' r='1.35' fill='%23134A3C' fill-opacity='0.17'/%3E%3Ccircle cx='40' cy='40' r='1.35' fill='%23134A3C' fill-opacity='0.17'/%3E%3C/svg%3E")`;
 
 function DiagonalTechnicalGridOverlay({
-  className = '',
+  className = "",
 }: {
   className?: string;
 }) {
@@ -45,8 +47,8 @@ function DiagonalTechnicalGridOverlay({
       aria-hidden="true"
       style={{
         backgroundImage: DIAGONAL_GRID_BG,
-        backgroundSize: '40px 40px',
-        backgroundRepeat: 'repeat',
+        backgroundSize: "40px 40px",
+        backgroundRepeat: "repeat",
       }}
       className={`pointer-events-none absolute inset-0 ${className}`}
     />
@@ -55,228 +57,228 @@ function DiagonalTechnicalGridOverlay({
 
 const HERO_STREAMS = [
   {
-    id: 'plastic',
-    name: 'PET & HDPE Plastic',
-    confidence: '94.8%',
-    latency: '184 ms',
-    tier: 'Edge INT8',
-    weight: '42.6 kg',
+    id: "plastic",
+    name: "PET & HDPE Plastic",
+    confidence: "94.8%",
+    latency: "184 ms",
+    tier: "Edge INT8",
+    weight: "42.6 kg",
     fill: 78,
-    price: '185 RWF / kg',
-    buyer: 'Isoko Recycling Ltd',
-    binCode: 'BIN-KIM-0014',
-    facility: 'Umutuzo Grand Hotel · Gasabo',
+    price: "185 RWF / kg",
+    buyer: "Isoko Recycling Ltd",
+    binCode: "BIN-KIM-0014",
+    facility: "Umutuzo Grand Hotel · Gasabo",
   },
   {
-    id: 'organic',
-    name: 'Organic & Food Prep',
-    confidence: '96.2%',
-    latency: '172 ms',
-    tier: 'Edge INT8',
-    weight: '118.4 kg',
+    id: "organic",
+    name: "Organic & Food Prep",
+    confidence: "96.2%",
+    latency: "172 ms",
+    tier: "Edge INT8",
+    weight: "118.4 kg",
     fill: 84,
-    price: '60 RWF / kg',
-    buyer: 'Kigali Compost Works',
-    binCode: 'BIN-GAS-0008',
-    facility: 'Serena Hotel Kigali · Nyarugenge',
+    price: "60 RWF / kg",
+    buyer: "Kigali Compost Works",
+    binCode: "BIN-GAS-0008",
+    facility: "Serena Hotel Kigali · Nyarugenge",
   },
   {
-    id: 'paper',
-    name: 'Paper & Cardboard',
-    confidence: '91.5%',
-    latency: '196 ms',
-    tier: 'Edge INT8',
-    weight: '64.0 kg',
+    id: "paper",
+    name: "Paper & Cardboard",
+    confidence: "91.5%",
+    latency: "196 ms",
+    tier: "Edge INT8",
+    weight: "64.0 kg",
     fill: 62,
-    price: '120 RWF / kg',
-    buyer: 'EcoPaper East Africa',
-    binCode: 'BIN-KIC-0021',
-    facility: 'Kigali Heights Complex · Gasabo',
+    price: "120 RWF / kg",
+    buyer: "EcoPaper East Africa",
+    binCode: "BIN-KIC-0021",
+    facility: "Kigali Heights Complex · Gasabo",
   },
   {
-    id: 'ewaste',
-    name: 'E-Waste & Batteries',
-    confidence: '89.4%',
-    latency: '340 ms',
-    tier: 'Cloud ViT Verified',
-    weight: '14.2 kg',
+    id: "ewaste",
+    name: "E-Waste & Batteries",
+    confidence: "89.4%",
+    latency: "340 ms",
+    tier: "Cloud ViT Verified",
+    weight: "14.2 kg",
     fill: 45,
-    price: '420 RWF / kg',
-    buyer: 'EnviroServe Rwanda (REMA Licensed)',
-    binCode: 'BIN-NYA-0003',
-    facility: 'CHUK University Hospital · Nyarugenge',
+    price: "420 RWF / kg",
+    buyer: "EnviroServe Rwanda (REMA Licensed)",
+    binCode: "BIN-NYA-0003",
+    facility: "CHUK University Hospital · Nyarugenge",
   },
 ];
 
 const CLOSED_LOOP_STAGES = [
   {
-    step: '01',
-    tag: 'Edge AI + IoT Smart Bins',
-    title: 'Classify at the Disposal Point',
+    step: "01",
+    tag: "Edge AI + IoT Smart Bins",
+    title: "Classify at the Disposal Point",
     description:
-      'Smart bins equipped with Edge AI cameras and load cells identify 7 waste fractions in under 250ms, logging exact weight and fill level automatically.',
-    metric: '< 250ms',
-    metricLabel: 'Edge inference latency',
-    image: '/1.png',
+      "Smart bins equipped with Edge AI cameras and load cells identify 7 waste fractions in under 250ms, logging exact weight and fill level automatically.",
+    metric: "< 250ms",
+    metricLabel: "Edge inference latency",
+    image: "/1.png",
   },
   {
-    step: '02',
-    tag: 'Fleet & Route Automation',
-    title: 'Dispatch Collectors on Demand',
+    step: "02",
+    tag: "Fleet & Route Automation",
+    title: "Dispatch Collectors on Demand",
     description:
-      'When bin fill levels cross 80%, licensed collection companies receive automated route dispatches, composition previews, and driver manifests.',
-    metric: '38% Less',
-    metricLabel: 'Unnecessary truck trips',
-    image: '/2.png',
+      "When bin fill levels cross 80%, licensed collection companies receive automated route dispatches, composition previews, and driver manifests.",
+    metric: "38% Less",
+    metricLabel: "Unnecessary truck trips",
+    image: "/2.png",
   },
   {
-    step: '03',
-    tag: 'Circular Marketplace',
-    title: 'Monetize Segregated Recyclables',
+    step: "03",
+    tag: "Circular Marketplace",
+    title: "Monetize Segregated Recyclables",
     description:
-      'Clean plastic, paper, metal, and organic streams are published directly to RDB-licensed recyclers who bid and purchase in RWF.',
-    metric: '185 RWF/kg',
-    metricLabel: 'Avg. verified PET value',
-    image: '/3.png',
+      "Clean plastic, paper, metal, and organic streams are published directly to RDB-licensed recyclers who bid and purchase in RWF.",
+    metric: "185 RWF/kg",
+    metricLabel: "Avg. verified PET value",
+    image: "/3.png",
   },
   {
-    step: '04',
-    tag: 'REMA & District Governance',
-    title: 'Automate Statutory Compliance',
+    step: "04",
+    tag: "REMA & District Governance",
+    title: "Automate Statutory Compliance",
     description:
-      'Generate audit-ready REMA environmental reports at month end while district officers track sector collection SLAs and household fees.',
-    metric: '100%',
-    metricLabel: 'Audit-ready REMA logs',
-    image: '/2.png',
+      "Generate audit-ready REMA environmental reports at month end while district officers track sector collection SLAs and household fees.",
+    metric: "100%",
+    metricLabel: "Audit-ready REMA logs",
+    image: "/2.png",
   },
 ];
 
 const HOME_PRICING_TIERS = [
   {
-    tierLabel: 'FREE',
-    name: 'Free',
-    price: '$0',
-    annualPrice: '$0',
-    description: 'For getting started.',
+    tierLabel: "FREE",
+    name: "Free",
+    price: "$0",
+    annualPrice: "$0",
+    description: "For getting started.",
     features: [
-      '1 Connected Smart Bin',
-      'Basic Waste Classification',
-      'Monthly REMA Summary Export',
-      'Basic Fill Alerts',
-      'Secure Operator Dashboard',
+      "1 Connected Smart Bin",
+      "Basic Waste Classification",
+      "Monthly REMA Summary Export",
+      "Basic Fill Alerts",
+      "Secure Operator Dashboard",
     ],
-    buttonText: 'Get Started',
-    buttonHref: '/register',
+    buttonText: "Get Started",
+    buttonHref: "/register",
     highlighted: false,
   },
   {
-    tierLabel: 'PLUS',
-    name: 'Plus',
-    price: '$8.99',
-    annualPrice: '$7.19',
-    description: 'For smarter everyday operations.',
+    tierLabel: "PLUS",
+    name: "Plus",
+    price: "$8.99",
+    annualPrice: "$7.19",
+    description: "For smarter everyday operations.",
     features: [
-      'Up to 5 Connected Smart Bins',
-      'Advanced Waste Insights',
-      'Automated Route Dispatches',
-      'Custom SMS & Fill Alerts',
-      'Circular Marketplace Access',
-      'Wastrica Edge Intelligence',
+      "Up to 5 Connected Smart Bins",
+      "Advanced Waste Insights",
+      "Automated Route Dispatches",
+      "Custom SMS & Fill Alerts",
+      "Circular Marketplace Access",
+      "Wastrica Edge Intelligence",
     ],
-    buttonText: 'Start Plus',
-    buttonHref: '/register?plan=plus',
+    buttonText: "Start Plus",
+    buttonHref: "/register?plan=plus",
     highlighted: false,
   },
   {
-    tierLabel: 'PRO',
-    name: 'Pro',
-    popularBadge: 'MOST POPULAR',
-    price: '$19.99',
-    annualPrice: '$15.99',
-    description: 'For complete enterprise waste control.',
+    tierLabel: "PRO",
+    name: "Pro",
+    popularBadge: "MOST POPULAR",
+    price: "$19.99",
+    annualPrice: "$15.99",
+    description: "For complete enterprise waste control.",
     features: [
-      'Everything in Plus',
-      'Unlimited Smart Bin Gateways',
-      'Verified RDB Recycler Bidding',
-      '1-Click REMA Compliance PDFs',
-      'Priority 24/7 Operations Support',
-      'Custom ERP & Weighbridge Sync',
+      "Everything in Plus",
+      "Unlimited Smart Bin Gateways",
+      "Verified RDB Recycler Bidding",
+      "1-Click REMA Compliance PDFs",
+      "Priority 24/7 Operations Support",
+      "Custom ERP & Weighbridge Sync",
     ],
-    buttonText: 'Go Pro',
-    buttonHref: '/register?plan=pro',
+    buttonText: "Go Pro",
+    buttonHref: "/register?plan=pro",
     highlighted: true,
   },
 ];
 
 const WHY_WASTRICA_PILLS = [
   {
-    pain: 'Manual waste sorting is a mess',
-    feature: 'Edge AI (<250ms) Classification',
-    pos: 'lg:top-[5%] lg:left-[35%]',
-    rotate: 'rotate-[2deg]',
+    pain: "Manual waste sorting is a mess",
+    feature: "Edge AI (<250ms) Classification",
+    pos: "lg:top-[5%] lg:left-[35%]",
+    rotate: "rotate-[2deg]",
     delay: 0.05,
   },
   {
-    pain: 'Where did our hauling budget go?',
-    feature: 'Station-Level Cost Analytics',
-    pos: 'lg:top-[15%] lg:left-[9%]',
-    rotate: '-rotate-[4deg]',
+    pain: "Where did our hauling budget go?",
+    feature: "Station-Level Cost Analytics",
+    pos: "lg:top-[15%] lg:left-[9%]",
+    rotate: "-rotate-[4deg]",
     delay: 0.1,
   },
   {
-    pain: 'Are our REMA logs even compliant?',
-    feature: '1-Click REMA Compliance PDFs',
-    pos: 'lg:top-[35%] lg:left-[2%]',
-    rotate: 'rotate-[1deg]',
+    pain: "Are our REMA logs even compliant?",
+    feature: "1-Click REMA Compliance PDFs",
+    pos: "lg:top-[35%] lg:left-[2%]",
+    rotate: "rotate-[1deg]",
     delay: 0.15,
   },
   {
-    pain: 'Too many disconnected portals',
-    feature: '6 Unified Stakeholder Portals',
-    pos: 'lg:top-[56%] lg:left-[5%]',
-    rotate: 'rotate-[4.5deg]',
+    pain: "Too many disconnected portals",
+    feature: "6 Unified Stakeholder Portals",
+    pos: "lg:top-[56%] lg:left-[5%]",
+    rotate: "rotate-[4.5deg]",
     delay: 0.2,
   },
   {
-    pain: 'Missed pickups, overflowing bins',
-    feature: '80% Ultrasonic Fill Auto-Dispatch',
-    pos: 'lg:bottom-[13%] lg:left-[15%]',
-    rotate: '-rotate-[2.5deg]',
+    pain: "Missed pickups, overflowing bins",
+    feature: "80% Ultrasonic Fill Auto-Dispatch",
+    pos: "lg:bottom-[13%] lg:left-[15%]",
+    rotate: "-rotate-[2.5deg]",
     delay: 0.25,
   },
   {
-    pain: 'Spreadsheets nobody ever updates',
-    feature: 'Automated Load-Cell Weight Logs',
-    pos: 'lg:bottom-[4%] lg:left-[37%]',
-    rotate: '-rotate-[3.5deg]',
+    pain: "Spreadsheets nobody ever updates",
+    feature: "Automated Load-Cell Weight Logs",
+    pos: "lg:bottom-[4%] lg:left-[37%]",
+    rotate: "-rotate-[3.5deg]",
     delay: 0.3,
   },
   {
-    pain: 'Recyclables lost to landfill',
-    feature: 'Direct RWF Circular Marketplace',
-    pos: 'lg:bottom-[14%] lg:right-[11%]',
-    rotate: 'rotate-[4.5deg]',
+    pain: "Recyclables lost to landfill",
+    feature: "Direct RWF Circular Marketplace",
+    pos: "lg:bottom-[14%] lg:right-[11%]",
+    rotate: "rotate-[4.5deg]",
     delay: 0.35,
   },
   {
-    pain: 'Who keeps weighbridge receipts?',
-    feature: 'Digital Chain-of-Custody Ledger',
-    pos: 'lg:top-[61%] lg:right-[3%]',
-    rotate: 'rotate-[2deg]',
+    pain: "Who keeps weighbridge receipts?",
+    feature: "Digital Chain-of-Custody Ledger",
+    pos: "lg:top-[61%] lg:right-[3%]",
+    rotate: "rotate-[2deg]",
     delay: 0.4,
   },
   {
-    pain: 'Our diversion rate never grows',
-    feature: 'Verified RDB Recycler Bidding',
-    pos: 'lg:top-[40%] lg:right-[6%]',
-    rotate: '-rotate-[5deg]',
+    pain: "Our diversion rate never grows",
+    feature: "Verified RDB Recycler Bidding",
+    pos: "lg:top-[40%] lg:right-[6%]",
+    rotate: "-rotate-[5deg]",
     delay: 0.45,
   },
   {
-    pain: 'Missed household fee collections',
-    feature: 'MTN MoMo & Airtel Auto-Receipts',
-    pos: 'lg:top-[16%] lg:right-[11%]',
-    rotate: 'rotate-[4deg]',
+    pain: "Missed household fee collections",
+    feature: "MTN MoMo & Airtel Auto-Receipts",
+    pos: "lg:top-[16%] lg:right-[11%]",
+    rotate: "rotate-[4deg]",
     delay: 0.5,
   },
 ];
@@ -299,132 +301,132 @@ interface TestimonialItem {
 
 const TESTIMONIAL_WALL_ROW_1: TestimonialItem[] = [
   {
-    id: 'kigali-heights',
+    id: "kigali-heights",
     quote:
-      'Automated 80% fill alerts keep our loading bay spotless. Every pickup is logged automatically without a single manual spreadsheet.',
-    name: 'Emmanuel Gasana',
-    handle: '@kigali_heights',
+      "Automated 80% fill alerts keep our loading bay spotless. Every pickup is logged automatically without a single manual spreadsheet.",
+    name: "Emmanuel Gasana",
+    handle: "@kigali_heights",
     avatar:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&h=160&q=80',
-    initials: 'EG',
-    widthClass: 'w-[330px] sm:w-[370px] shrink-0',
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&h=160&q=80",
+    initials: "EG",
+    widthClass: "w-[330px] sm:w-[370px] shrink-0",
     requiresLiveQuoteReplacement: true,
   },
   {
-    id: 'coped-ltd',
+    id: "coped-ltd",
     quote:
-      'Wastrica transformed how we track collections and manage routes in Rwanda. Our daily fleet operations are faster and far more cost-effective.',
-    name: 'COPED LTD',
-    handle: '@coped_rwanda',
-    avatar: '/coped_ceo.png',
-    initials: 'CP',
-    widthClass: 'w-[340px] sm:w-[385px] shrink-0',
+      "Wastrica transformed how we track collections and manage routes in Rwanda. Our daily fleet operations are faster and far more cost-effective.",
+    name: "COPED LTD",
+    handle: "@coped_rwanda",
+    avatar: "/coped_ceo.png",
+    initials: "CP",
+    widthClass: "w-[340px] sm:w-[385px] shrink-0",
     requiresLiveQuoteReplacement: false,
   },
   {
-    id: 'isoko-recycling',
+    id: "isoko-recycling",
     quote:
-      'Every recyclable batch arrives with AI-verified purity grades. The smart bin weights match our facility scales every single time.',
-    name: 'Jean Paul Nkurunziza',
-    handle: '@isoko_recycling',
+      "Every recyclable batch arrives with AI-verified purity grades. The smart bin weights match our facility scales every single time.",
+    name: "Jean Paul Nkurunziza",
+    handle: "@isoko_recycling",
     avatar:
-      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&h=160&q=80',
-    initials: 'JN',
-    widthClass: 'w-[330px] sm:w-[370px] shrink-0',
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&h=160&q=80",
+    initials: "JN",
+    widthClass: "w-[330px] sm:w-[370px] shrink-0",
     requiresLiveQuoteReplacement: true,
   },
   {
-    id: 'king-faisal',
+    id: "king-faisal",
     quote:
-      'One-click REMA compliance reports replaced days of manual paperwork. Our hospital environmental audits are now effortless.',
-    name: 'Dr. Sandrine Mukamana',
-    handle: '@king_faisal_rw',
+      "One-click REMA compliance reports replaced days of manual paperwork. Our hospital environmental audits are now effortless.",
+    name: "Dr. Sandrine Mukamana",
+    handle: "@king_faisal_rw",
     avatar:
-      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&h=160&q=80',
-    initials: 'SM',
-    widthClass: 'w-[330px] sm:w-[370px] shrink-0',
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&h=160&q=80",
+    initials: "SM",
+    widthClass: "w-[330px] sm:w-[370px] shrink-0",
     requiresLiveQuoteReplacement: true,
   },
 ];
 
 const TESTIMONIAL_WALL_ROW_2: TestimonialItem[] = [
   {
-    id: 'umutuzo-hotel',
+    id: "umutuzo-hotel",
     quote:
-      'Smart bins helped our hotel kitchens separate organics from clean PET—turning monthly hauling costs into steady recycling revenue.',
-    name: 'Amina Ingabire',
-    handle: '@umutuzo_hotel',
+      "Smart bins helped our hotel kitchens separate organics from clean PET—turning monthly hauling costs into steady recycling revenue.",
+    name: "Amina Ingabire",
+    handle: "@umutuzo_hotel",
     avatar:
-      'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=160&h=160&q=80',
-    initials: 'AI',
-    widthClass: 'w-[330px] sm:w-[370px] shrink-0',
+      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=160&h=160&q=80",
+    initials: "AI",
+    widthClass: "w-[330px] sm:w-[370px] shrink-0",
     requiresLiveQuoteReplacement: true,
   },
   {
-    id: 'agruni-ltd',
+    id: "agruni-ltd",
     quote:
-      'The mobile app makes household fee collection completely transparent. It prevented payment disputes and cut our admin workload in half.',
-    name: 'AGRUNI LTD',
-    handle: '@agruni_kigali',
-    avatar: '/agruni_ceo.png',
-    initials: 'AG',
-    widthClass: 'w-[340px] sm:w-[385px] shrink-0',
+      "The mobile app makes household fee collection completely transparent. It prevented payment disputes and cut our admin workload in half.",
+    name: "AGRUNI LTD",
+    handle: "@agruni_kigali",
+    avatar: "/agruni_ceo.png",
+    initials: "AG",
+    widthClass: "w-[340px] sm:w-[385px] shrink-0",
     requiresLiveQuoteReplacement: false,
   },
   {
-    id: 'inyange-industries',
+    id: "inyange-industries",
     quote:
-      'Listing our food-grade HDPE scrap on the Wastrica Marketplace connected our Masaka plant with licensed recyclers in record time.',
-    name: 'Chantal Uwase',
-    handle: '@inyange_masaka',
+      "Listing our food-grade HDPE scrap on the Wastrica Marketplace connected our Masaka plant with licensed recyclers in record time.",
+    name: "Chantal Uwase",
+    handle: "@inyange_masaka",
     avatar:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=80',
-    initials: 'CU',
-    widthClass: 'w-[330px] sm:w-[370px] shrink-0',
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=80",
+    initials: "CU",
+    widthClass: "w-[330px] sm:w-[370px] shrink-0",
     requiresLiveQuoteReplacement: true,
   },
   {
-    id: 'bralirwa-brewery',
+    id: "bralirwa-brewery",
     quote:
-      'Real-time glass and packaging telemetry across our weighbridge gives our team complete diversion visibility right from day one.',
-    name: 'Claude Hakizimana',
-    handle: '@bralirwa_rw',
+      "Real-time glass and packaging telemetry across our weighbridge gives our team complete diversion visibility right from day one.",
+    name: "Claude Hakizimana",
+    handle: "@bralirwa_rw",
     avatar:
-      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&h=160&q=80',
-    initials: 'CH',
-    widthClass: 'w-[330px] sm:w-[370px] shrink-0',
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&h=160&q=80",
+    initials: "CH",
+    widthClass: "w-[330px] sm:w-[370px] shrink-0",
     requiresLiveQuoteReplacement: true,
   },
 ];
 
 const HOME_FAQS = [
   {
-    q: 'How does the Smart Bin classify waste so quickly?',
-    a: 'Each Wastrica Smart Bin runs an quantized MobileNetV3 INT8 vision model directly on its edge gateway, classifying waste in ~198ms. If confidence drops below 70%, the frame automatically escalates to our Cloud Vision Transformer (ViT) for secondary verification.',
+    q: "How does the Smart Bin classify waste so quickly?",
+    a: "Each Wastrica Smart Bin runs an quantized MobileNetV3 INT8 vision model directly on its edge gateway, classifying waste in ~198ms. If confidence drops below 70%, the frame automatically escalates to our Cloud Vision Transformer (ViT) for secondary verification.",
   },
   {
-    q: 'Does Wastrica generate official REMA compliance reports?',
-    a: 'Yes. Every classification event, hauler manifest, and recycler transfer is logged with timestamps and weights, allowing facilities to export REMA-formatted environmental compliance PDFs and CSVs in one click.',
+    q: "Does Wastrica generate official REMA compliance reports?",
+    a: "Yes. Every classification event, hauler manifest, and recycler transfer is logged with timestamps and weights, allowing facilities to export REMA-formatted environmental compliance PDFs and CSVs in one click.",
   },
   {
-    q: 'Who can buy waste on the Wastrica Marketplace?',
-    a: 'RDB-registered recyclers, composters, and upcyclers can register on the Buyer Portal. Streams classified as E-Waste or Hazardous are strictly gated to operators holding valid REMA hazardous-handling licenses.',
+    q: "Who can buy waste on the Wastrica Marketplace?",
+    a: "RDB-registered recyclers, composters, and upcyclers can register on the Buyer Portal. Streams classified as E-Waste or Hazardous are strictly gated to operators holding valid REMA hazardous-handling licenses.",
   },
   {
-    q: 'How do households and businesses pay for waste collection?',
-    a: 'Through the Wastrica Collect mobile app and Organization Portal using MTN MoMo or Airtel Money, with real-time payment reconciliation visible to both the collection company and sector officers.',
+    q: "How do households and businesses pay for waste collection?",
+    a: "Through the Wastrica Collect mobile app and Organization Portal using MTN MoMo or Airtel Money, with real-time payment reconciliation visible to both the collection company and sector officers.",
   },
   {
-    q: 'Can existing bins and dumpsters be retrofitted with Wastrica sensors?',
-    a: 'Yes. Our modular Edge Gateway and ultrasonic fill telemetry pucks mount to standard commercial wheeled bins, underground skips, and compactors within 15 minutes, requiring zero structural modifications or external power wiring.',
+    q: "Can existing bins and dumpsters be retrofitted with Wastrica sensors?",
+    a: "Yes. Our modular Edge Gateway and ultrasonic fill telemetry pucks mount to standard commercial wheeled bins, underground skips, and compactors within 15 minutes, requiring zero structural modifications or external power wiring.",
   },
   {
-    q: 'How does automated route dispatch work for collection fleets?',
-    a: 'When smart bins cross the 80% fill threshold or scheduled pickup windows arrive, Wastrica dynamically generates optimized turn-by-turn collection manifests in the Hauler App, cutting unnecessary truck trips by up to 38%.',
+    q: "How does automated route dispatch work for collection fleets?",
+    a: "When smart bins cross the 80% fill threshold or scheduled pickup windows arrive, Wastrica dynamically generates optimized turn-by-turn collection manifests in the Hauler App, cutting unnecessary truck trips by up to 38%.",
   },
   {
-    q: 'What connectivity is supported in remote or underground loading bays?',
-    a: 'Wastrica IoT gateways support multi-carrier cellular (4G/LTE-M) with automatic fallback and offline store-and-forward. Even in basement loading docks without signal, bins log up to 14 days of events and sync immediately upon reconnecting.',
+    q: "What connectivity is supported in remote or underground loading bays?",
+    a: "Wastrica IoT gateways support multi-carrier cellular (4G/LTE-M) with automatic fallback and offline store-and-forward. Even in basement loading docks without signal, bins log up to 14 days of events and sync immediately upon reconnecting.",
   },
 ];
 
@@ -433,7 +435,7 @@ function OurProcess3DSection() {
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start start', 'end end'],
+    offset: ["start start", "end end"],
   });
 
   // Smooth spring interpolation for forward & backward scroll
@@ -445,14 +447,18 @@ function OurProcess3DSection() {
 
   // Center Intro Heading ("How Wastrica Works?") — starts front-and-center, recedes cleanly before Card 1 locks in
   const introOpacity = useTransform(smoothProgress, [0, 0.06, 0.16], [1, 1, 0]);
-  const introScale = useTransform(smoothProgress, [0, 0.06, 0.16], [1, 1, 0.86]);
+  const introScale = useTransform(
+    smoothProgress,
+    [0, 0.06, 0.16],
+    [1, 1, 0.86],
+  );
   const introY = useTransform(smoothProgress, [0, 0.06, 0.16], [0, 0, -48]);
 
   // Bottom progress bar visibility
   const stageChromeOpacity = useTransform(
     smoothProgress,
-    [0.12, 0.20, 0.94, 1],
-    [0, 1, 1, 0.9]
+    [0.12, 0.2, 0.94, 1],
+    [0, 1, 1, 0.9],
   );
 
   // ==========================================================================
@@ -465,137 +471,137 @@ function OurProcess3DSection() {
   // Card 1 (zIndex: 10)
   const c1X = useTransform(
     smoothProgress,
-    [0, 0.07, 0.22, 0.28, 0.46, 0.52, 0.68, 0.74, 0.90, 1],
-    [-340, -340, 0, 0, -14, -14, -16, -16, -20, -20]
+    [0, 0.07, 0.22, 0.28, 0.46, 0.52, 0.68, 0.74, 0.9, 1],
+    [-340, -340, 0, 0, -14, -14, -16, -16, -20, -20],
   );
   const c1Y = useTransform(
     smoothProgress,
-    [0, 0.07, 0.22, 0.28, 0.46, 0.52, 0.68, 0.74, 0.90, 1],
-    [220, 220, 38, 38, -24, -24, -74, -74, -118, -118]
+    [0, 0.07, 0.22, 0.28, 0.46, 0.52, 0.68, 0.74, 0.9, 1],
+    [220, 220, 38, 38, -24, -24, -74, -74, -118, -118],
   );
   const c1Scale = useTransform(
     smoothProgress,
-    [0, 0.07, 0.22, 0.28, 0.46, 0.52, 0.68, 0.74, 0.90, 1],
-    [0.9, 0.9, 1, 1, 0.95, 0.95, 0.90, 0.90, 0.85, 0.85]
+    [0, 0.07, 0.22, 0.28, 0.46, 0.52, 0.68, 0.74, 0.9, 1],
+    [0.9, 0.9, 1, 1, 0.95, 0.95, 0.9, 0.9, 0.85, 0.85],
   );
   const c1RotateZ = useTransform(
     smoothProgress,
-    [0, 0.07, 0.22, 0.28, 0.46, 0.52, 0.68, 0.74, 0.90, 1],
-    [-9, -9, -1.4, -1.4, -2.6, -2.6, -3.2, -3.2, -3.8, -3.8]
+    [0, 0.07, 0.22, 0.28, 0.46, 0.52, 0.68, 0.74, 0.9, 1],
+    [-9, -9, -1.4, -1.4, -2.6, -2.6, -3.2, -3.2, -3.8, -3.8],
   );
   const c1Opacity = useTransform(
     smoothProgress,
     [0, 0.07, 0.14, 1],
-    [0, 0, 1, 1]
+    [0, 0, 1, 1],
   );
   const c1Filter = useTransform(
     smoothProgress,
-    [0, 0.28, 0.46, 0.68, 0.90],
+    [0, 0.28, 0.46, 0.68, 0.9],
     [
-      'brightness(1)',
-      'brightness(1)',
-      'brightness(0.975)',
-      'brightness(0.95)',
-      'brightness(0.925)',
-    ]
+      "brightness(1)",
+      "brightness(1)",
+      "brightness(0.975)",
+      "brightness(0.95)",
+      "brightness(0.925)",
+    ],
   );
 
   // Card 2 (zIndex: 20) — Sweeps in from the right over Card 1
   const c2X = useTransform(
     smoothProgress,
-    [0, 0.28, 0.46, 0.52, 0.68, 0.74, 0.90, 1],
-    [420, 420, 0, 0, 14, 14, -10, -10]
+    [0, 0.28, 0.46, 0.52, 0.68, 0.74, 0.9, 1],
+    [420, 420, 0, 0, 14, 14, -10, -10],
   );
   const c2Y = useTransform(
     smoothProgress,
-    [0, 0.28, 0.46, 0.52, 0.68, 0.74, 0.90, 1],
-    [140, 140, 38, 38, -24, -24, -74, -74]
+    [0, 0.28, 0.46, 0.52, 0.68, 0.74, 0.9, 1],
+    [140, 140, 38, 38, -24, -24, -74, -74],
   );
   const c2Scale = useTransform(
     smoothProgress,
-    [0, 0.28, 0.46, 0.52, 0.68, 0.74, 0.90, 1],
-    [0.9, 0.9, 1, 1, 0.95, 0.95, 0.90, 0.90]
+    [0, 0.28, 0.46, 0.52, 0.68, 0.74, 0.9, 1],
+    [0.9, 0.9, 1, 1, 0.95, 0.95, 0.9, 0.9],
   );
   const c2RotateZ = useTransform(
     smoothProgress,
-    [0, 0.28, 0.46, 0.52, 0.68, 0.74, 0.90, 1],
-    [8, 8, 1.4, 1.4, 2.2, 2.2, 2.8, 2.8]
+    [0, 0.28, 0.46, 0.52, 0.68, 0.74, 0.9, 1],
+    [8, 8, 1.4, 1.4, 2.2, 2.2, 2.8, 2.8],
   );
   const c2Opacity = useTransform(
     smoothProgress,
     [0, 0.28, 0.34, 1],
-    [0, 0, 1, 1]
+    [0, 0, 1, 1],
   );
   const c2Filter = useTransform(
     smoothProgress,
-    [0, 0.52, 0.68, 0.90],
-    ['brightness(1)', 'brightness(1)', 'brightness(0.975)', 'brightness(0.95)']
+    [0, 0.52, 0.68, 0.9],
+    ["brightness(1)", "brightness(1)", "brightness(0.975)", "brightness(0.95)"],
   );
 
   // Card 3 (zIndex: 30) — Rises into foreground over Card 2, then tucks discreetly as Card 4 arrives
   const c3X = useTransform(
     smoothProgress,
-    [0, 0.52, 0.68, 0.74, 0.90, 1],
-    [280, 280, 0, 0, 16, 16]
+    [0, 0.52, 0.68, 0.74, 0.9, 1],
+    [280, 280, 0, 0, 16, 16],
   );
   const c3Y = useTransform(
     smoothProgress,
-    [0, 0.52, 0.68, 0.74, 0.90, 1],
-    [220, 220, 38, 38, -24, -24]
+    [0, 0.52, 0.68, 0.74, 0.9, 1],
+    [220, 220, 38, 38, -24, -24],
   );
   const c3Scale = useTransform(
     smoothProgress,
-    [0, 0.52, 0.68, 0.74, 0.90, 1],
-    [0.9, 0.9, 1, 1, 0.95, 0.95]
+    [0, 0.52, 0.68, 0.74, 0.9, 1],
+    [0.9, 0.9, 1, 1, 0.95, 0.95],
   );
   const c3RotateZ = useTransform(
     smoothProgress,
-    [0, 0.52, 0.68, 0.74, 0.90, 1],
-    [-6, -6, -1.2, -1.2, 2.0, 2.0]
+    [0, 0.52, 0.68, 0.74, 0.9, 1],
+    [-6, -6, -1.2, -1.2, 2.0, 2.0],
   );
   const c3Opacity = useTransform(
     smoothProgress,
     [0, 0.52, 0.58, 1],
-    [0, 0, 1, 1]
+    [0, 0, 1, 1],
   );
   const c3Filter = useTransform(
     smoothProgress,
-    [0, 0.74, 0.90],
-    ['brightness(1)', 'brightness(1)', 'brightness(0.975)']
+    [0, 0.74, 0.9],
+    ["brightness(1)", "brightness(1)", "brightness(0.975)"],
   );
 
   // Card 4 (zIndex: 40) — Sweeps in from the left over Card 3 and settles front-and-center
   const c4X = useTransform(
     smoothProgress,
-    [0, 0.74, 0.90, 1],
-    [-420, -420, 0, 0]
+    [0, 0.74, 0.9, 1],
+    [-420, -420, 0, 0],
   );
   const c4Y = useTransform(
     smoothProgress,
-    [0, 0.74, 0.90, 1],
-    [160, 160, 38, 38]
+    [0, 0.74, 0.9, 1],
+    [160, 160, 38, 38],
   );
   const c4Scale = useTransform(
     smoothProgress,
-    [0, 0.74, 0.90, 1],
-    [0.9, 0.9, 1, 1]
+    [0, 0.74, 0.9, 1],
+    [0.9, 0.9, 1, 1],
   );
   const c4RotateZ = useTransform(
     smoothProgress,
-    [0, 0.74, 0.90, 1],
-    [-7, -7, 1.2, 1.2]
+    [0, 0.74, 0.9, 1],
+    [-7, -7, 1.2, 1.2],
   );
   const c4Opacity = useTransform(
     smoothProgress,
-    [0, 0.74, 0.80, 1],
-    [0, 0, 1, 1]
+    [0, 0.74, 0.8, 1],
+    [0, 0, 1, 1],
   );
 
   // Progress bar fill for bottom indicator
   const progressFillWidth = useTransform(
     smoothProgress,
     [0.08, 0.92],
-    ['0%', '100%']
+    ["0%", "100%"],
   );
 
   const cardTransforms = [
@@ -641,11 +647,12 @@ function OurProcess3DSection() {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const sectionTop = window.scrollY + rect.top;
-    const scrollableDistance = containerRef.current.offsetHeight - window.innerHeight;
-    const targetProgress = [0.24, 0.48, 0.70, 0.92][stageIdx] ?? 0.24;
+    const scrollableDistance =
+      containerRef.current.offsetHeight - window.innerHeight;
+    const targetProgress = [0.24, 0.48, 0.7, 0.92][stageIdx] ?? 0.24;
     window.scrollTo({
       top: sectionTop + scrollableDistance * targetProgress,
-      behavior: 'smooth',
+      behavior: "smooth",
     });
   };
 
@@ -684,7 +691,7 @@ function OurProcess3DSection() {
             </span>
 
             <h2 className="mt-5 text-[42px] sm:text-[58px] lg:text-[68px] font-bold leading-[1.05] tracking-[-0.03em] text-[#0C221B]">
-              How Wastrica{' '}
+              How Wastrica{" "}
               <span
                 style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
                 className="italic font-normal text-[#134A3C]"
@@ -694,8 +701,9 @@ function OurProcess3DSection() {
             </h2>
 
             <p className="mx-auto mt-4 max-w-[500px] text-[15px] sm:text-[16px] leading-[1.65] text-[#4E635B]">
-              We built Wastrica as a closed-loop operating system, not a manual logbook.
-              Every kilogram is classified, routed, traded, and reported automatically.
+              We built Wastrica as a closed-loop operating system, not a manual
+              logbook. Every kilogram is classified, routed, traded, and
+              reported automatically.
             </p>
           </motion.div>
 
@@ -716,7 +724,7 @@ function OurProcess3DSection() {
                     opacity: t.opacity,
                     filter: t.filter,
                     zIndex: t.zIndex,
-                    transformOrigin: 'top center',
+                    transformOrigin: "top center",
                   }}
                   className="
                     absolute w-full max-w-[580px]
@@ -733,8 +741,8 @@ function OurProcess3DSection() {
                     className="pointer-events-none absolute right-20 top-7 h-10 w-24 opacity-25"
                     style={{
                       backgroundImage:
-                        'radial-gradient(#134A3C 1.2px, transparent 1.2px)',
-                      backgroundSize: '10px 10px',
+                        "radial-gradient(#134A3C 1.2px, transparent 1.2px)",
+                      backgroundSize: "10px 10px",
                     }}
                   />
 
@@ -794,7 +802,7 @@ function OurProcess3DSection() {
                 {stage.step}
               </span>
               <span className="hidden sm:inline text-[#0C221B]/80 group-hover:text-[#134A3C]">
-                {stage.title.split(' ')[0]}
+                {stage.title.split(" ")[0]}
               </span>
             </button>
           ))}
@@ -810,11 +818,7 @@ function OurProcess3DSection() {
   );
 }
 
-function TestimonialCard({
-  item,
-}: {
-  item: TestimonialItem;
-}) {
+function TestimonialCard({ item }: { item: TestimonialItem }) {
   return (
     <motion.article
       whileHover={{ y: -3 }}
@@ -929,8 +933,9 @@ function TestimonialWallSection() {
           </h2>
 
           <p className="mx-auto mt-4 max-w-[580px] text-[15px] sm:text-[16px] leading-[1.65] text-[#4E635B]">
-            Commercial generators, licensed waste collection operators, and recycling
-            partners on what changed after connecting their operations to Wastrica.
+            Commercial generators, licensed waste collection operators, and
+            recycling partners on what changed after connecting their operations
+            to Wastrica.
           </p>
         </motion.div>
       </div>
@@ -976,45 +981,45 @@ function TestimonialWallSection() {
 function ConnectedEcosystemCTASection() {
   const nodes = [
     {
-      id: 'iot',
-      label: 'Smart Bins & IoT',
+      id: "iot",
+      label: "Smart Bins & IoT",
       icon: <Cpu className="h-4 w-4" />,
-      pos: 'top-[16%] left-[10%] sm:left-[16%]',
+      pos: "top-[16%] left-[10%] sm:left-[16%]",
       floatDelay: 0,
     },
     {
-      id: 'haulers',
-      label: 'Licensed Haulers',
+      id: "haulers",
+      label: "Licensed Haulers",
       icon: <Truck className="h-4 w-4" />,
-      pos: 'top-[18%] right-[8%] sm:right-[16%]',
+      pos: "top-[18%] right-[8%] sm:right-[16%]",
       floatDelay: 1.2,
     },
     {
-      id: 'facilities',
-      label: 'Commercial Facilities',
+      id: "facilities",
+      label: "Commercial Facilities",
       icon: <Building2 className="h-4 w-4" />,
-      pos: 'top-[44%] left-[2%] sm:left-[6%]',
+      pos: "top-[44%] left-[2%] sm:left-[6%]",
       floatDelay: 2.1,
     },
     {
-      id: 'recyclers',
-      label: 'RDB Recyclers',
+      id: "recyclers",
+      label: "RDB Recyclers",
       icon: <Recycle className="h-4 w-4" />,
-      pos: 'top-[42%] right-[2%] sm:right-[7%]',
+      pos: "top-[42%] right-[2%] sm:right-[7%]",
       floatDelay: 0.9,
     },
     {
-      id: 'wallets',
-      label: 'MTN MoMo & Airtel',
+      id: "wallets",
+      label: "MTN MoMo & Airtel",
       icon: <Wallet className="h-4 w-4" />,
-      pos: 'bottom-[18%] left-[12%] sm:left-[20%]',
+      pos: "bottom-[18%] left-[12%] sm:left-[20%]",
       floatDelay: 2.8,
     },
     {
-      id: 'rema',
-      label: 'REMA Compliance',
+      id: "rema",
+      label: "REMA Compliance",
       icon: <FileCheck2 className="h-4 w-4" />,
-      pos: 'bottom-[15%] right-[10%] sm:right-[18%]',
+      pos: "bottom-[15%] right-[10%] sm:right-[18%]",
       floatDelay: 1.6,
     },
   ];
@@ -1044,7 +1049,7 @@ function ConnectedEcosystemCTASection() {
             id="connected-ecosystem-heading"
             className="mt-6 text-[40px] sm:text-[54px] lg:text-[62px] font-bold leading-[1.05] tracking-[-0.03em] text-[#0C221B]"
           >
-            Your Waste Ecosystem,{' '}
+            Your Waste Ecosystem,{" "}
             <span
               style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
               className="italic font-normal text-[#0C221B]"
@@ -1055,9 +1060,9 @@ function ConnectedEcosystemCTASection() {
 
           {/* Subtitle */}
           <p className="mx-auto mt-4 max-w-[620px] text-[15px] sm:text-[16.5px] leading-[1.65] text-[#4E635B]">
-            Bring facilities, licensed waste haulers, RDB recyclers, and statutory compliance
-            into one streamlined workspace. Connect the operations you already run and keep every
-            stream in sync.
+            Bring facilities, licensed waste haulers, RDB recyclers, and
+            statutory compliance into one streamlined workspace. Connect the
+            operations you already run and keep every stream in sync.
           </p>
         </div>
 
@@ -1087,7 +1092,7 @@ function ConnectedEcosystemCTASection() {
             transition={{
               duration: 4.5,
               repeat: Infinity,
-              ease: 'easeInOut',
+              ease: "easeInOut",
             }}
             className="pointer-events-none absolute h-[160px] w-[160px] sm:h-[190px] sm:w-[190px] rounded-full border border-[#134A3C]/25 bg-[#134A3C]/[0.02]"
           />
@@ -1103,7 +1108,7 @@ function ConnectedEcosystemCTASection() {
               duration: 4.5,
               delay: 1.2,
               repeat: Infinity,
-              ease: 'easeInOut',
+              ease: "easeInOut",
             }}
             className="pointer-events-none absolute h-[160px] w-[160px] sm:h-[190px] sm:w-[190px] rounded-full border border-[#134A3C]/15"
           />
@@ -1113,7 +1118,7 @@ function ConnectedEcosystemCTASection() {
              ============================================================== */}
           <motion.div
             whileHover={{ scale: 1.08 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 20 }}
+            transition={{ type: "spring", stiffness: 350, damping: 20 }}
             className="relative z-20 flex h-[105px] w-[105px] sm:h-[120px] sm:w-[120px] items-center justify-center rounded-[32px] sm:rounded-[36px] bg-gradient-to-br from-[#1E5D4B] via-[#134A3C] to-[#0A261E] p-2 shadow-[0_20px_55px_-10px_rgba(19,74,60,0.48)] ring-1 ring-white/25"
           >
             {/* Inner Squircle with Green Wastrica Icon */}
@@ -1148,7 +1153,7 @@ function ConnectedEcosystemCTASection() {
                 duration: 4,
                 delay: node.floatDelay,
                 repeat: Infinity,
-                ease: 'easeInOut',
+                ease: "easeInOut",
               }}
               whileHover={{ scale: 1.07, y: -2 }}
               className={`absolute ${node.pos} z-20 cursor-pointer select-none`}
@@ -1187,7 +1192,8 @@ function ConnectedEcosystemCTASection() {
           </div>
 
           <p className="text-[12px] text-[#6E827A] mt-1">
-            No credit card required · Instant setup in 15 minutes · REMA audit ready
+            No credit card required · Instant setup in 15 minutes · REMA audit
+            ready
           </p>
         </div>
       </div>
@@ -1196,22 +1202,48 @@ function ConnectedEcosystemCTASection() {
 }
 
 function ContactSection() {
+  const toast = useToast();
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    website: '',
-    message: '',
+    name: "",
+    email: "",
+    website: "",
+    message: "",
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
+    setError("");
+    try {
+      await backend("/v1/public/contact-messages", {
+        method: "POST",
+        body: JSON.stringify({
+          full_name: formData.name,
+          email: formData.email,
+          subject: "Website enquiry",
+          message: formData.message,
+          ...(formData.website.trim()
+            ? { website: formData.website.trim() }
+            : {}),
+        }),
+      });
       setSubmitted(true);
-    }, 700);
+      toast.success(
+        "Application received",
+        "Your enquiry has been saved for the Wastrica team.",
+      );
+    } catch (failure) {
+      const message =
+        failure instanceof Error ? failure.message : "Please try again.";
+      setError(message);
+      toast.error("Could not send application", message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -1248,7 +1280,9 @@ function ContactSection() {
 
               {/* Subheadline */}
               <p className="mt-4 text-[15px] sm:text-[16px] leading-[1.6] text-[#4E635B] max-w-[440px]">
-                Get a custom demo. See what Wastrica can do with your facility&apos;s data, and explore automated deployment plans built for your team.
+                Get a custom demo. See what Wastrica can do with your
+                facility&apos;s data, and explore automated deployment plans
+                built for your team.
               </p>
             </div>
 
@@ -1327,7 +1361,8 @@ function ContactSection() {
                 <div className="flex items-center gap-2">
                   <Clock className="h-3.5 w-3.5 text-[#134A3C]" />
                   <span>
-                    <strong className="text-[#0C221B]">Hours:</strong> Mon–Fri, 8:00 AM – 6:00 PM CAT
+                    <strong className="text-[#0C221B]">Hours:</strong> Mon–Fri,
+                    8:00 AM – 6:00 PM CAT
                   </span>
                 </div>
                 <span className="flex items-center gap-1.5 font-semibold text-[#134A3C]">
@@ -1353,13 +1388,19 @@ function ContactSection() {
                   Application Received
                 </h3>
                 <p className="mx-auto mt-2 text-[14px] text-[#4E635B] max-w-sm leading-relaxed">
-                  Thank you! Our sales and partnerships team has received your details and will get back to you shortly.
+                  Thank you! Our sales and partnerships team has received your
+                  details and will get back to you shortly.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setSubmitted(false);
-                    setFormData({ name: '', email: '', website: '', message: '' });
+                    setFormData({
+                      name: "",
+                      email: "",
+                      website: "",
+                      message: "",
+                    });
                   }}
                   className="mt-6 rounded-lg border border-[#D0DDD5] bg-[#F7FAF8] px-5 py-2 text-[13px] font-semibold text-[#0C221B] hover:bg-[#EAF3EE] transition-colors"
                 >
@@ -1368,6 +1409,14 @@ function ContactSection() {
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+                {error && (
+                  <p
+                    role="alert"
+                    className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
+                  >
+                    {error}
+                  </p>
+                )}
                 {/* Full name * */}
                 <div>
                   <label className="block text-[13px] font-medium text-[#0C221B] mb-1.5">
@@ -1377,7 +1426,11 @@ function ContactSection() {
                     type="text"
                     required
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    minLength={2}
+                    maxLength={255}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
                     placeholder="Amara Okonkwo"
                     className="w-full rounded-md border border-[#D7E2DC] bg-white px-4 py-3 text-[14.5px] text-[#0C221B] placeholder-[#9AA9A1] focus:border-[#0C221B] focus:outline-none transition-colors shadow-2xs"
                   />
@@ -1392,7 +1445,10 @@ function ContactSection() {
                     type="email"
                     required
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    maxLength={255}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
                     placeholder="you@example.com"
                     className="w-full rounded-md border border-[#D7E2DC] bg-white px-4 py-3 text-[14.5px] text-[#0C221B] placeholder-[#9AA9A1] focus:border-[#0C221B] focus:outline-none transition-colors shadow-2xs"
                   />
@@ -1407,10 +1463,13 @@ function ContactSection() {
                     <span className="text-[12px] text-[#7A8C84]">optional</span>
                   </div>
                   <input
-                    type="text"
+                    type="url"
                     value={formData.website}
-                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                    placeholder="www.example.com"
+                    maxLength={500}
+                    onChange={(e) =>
+                      setFormData({ ...formData, website: e.target.value })
+                    }
+                    placeholder="https://www.example.com"
                     className="w-full rounded-md border border-[#D7E2DC] bg-white px-4 py-3 text-[14.5px] text-[#0C221B] placeholder-[#9AA9A1] focus:border-[#0C221B] focus:outline-none transition-colors shadow-2xs"
                   />
                 </div>
@@ -1419,14 +1478,18 @@ function ContactSection() {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-[13px] font-medium text-[#0C221B]">
-                      How can we help you?
+                      How can we help you? *
                     </label>
-                    <span className="text-[12px] text-[#7A8C84]">optional</span>
                   </div>
                   <textarea
+                    required
+                    minLength={10}
+                    maxLength={3000}
                     rows={4}
                     value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, message: e.target.value })
+                    }
                     placeholder="Tell us about your company how we can help with it"
                     className="w-full rounded-md border border-[#D7E2DC] bg-white px-4 py-3 text-[14.5px] text-[#0C221B] placeholder-[#9AA9A1] focus:border-[#0C221B] focus:outline-none transition-colors resize-none shadow-2xs"
                   />
@@ -1438,17 +1501,23 @@ function ContactSection() {
                   disabled={submitting}
                   className="w-full rounded-md bg-[#0C221B] hover:bg-[#134A3C] py-3.5 sm:py-4 text-[13px] font-bold uppercase tracking-[0.06em] text-white transition-all shadow-sm disabled:opacity-70 mt-2 cursor-pointer"
                 >
-                  {submitting ? 'Submitting...' : 'SEND APPLICATION'}
+                  {submitting ? "Submitting..." : "SEND APPLICATION"}
                 </button>
 
                 {/* Fine print legal disclaimer */}
                 <p className="text-center text-[12px] text-[#6E8078] pt-1">
-                  By submitting this form you agree to our{' '}
-                  <Link href="/terms" className="underline hover:text-[#0C221B]">
+                  By submitting this form you agree to our{" "}
+                  <Link
+                    href="/terms"
+                    className="underline hover:text-[#0C221B]"
+                  >
                     Terms &amp; Conditions
-                  </Link>{' '}
-                  and{' '}
-                  <Link href="/privacy" className="underline hover:text-[#0C221B]">
+                  </Link>{" "}
+                  and{" "}
+                  <Link
+                    href="/privacy"
+                    className="underline hover:text-[#0C221B]"
+                  >
                     Privacy Policy
                   </Link>
                   .
@@ -1463,8 +1532,12 @@ function ContactSection() {
 }
 
 export default function HomePage() {
-  const [phoneScreen, setPhoneScreen] = useState<'workspace' | 'pickup'>('workspace');
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+  const [phoneScreen, setPhoneScreen] = useState<"workspace" | "pickup">(
+    "workspace",
+  );
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">(
+    "monthly",
+  );
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
@@ -1475,7 +1548,10 @@ export default function HomePage() {
           {/* ================================================================
               1. HERO SECTION — EXACT VAYNEX CENTERED ARCH + IPHONE + 4 FLOATING CARDS
              ================================================================ */}
-          <section id="hero" className="relative overflow-hidden bg-[linear-gradient(180deg,#0D4030_0%,#15513E_36%,#3A7865_64%,#CDE0D8_83%,#FFFFFF_98%)] pt-[122px] pb-12 lg:pt-[138px] lg:pb-16">
+          <section
+            id="hero"
+            className="relative overflow-hidden bg-[linear-gradient(180deg,#0D4030_0%,#15513E_36%,#3A7865_64%,#CDE0D8_83%,#FFFFFF_98%)] pt-[122px] pb-12 lg:pt-[138px] lg:pb-16"
+          >
             {/* Soft radial center spotlight */}
             <div
               aria-hidden="true"
@@ -1508,8 +1584,9 @@ export default function HomePage() {
 
                 {/* Centered Subheadline */}
                 <p className="mx-auto mt-5 max-w-[530px] text-[14.5px] sm:text-[16px] leading-[1.6] text-white/85 font-normal">
-                  Wastrica brings waste classification, payments, compliance, and recycling into one
-                  intelligent workspace—giving you the clarity to make better decisions every day.
+                  Wastrica brings waste classification, payments, compliance,
+                  and recycling into one intelligent workspace—giving you the
+                  clarity to make better decisions every day.
                 </p>
 
                 {/* Dual Centered Pill Buttons */}
@@ -1550,8 +1627,18 @@ export default function HomePage() {
                     >
                       <div className="flex items-center gap-3.5">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C4DFD5] text-[#134A3C]">
-                          <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 5L5 19M5 19h10M5 19V9" />
+                          <svg
+                            className="h-4 w-4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2.2}
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M19 5L5 19M5 19h10M5 19V9"
+                            />
                           </svg>
                         </div>
                         <div>
@@ -1585,7 +1672,9 @@ export default function HomePage() {
                             AI INSIGHT
                           </span>
                         </div>
-                        <span className="text-[11px] text-[#8FA19A]">Just now</span>
+                        <span className="text-[11px] text-[#8FA19A]">
+                          Just now
+                        </span>
                       </div>
                       <p className="mt-3.5 text-[14.5px] font-medium leading-snug text-[#0C221B]">
                         You diverted 18% more recyclable plastic this month.
@@ -1603,10 +1692,16 @@ export default function HomePage() {
                     <div className="relative w-[312px] sm:w-[326px] rounded-t-[50px] border-[10px] border-b-0 border-[#1A1D1C] bg-white pt-3 px-4 pb-8 shadow-[0_24px_65px_rgba(10,38,29,0.28)] overflow-hidden">
                       {/* Phone Status Bar + Dynamic Island */}
                       <div className="relative flex items-center justify-between px-2 pt-0.5 pb-4">
-                        <span className="text-[11px] font-semibold text-[#0C221B]">9:41</span>
+                        <span className="text-[11px] font-semibold text-[#0C221B]">
+                          9:41
+                        </span>
                         <div className="mx-auto h-[22px] w-[82px] rounded-full bg-[#0A0C0B]" />
                         <div className="flex items-center gap-1 text-[#0C221B]">
-                          <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
+                          <svg
+                            className="h-3 w-3"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
                             <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
                           </svg>
                           <div className="h-2.5 w-4 rounded-xs border border-[#0C221B] p-0.5">
@@ -1615,7 +1710,7 @@ export default function HomePage() {
                         </div>
                       </div>
 
-                      {phoneScreen === 'workspace' ? (
+                      {phoneScreen === "workspace" ? (
                         <div>
                           {/* User Header Row — Directly under Dynamic Island just like VAYNEX */}
                           <div className="flex items-center justify-between">
@@ -1624,7 +1719,9 @@ export default function HomePage() {
                                 AI
                               </div>
                               <div>
-                                <div className="text-[10px] text-[#758A82]">Good morning</div>
+                                <div className="text-[10px] text-[#758A82]">
+                                  Good morning
+                                </div>
                                 <div className="text-[13px] font-bold text-[#0C221B]">
                                   Amina Ingabire
                                 </div>
@@ -1632,12 +1729,22 @@ export default function HomePage() {
                             </div>
                             <button
                               type="button"
-                              onClick={() => setPhoneScreen('pickup')}
+                              onClick={() => setPhoneScreen("pickup")}
                               title="View pickup alert"
                               className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F2F6F4] text-[#0C221B]"
                             >
-                              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                              <svg
+                                className="h-4 w-4"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={1.8}
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                                />
                               </svg>
                             </button>
                           </div>
@@ -1645,7 +1752,9 @@ export default function HomePage() {
                           {/* Total Balance / Value Card */}
                           <div className="mt-4 rounded-[20px] bg-[#E3EFEA] p-4">
                             <div className="flex items-center justify-between">
-                              <span className="text-[11px] text-[#536B62]">Total waste value</span>
+                              <span className="text-[11px] text-[#536B62]">
+                                Total waste value
+                              </span>
                               <span className="rounded-full bg-[#C8E2D8] px-2 py-0.5 text-[9.5px] font-bold text-[#134A3C]">
                                 ↗ +12.4%
                               </span>
@@ -1656,32 +1765,37 @@ export default function HomePage() {
 
                             {/* 11-Bar Mini Chart */}
                             <div className="mt-3 flex h-12 items-end justify-between gap-1.5">
-                              {[38, 46, 42, 55, 48, 62, 58, 70, 64, 76, 95].map((h, i) => (
-                                <div
-                                  key={i}
-                                  style={{ height: `${h}%` }}
-                                  className={`flex-1 rounded-t-full ${
-                                    i === 10 ? 'bg-[#1C5846]' : 'bg-[#C7DDD4]'
-                                  }`}
-                                />
-                              ))}
+                              {[38, 46, 42, 55, 48, 62, 58, 70, 64, 76, 95].map(
+                                (h, i) => (
+                                  <div
+                                    key={i}
+                                    style={{ height: `${h}%` }}
+                                    className={`flex-1 rounded-t-full ${
+                                      i === 10 ? "bg-[#1C5846]" : "bg-[#C7DDD4]"
+                                    }`}
+                                  />
+                                ),
+                              )}
                             </div>
                           </div>
 
                           {/* 4 Circular Action Buttons */}
                           <div className="mt-4 grid grid-cols-4 gap-2 text-center">
                             {[
-                              { label: 'Dispatch', active: true, icon: '↗' },
-                              { label: 'Scan Bin', active: false, icon: '↙' },
-                              { label: 'Sell Lot', active: false, icon: '+' },
-                              { label: 'REMA PDF', active: false, icon: '▤' },
+                              { label: "Dispatch", active: true, icon: "↗" },
+                              { label: "Scan Bin", active: false, icon: "↙" },
+                              { label: "Sell Lot", active: false, icon: "+" },
+                              { label: "REMA PDF", active: false, icon: "▤" },
                             ].map((btn) => (
-                              <div key={btn.label} className="flex flex-col items-center gap-1">
+                              <div
+                                key={btn.label}
+                                className="flex flex-col items-center gap-1"
+                              >
                                 <div
                                   className={`flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-bold ${
                                     btn.active
-                                      ? 'bg-[#1C5846] text-white'
-                                      : 'bg-[#F2F6F4] text-[#0C221B]'
+                                      ? "bg-[#1C5846] text-white"
+                                      : "bg-[#F2F6F4] text-[#0C221B]"
                                   }`}
                                 >
                                   {btn.icon}
@@ -1782,8 +1896,8 @@ export default function HomePage() {
                               Never Miss a Pickup
                             </h3>
                             <p className="mt-2 text-[11.5px] leading-relaxed text-[#465650]">
-                              Get instant alerts when your bin is almost full, overflowing, or
-                              needs attention.
+                              Get instant alerts when your bin is almost full,
+                              overflowing, or needs attention.
                             </p>
                             <div className="mt-4 flex items-center justify-center gap-1">
                               <span className="h-1.5 w-5 rounded-full bg-[#063726]" />
@@ -1792,7 +1906,7 @@ export default function HomePage() {
                             </div>
                             <button
                               type="button"
-                              onClick={() => setPhoneScreen('workspace')}
+                              onClick={() => setPhoneScreen("workspace")}
                               className="mt-5 w-full rounded-full bg-[#063726] py-2.5 text-[12px] font-semibold text-white"
                             >
                               Next
@@ -1833,7 +1947,7 @@ export default function HomePage() {
                       <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-white/80">
                         <motion.div
                           initial={{ width: 0 }}
-                          animate={{ width: '75%' }}
+                          animate={{ width: "75%" }}
                           transition={{ duration: 0.7, delay: 0.35 }}
                           className="h-full rounded-full bg-[#1C5846]"
                         />
@@ -1867,19 +1981,22 @@ export default function HomePage() {
                       {/* 7-Day Mini Bar Chart (M T W T F S S) */}
                       <div className="mt-4 grid grid-cols-7 items-end gap-2 h-14">
                         {[
-                          { day: 'M', h: 42, active: false },
-                          { day: 'T', h: 58, active: false },
-                          { day: 'W', h: 48, active: false },
-                          { day: 'T', h: 68, active: false },
-                          { day: 'F', h: 52, active: false },
-                          { day: 'S', h: 92, active: true },
-                          { day: 'S', h: 45, active: false },
+                          { day: "M", h: 42, active: false },
+                          { day: "T", h: 58, active: false },
+                          { day: "W", h: 48, active: false },
+                          { day: "T", h: 68, active: false },
+                          { day: "F", h: 52, active: false },
+                          { day: "S", h: 92, active: true },
+                          { day: "S", h: 45, active: false },
                         ].map((bar, idx) => (
-                          <div key={idx} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                          <div
+                            key={idx}
+                            className="flex flex-col items-center gap-1.5 h-full justify-end"
+                          >
                             <div
                               style={{ height: `${bar.h}%` }}
                               className={`w-full rounded-md ${
-                                bar.active ? 'bg-[#346B5C]' : 'bg-[#ECF2EF]'
+                                bar.active ? "bg-[#346B5C]" : "bg-[#ECF2EF]"
                               }`}
                             />
                             <span className="text-[9.5px] font-medium text-[#8FA19A]">
@@ -1898,7 +2015,10 @@ export default function HomePage() {
           {/* ================================================================
               2. WHY WASTRICA — ORBITAL FLOATING PILLS ("Sound familiar?")
              ================================================================ */}
-          <section id="about" className="relative overflow-hidden bg-white py-20 lg:py-28">
+          <section
+            id="about"
+            className="relative overflow-hidden bg-white py-20 lg:py-28"
+          >
             {/* Precision Diagonal Technical Blueprint Grid Background */}
             <DiagonalTechnicalGridOverlay />
 
@@ -1992,8 +2112,9 @@ export default function HomePage() {
                 </h2>
 
                 <p className="mx-auto mt-4 max-w-[500px] text-[14.5px] sm:text-[15.5px] leading-[1.6] text-[#4E635B]">
-                  From disposal point to circular marketplace, we follow a clear and structured
-                  process to deliver verified, execution-ready results.
+                  From disposal point to circular marketplace, we follow a clear
+                  and structured process to deliver verified, execution-ready
+                  results.
                 </p>
               </motion.div>
 
@@ -2001,60 +2122,110 @@ export default function HomePage() {
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                 {[
                   {
-                    span: 'lg:col-span-4',
-                    title: 'Edge AI Waste Classification',
+                    span: "lg:col-span-4",
+                    title: "Edge AI Waste Classification",
                     description:
-                      'We design sub-250ms computer vision gateways that turn mixed disposal points into clear, accurately sorted waste streams across 7 fractions.',
+                      "We design sub-250ms computer vision gateways that turn mixed disposal points into clear, accurately sorted waste streams across 7 fractions.",
                     icon: (
-                      <svg className="h-6 w-6 text-[#134A3C]" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 9h16M4 15h16M9 4v16M15 4v16" />
+                      <svg
+                        className="h-6 w-6 text-[#134A3C]"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.7}
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M4 9h16M4 15h16M9 4v16M15 4v16"
+                        />
                       </svg>
                     ),
                   },
                   {
-                    span: 'lg:col-span-4',
-                    title: 'Smart Fleet & Route Dispatch',
+                    span: "lg:col-span-4",
+                    title: "Smart Fleet & Route Dispatch",
                     description:
-                      'We build automated, fill-triggered collection workflows using ultrasonic sensors to ensure optimal fleet speed, route density, and zero overflows.',
+                      "We build automated, fill-triggered collection workflows using ultrasonic sensors to ensure optimal fleet speed, route density, and zero overflows.",
                     icon: (
-                      <svg className="h-6 w-6 text-[#134A3C]" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
+                      <svg
+                        className="h-6 w-6 text-[#134A3C]"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.7}
+                        viewBox="0 0 24 24"
+                      >
                         <rect x="4" y="4" width="6" height="6" rx="1.5" />
                         <rect x="14" y="14" width="6" height="6" rx="1.5" />
                         <circle cx="17" cy="7" r="3" />
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M7 14l-2 3 2 3 2-3-2-3z" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M7 14l-2 3 2 3 2-3-2-3z"
+                        />
                       </svg>
                     ),
                   },
                   {
-                    span: 'lg:col-span-4',
-                    title: 'Circular Waste Marketplace',
+                    span: "lg:col-span-4",
+                    title: "Circular Waste Marketplace",
                     description:
-                      'We create transparent trading channels that directly align commercial waste generators with RDB-licensed recyclers across every district.',
+                      "We create transparent trading channels that directly align commercial waste generators with RDB-licensed recyclers across every district.",
                     icon: (
-                      <svg className="h-6 w-6 text-[#134A3C]" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l2.2 4.5L19 9.7l-3.5 3.4.8 4.9L12 15.7 7.7 18l.8-4.9L5 9.7l4.8-2.2L12 3z" />
+                      <svg
+                        className="h-6 w-6 text-[#134A3C]"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.7}
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 3l2.2 4.5L19 9.7l-3.5 3.4.8 4.9L12 15.7 7.7 18l.8-4.9L5 9.7l4.8-2.2L12 3z"
+                        />
                       </svg>
                     ),
                   },
                   {
-                    span: 'lg:col-span-6',
-                    title: 'Automated REMA Compliance',
+                    span: "lg:col-span-6",
+                    title: "Automated REMA Compliance",
                     description:
-                      'We support facilities and district officers through automated monthly environmental compliance reports and audit-ready manifests without manual overhead.',
+                      "We support facilities and district officers through automated monthly environmental compliance reports and audit-ready manifests without manual overhead.",
                     icon: (
-                      <svg className="h-6 w-6 text-[#134A3C]" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 13a8 8 0 0116 0v3a2 2 0 01-2 2h-1a1 1 0 01-1-1v-4a1 1 0 011-1h2M4 13v3a2 2 0 002 2h1a1 1 0 001-1v-4a1 1 0 00-1-1H5" />
+                      <svg
+                        className="h-6 w-6 text-[#134A3C]"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.7}
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M4 13a8 8 0 0116 0v3a2 2 0 01-2 2h-1a1 1 0 01-1-1v-4a1 1 0 011-1h2M4 13v3a2 2 0 002 2h1a1 1 0 001-1v-4a1 1 0 00-1-1H5"
+                        />
                       </svg>
                     ),
                   },
                   {
-                    span: 'lg:col-span-6',
-                    title: 'Optimization & Fee Reconciliation',
+                    span: "lg:col-span-6",
+                    title: "Optimization & Fee Reconciliation",
                     description:
-                      'We continuously refine collection routes, calibrate edge AI models, and reconcile MTN MoMo & Airtel Money household fees with real-time sector metrics.',
+                      "We continuously refine collection routes, calibrate edge AI models, and reconcile MTN MoMo & Airtel Money household fees with real-time sector metrics.",
                     icon: (
-                      <svg className="h-6 w-6 text-[#134A3C]" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6L3 12l9 6 9-6-9-6z" />
+                      <svg
+                        className="h-6 w-6 text-[#134A3C]"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.7}
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 6L3 12l9 6 9-6-9-6z"
+                        />
                       </svg>
                     ),
                   },
@@ -2079,8 +2250,9 @@ export default function HomePage() {
                       aria-hidden="true"
                       className="pointer-events-none absolute right-5 top-4 h-12 w-24 opacity-35"
                       style={{
-                        backgroundImage: 'radial-gradient(#134A3C 1.25px, transparent 1.25px)',
-                        backgroundSize: '10px 10px',
+                        backgroundImage:
+                          "radial-gradient(#134A3C 1.25px, transparent 1.25px)",
+                        backgroundSize: "10px 10px",
                       }}
                     />
 
@@ -2115,7 +2287,10 @@ export default function HomePage() {
           {/* ================================================================
               7. VAYNEX CHOOSE WHAT WORKS FOR YOU PRICING SECTION
              ================================================================ */}
-          <section id="pricing" className="relative overflow-hidden py-24 lg:py-28 bg-white border-t border-[#E8EFEA]">
+          <section
+            id="pricing"
+            className="relative overflow-hidden py-24 lg:py-28 bg-white border-t border-[#E8EFEA]"
+          >
             {/* Precision Diagonal Technical Blueprint Grid Background */}
             <DiagonalTechnicalGridOverlay />
 
@@ -2123,7 +2298,7 @@ export default function HomePage() {
               {/* Centered Headline matching reference image 1:1 */}
               <div className="text-center max-w-2xl mx-auto mb-14 lg:mb-16">
                 <h2 className="text-[40px] sm:text-[52px] lg:text-[60px] font-bold text-[#0C221B] tracking-[-0.03em] leading-[1.06]">
-                  Choose What{' '}
+                  Choose What{" "}
                   <span
                     style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
                     className="italic font-normal text-[#0C221B]"
@@ -2133,37 +2308,38 @@ export default function HomePage() {
                 </h2>
 
                 <p className="mt-4 text-[15px] sm:text-[16px] text-[#4E635B] max-w-xl mx-auto leading-relaxed">
-                  Start free and unlock more powerful waste intelligence and compliance tools as your needs grow.
+                  Start free and unlock more powerful waste intelligence and
+                  compliance tools as your needs grow.
                 </p>
 
                 {/* Monthly / Annual Billing Toggle */}
                 <div className="mt-8 inline-flex items-center gap-1 rounded-full border border-[#D8E4DE] bg-white p-1 shadow-2xs">
                   <button
                     type="button"
-                    onClick={() => setBillingCycle('monthly')}
+                    onClick={() => setBillingCycle("monthly")}
                     className={`rounded-full px-5 py-1.5 text-[12.5px] font-bold transition-all ${
-                      billingCycle === 'monthly'
-                        ? 'bg-[#134A3C] text-white shadow-2xs'
-                        : 'text-[#4E635B] hover:text-[#0C221B]'
+                      billingCycle === "monthly"
+                        ? "bg-[#134A3C] text-white shadow-2xs"
+                        : "text-[#4E635B] hover:text-[#0C221B]"
                     }`}
                   >
                     Monthly
                   </button>
                   <button
                     type="button"
-                    onClick={() => setBillingCycle('annual')}
+                    onClick={() => setBillingCycle("annual")}
                     className={`inline-flex items-center gap-1.5 rounded-full px-5 py-1.5 text-[12.5px] font-bold transition-all ${
-                      billingCycle === 'annual'
-                        ? 'bg-[#134A3C] text-white shadow-2xs'
-                        : 'text-[#4E635B] hover:text-[#0C221B]'
+                      billingCycle === "annual"
+                        ? "bg-[#134A3C] text-white shadow-2xs"
+                        : "text-[#4E635B] hover:text-[#0C221B]"
                     }`}
                   >
                     <span>Annual</span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        billingCycle === 'annual'
-                          ? 'bg-emerald-400/25 text-emerald-200'
-                          : 'bg-[#ECF2EF] text-[#134A3C]'
+                        billingCycle === "annual"
+                          ? "bg-emerald-400/25 text-emerald-200"
+                          : "bg-[#ECF2EF] text-[#134A3C]"
                       }`}
                     >
                       Save 20%
@@ -2176,7 +2352,8 @@ export default function HomePage() {
               <div className="grid gap-6 md:grid-cols-3 lg:gap-7 items-stretch">
                 {HOME_PRICING_TIERS.map((tier) => {
                   const isPro = tier.highlighted;
-                  const currentPrice = billingCycle === 'monthly' ? tier.price : tier.annualPrice;
+                  const currentPrice =
+                    billingCycle === "monthly" ? tier.price : tier.annualPrice;
 
                   return (
                     <motion.div
@@ -2185,8 +2362,8 @@ export default function HomePage() {
                       transition={{ duration: 0.25 }}
                       className={`relative flex flex-col justify-between rounded-[28px] p-8 lg:p-9 transition-all duration-300 ${
                         isPro
-                          ? 'bg-[#124B3B] text-white shadow-[0_24px_55px_-12px_rgba(18,75,59,0.36)]'
-                          : 'bg-white border border-[#E1EAE5] text-[#0C221B] shadow-[0_4px_24px_rgba(12,34,27,0.04)] hover:border-[#134A3C]/35 hover:shadow-[0_12px_32px_rgba(12,34,27,0.08)]'
+                          ? "bg-[#124B3B] text-white shadow-[0_24px_55px_-12px_rgba(18,75,59,0.36)]"
+                          : "bg-white border border-[#E1EAE5] text-[#0C221B] shadow-[0_4px_24px_rgba(12,34,27,0.04)] hover:border-[#134A3C]/35 hover:shadow-[0_12px_32px_rgba(12,34,27,0.08)]"
                       }`}
                     >
                       <div>
@@ -2194,7 +2371,7 @@ export default function HomePage() {
                         <div className="flex items-center justify-between min-h-[28px]">
                           <span
                             className={`text-[11px] font-bold uppercase tracking-[0.15em] ${
-                              isPro ? 'text-[#9FE2D1]' : 'text-[#6B7E76]'
+                              isPro ? "text-[#9FE2D1]" : "text-[#6B7E76]"
                             }`}
                           >
                             {tier.tierLabel}
@@ -2202,7 +2379,10 @@ export default function HomePage() {
 
                           {tier.popularBadge && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[10px] font-bold tracking-[0.08em] uppercase text-[#0C2E24] shadow-xs">
-                              <svg className="h-2.5 w-2.5 fill-current" viewBox="0 0 24 24">
+                              <svg
+                                className="h-2.5 w-2.5 fill-current"
+                                viewBox="0 0 24 24"
+                              >
                                 <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
                               </svg>
                               <span>{tier.popularBadge}</span>
@@ -2214,14 +2394,14 @@ export default function HomePage() {
                         <div className="mt-5 flex items-baseline gap-1.5">
                           <span
                             className={`text-[46px] font-bold tracking-tight tabular-nums leading-none ${
-                              isPro ? 'text-white' : 'text-[#0C221B]'
+                              isPro ? "text-white" : "text-[#0C221B]"
                             }`}
                           >
                             {currentPrice}
                           </span>
                           <span
                             className={`text-[13px] font-normal ${
-                              isPro ? 'text-white/70' : 'text-[#6B7E76]'
+                              isPro ? "text-white/70" : "text-[#6B7E76]"
                             }`}
                           >
                             / month
@@ -2231,7 +2411,7 @@ export default function HomePage() {
                         {/* Tagline / Subtitle */}
                         <p
                           className={`mt-2.5 text-[13.5px] font-normal ${
-                            isPro ? 'text-white/80' : 'text-[#556961]'
+                            isPro ? "text-white/80" : "text-[#556961]"
                           }`}
                         >
                           {tier.description}
@@ -2241,19 +2421,22 @@ export default function HomePage() {
                         <div
                           aria-hidden="true"
                           className={`my-6 h-[1px] w-full ${
-                            isPro ? 'bg-white/15' : 'bg-[#E8EFEA]'
+                            isPro ? "bg-white/15" : "bg-[#E8EFEA]"
                           }`}
                         />
 
                         {/* Feature List with Circular Soft-Check Badges */}
                         <ul className="space-y-3.5">
                           {tier.features.map((feat) => (
-                            <li key={feat} className="flex items-center gap-3 text-[13.5px]">
+                            <li
+                              key={feat}
+                              className="flex items-center gap-3 text-[13.5px]"
+                            >
                               <span
                                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
                                   isPro
-                                    ? 'bg-white/15 text-[#8AE6CC]'
-                                    : 'bg-[#E6F0EB] text-[#134A3C]'
+                                    ? "bg-white/15 text-[#8AE6CC]"
+                                    : "bg-[#E6F0EB] text-[#134A3C]"
                                 }`}
                               >
                                 <svg
@@ -2270,7 +2453,7 @@ export default function HomePage() {
                               </span>
                               <span
                                 className={`font-medium ${
-                                  isPro ? 'text-white/90' : 'text-[#2C3E37]'
+                                  isPro ? "text-white/90" : "text-[#2C3E37]"
                                 }`}
                               >
                                 {feat}
@@ -2285,8 +2468,8 @@ export default function HomePage() {
                         href={tier.buttonHref}
                         className={`mt-9 flex w-full items-center justify-center rounded-full py-3 text-[13.5px] font-semibold transition-all ${
                           isPro
-                            ? 'bg-white text-[#0F3D30] hover:bg-[#EBF7F2] shadow-sm font-bold'
-                            : 'border border-[#D5E2DB] bg-white text-[#0C221B] hover:bg-[#F2F7F4] hover:border-[#134A3C]/30 shadow-2xs'
+                            ? "bg-white text-[#0F3D30] hover:bg-[#EBF7F2] shadow-sm font-bold"
+                            : "border border-[#D5E2DB] bg-white text-[#0C221B] hover:bg-[#F2F7F4] hover:border-[#134A3C]/30 shadow-2xs"
                         }`}
                       >
                         <span>{tier.buttonText}</span>
@@ -2301,7 +2484,10 @@ export default function HomePage() {
           {/* ================================================================
               9. STICKY 2-COLUMN FAQ SECTION (Adapted from Vaynex / FAQ Template)
              ================================================================ */}
-          <section id="faq" className="relative overflow-hidden py-24 bg-white border-t border-[#E8EFEA]">
+          <section
+            id="faq"
+            className="relative overflow-hidden py-24 bg-white border-t border-[#E8EFEA]"
+          >
             {/* Precision Diagonal Technical Blueprint Grid Background */}
             <DiagonalTechnicalGridOverlay />
 
@@ -2315,8 +2501,9 @@ export default function HomePage() {
                     Frequently asked questions
                   </h2>
                   <p className="text-[#5F6F68] text-[15.5px] leading-relaxed mb-8">
-                    Everything you need to know about deploying Wastrica Smart Bins, automating REMA
-                    compliance, and trading on the marketplace.
+                    Everything you need to know about deploying Wastrica Smart
+                    Bins, automating REMA compliance, and trading on the
+                    marketplace.
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <Link
@@ -2353,7 +2540,7 @@ export default function HomePage() {
                           </span>
                           <span
                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#113222] text-white transition-transform duration-200 ${
-                              isOpen ? 'rotate-180' : ''
+                              isOpen ? "rotate-180" : ""
                             }`}
                           >
                             <ChevronDown className="w-4 h-4" />
@@ -2363,7 +2550,7 @@ export default function HomePage() {
                           {isOpen && (
                             <motion.div
                               initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: 'auto', opacity: 1 }}
+                              animate={{ height: "auto", opacity: 1 }}
                               exit={{ height: 0, opacity: 0 }}
                               transition={{ duration: 0.25 }}
                               className="overflow-hidden"
@@ -2407,13 +2594,16 @@ export default function HomePage() {
               <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 pb-12">
                 {/* Brand Column (Col-span 4) */}
                 <div className="md:col-span-4 space-y-4">
-                  <Link href="/" className="inline-flex items-center gap-2.5 group">
+                  <Link
+                    href="/"
+                    className="inline-flex items-center gap-2.5 group"
+                  >
                     <Image
                       src="/logo_main.png"
                       alt="Wastrica"
                       width={28}
                       height={28}
-                      style={{ width: 'auto', height: 'auto' }}
+                      style={{ width: "auto", height: "auto" }}
                       className="brightness-0 invert"
                     />
                     <span className="text-[22px] font-black tracking-tight text-white group-hover:text-emerald-300 transition-colors">
@@ -2422,8 +2612,8 @@ export default function HomePage() {
                   </Link>
 
                   <p className="text-white/65 text-[13.5px] leading-relaxed max-w-sm">
-                    We design, build and deploy AI-driven waste infrastructure that takes the
-                    busywork off your team&apos;s plate.
+                    We design, build and deploy AI-driven waste infrastructure
+                    that takes the busywork off your team&apos;s plate.
                   </p>
 
                   {/* 4 Social Outline Buttons (Matching Reflex Screenshot) */}
@@ -2435,7 +2625,10 @@ export default function HomePage() {
                       className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 hover:text-white hover:border-white/25 hover:bg-white/[0.08] transition-all"
                       aria-label="X (Twitter)"
                     >
-                      <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
+                      <svg
+                        className="h-3.5 w-3.5 fill-current"
+                        viewBox="0 0 24 24"
+                      >
                         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                       </svg>
                     </a>
@@ -2446,7 +2639,10 @@ export default function HomePage() {
                       className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 hover:text-white hover:border-white/25 hover:bg-white/[0.08] transition-all"
                       aria-label="LinkedIn"
                     >
-                      <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
+                      <svg
+                        className="h-3.5 w-3.5 fill-current"
+                        viewBox="0 0 24 24"
+                      >
                         <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                       </svg>
                     </a>
@@ -2457,8 +2653,15 @@ export default function HomePage() {
                       className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 hover:text-white hover:border-white/25 hover:bg-white/[0.08] transition-all"
                       aria-label="GitHub"
                     >
-                      <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
-                        <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                      <svg
+                        className="h-3.5 w-3.5 fill-current"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          clipRule="evenodd"
+                          d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                        />
                       </svg>
                     </a>
                     <a
@@ -2468,7 +2671,10 @@ export default function HomePage() {
                       className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 hover:text-white hover:border-white/25 hover:bg-white/[0.08] transition-all"
                       aria-label="YouTube"
                     >
-                      <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
+                      <svg
+                        className="h-3.5 w-3.5 fill-current"
+                        viewBox="0 0 24 24"
+                      >
                         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                       </svg>
                     </a>
@@ -2484,32 +2690,50 @@ export default function HomePage() {
                     </h4>
                     <ul className="space-y-2.5">
                       <li>
-                        <Link href="/#features" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#features"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Features
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#how-it-works" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#how-it-works"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           How It Works
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#testimonials" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#testimonials"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Testimonials
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#pricing" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#pricing"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Pricing Plans
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#faq" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#faq"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           FAQ & Support
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#contact" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#contact"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Contact Us
                         </Link>
                       </li>
@@ -2523,27 +2747,42 @@ export default function HomePage() {
                     </h4>
                     <ul className="space-y-2.5">
                       <li>
-                        <Link href="/#features" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#features"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           AI Smart Bins
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#features" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#features"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Fleet Automation
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#features" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#features"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Customer Support
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#features" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#features"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Data & Reporting
                         </Link>
                       </li>
                       <li>
-                        <Link href="/contact" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/contact"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Custom Builds
                         </Link>
                       </li>
@@ -2557,27 +2796,42 @@ export default function HomePage() {
                     </h4>
                     <ul className="space-y-2.5">
                       <li>
-                        <Link href="/#ecosystem" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#ecosystem"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Integrations
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#how-it-works" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#how-it-works"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           How We Work
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#faq" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#faq"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           FAQ
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#pricing" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#pricing"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Pricing
                         </Link>
                       </li>
                       <li>
-                        <Link href="/#contact" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/#contact"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Schedule Walkthrough
                         </Link>
                       </li>
@@ -2591,22 +2845,34 @@ export default function HomePage() {
                     </h4>
                     <ul className="space-y-2.5">
                       <li>
-                        <Link href="/about" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/about"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Privacy Policy
                         </Link>
                       </li>
                       <li>
-                        <Link href="/about" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/about"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Terms of Service
                         </Link>
                       </li>
                       <li>
-                        <Link href="/about" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/about"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           Cookie Policy
                         </Link>
                       </li>
                       <li>
-                        <Link href="/about" className="text-white/60 hover:text-white text-[13px] transition-colors">
+                        <Link
+                          href="/about"
+                          className="text-white/60 hover:text-white text-[13px] transition-colors"
+                        >
                           REMA Compliance
                         </Link>
                       </li>
@@ -2617,13 +2883,13 @@ export default function HomePage() {
 
               {/* Status & Copyright Bar (Matching Reflex Screenshot) */}
               <div className="border-t border-white/10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
-                <div>
-                  © 2026 Wastrica AI. All rights reserved.
-                </div>
+                <div>© 2026 Wastrica AI. All rights reserved.</div>
 
                 <div className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-white/70 font-medium">All agents operational</span>
+                  <span className="text-white/70 font-medium">
+                    All agents operational
+                  </span>
                 </div>
               </div>
             </div>
@@ -2640,14 +2906,24 @@ export default function HomePage() {
               >
                 <defs>
                   {/* Infinite Sweeping Shimmer Beam Gradient */}
-                  <linearGradient id="wastricaShimmerBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <linearGradient
+                    id="wastricaShimmerBeam"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
                     <stop offset="0%" stopColor="#1B4D3E" stopOpacity="0.25" />
                     <stop offset="30%" stopColor="#1B4D3E" stopOpacity="0.25" />
                     <stop offset="46%" stopColor="#34D399" stopOpacity="0.85" />
                     <stop offset="50%" stopColor="#FFFFFF" stopOpacity="1" />
                     <stop offset="54%" stopColor="#34D399" stopOpacity="0.85" />
                     <stop offset="70%" stopColor="#1B4D3E" stopOpacity="0.25" />
-                    <stop offset="100%" stopColor="#1B4D3E" stopOpacity="0.25" />
+                    <stop
+                      offset="100%"
+                      stopColor="#1B4D3E"
+                      stopOpacity="0.25"
+                    />
                     <animate
                       attributeName="x1"
                       from="-100%"
@@ -2665,7 +2941,13 @@ export default function HomePage() {
                   </linearGradient>
 
                   {/* Subtle Faint Base Outline */}
-                  <linearGradient id="wastricaBaseOutline" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <linearGradient
+                    id="wastricaBaseOutline"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
                     <stop offset="0%" stopColor="rgba(255,255,255,0.06)" />
                     <stop offset="50%" stopColor="rgba(255,255,255,0.12)" />
                     <stop offset="100%" stopColor="rgba(255,255,255,0.06)" />
@@ -2683,7 +2965,9 @@ export default function HomePage() {
                   strokeWidth="1.2"
                   letterSpacing="0.08em"
                   className="font-black text-[155px] sm:text-[185px] uppercase"
-                  style={{ fontFamily: 'var(--font-geist-sans), system-ui, sans-serif' }}
+                  style={{
+                    fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
+                  }}
                 >
                   WASTRICA
                 </text>
@@ -2699,7 +2983,9 @@ export default function HomePage() {
                   strokeWidth="1.6"
                   letterSpacing="0.08em"
                   className="font-black text-[155px] sm:text-[185px] uppercase"
-                  style={{ fontFamily: 'var(--font-geist-sans), system-ui, sans-serif' }}
+                  style={{
+                    fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
+                  }}
                 >
                   WASTRICA
                 </text>

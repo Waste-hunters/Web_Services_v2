@@ -47,3 +47,7 @@ upload_all_changes.bat
 # Local npm cache
 /.npm-cache/
 .env*
+!.env.example
+
+/test-results/
+/playwright-report/

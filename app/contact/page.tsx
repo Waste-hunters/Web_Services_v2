@@ -4,9 +4,11 @@ import { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import PageTransition from '@/components/PageTransition';
 import { motion } from 'framer-motion';
-import { submitContact } from '@/lib/api';
+import { backend } from '@/lib/backend/client';
+import { useToast } from '@/providers/ToastProvider';
 
 export default function ContactPage() {
+  const toast = useToast();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -22,13 +24,13 @@ export default function ContactPage() {
     setLoading(true);
 
     try {
-      await submitContact(formData);
+      await backend('/v1/public/contact-messages', { method: 'POST', body: JSON.stringify({ full_name: formData.name, email: formData.email, subject: formData.subject, message: formData.message }) });
+      toast.success('Message received', 'Your request has been saved for the Wastrica team.');
       setSuccess(true);
       setFormData({ name: '', email: '', subject: '', message: '', userRole: 'visitor' });
       setTimeout(() => setSuccess(false), 5000);
     } catch (error) {
-      console.error('Error submitting contact:', error);
-      alert('Failed to send message. Please try again.');
+      toast.error('Could not send message', error instanceof Error ? error.message : 'Please try again.');
     } finally {
       setLoading(false);
     }

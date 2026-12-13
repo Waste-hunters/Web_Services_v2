@@ -212,6 +212,9 @@ export interface SystemSettings {
 }
 
 export interface AdminSession {
+  backendRole?: string;
+  locationId?: string | null;
+  emailVerified?: boolean;
   userId: string;
   name: string;
   email: string;

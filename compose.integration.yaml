@@ -1,0 +1,87 @@
+name: wastrica-browser-integration
+x-environment: &environment
+  APP_ENV: test
+  DATABASE_URL: postgresql+psycopg://postgres:local-browser-only@db:5432/wastrica_browser_test
+  JWT_SECRET: local-browser-only-signing-key-with-more-than-thirty-two-characters
+  SMTP_HOST: mailpit
+  SMTP_PORT: 1025
+  SMTP_STARTTLS: 'false'
+  INVITATION_ACCEPT_URL: http://frontend:3006/accept-branch-invitation
+  MEDIA_ROOT: /tmp/uploads
+services:
+  db:
+    image: postgres:17-alpine@sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32
+    environment:
+      POSTGRES_DB: wastrica_browser_test
+      POSTGRES_PASSWORD: local-browser-only
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, wastrica_browser_test]
+      interval: 2s
+      retries: 25
+  mailpit:
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+  migrate:
+    image: wastrica-platform-api:integration-review
+    environment: *environment
+    command: [alembic, upgrade, head]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    image: wastrica-platform-api:integration-review
+    build:
+      context: ../wastrica-platform-api
+      target: runtime
+    environment: *environment
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      seed: {condition: service_completed_successfully}
+      mailpit: {condition: service_started}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')"]
+      interval: 2s
+      retries: 25
+  seed:
+    image: wastrica-platform-api:integration-review
+    environment: *environment
+    command: [python, /tmp/seed_api.py]
+    volumes: ["./tests/seed_api.py:/tmp/seed_api.py:ro"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  frontend:
+    image: wastrica-frontend:integration-review
+    build:
+      context: .
+      target: runtime
+    environment:
+      WASTRICA_API_URL: http://api:8000
+      APP_ORIGIN: http://frontend:3006
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache:uid=1000,gid=1000,mode=0700"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3006/login').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 3s
+      retries: 30
+  e2e:
+    build:
+      context: .
+      target: e2e
+    environment:
+      WASTRICA_E2E: 'true'
+      E2E_BASE_URL: http://frontend:3006
+      E2E_MAILPIT_URL: http://mailpit:8025
+    ipc: private
+    volumes: ["./test-results:/tmp/test-results"]
+    shm_size: 256mb
+    depends_on:
+      frontend: {condition: service_healthy}
+networks:
+  default:
+    internal: true
