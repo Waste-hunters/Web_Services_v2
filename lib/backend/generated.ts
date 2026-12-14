@@ -11,8 +11,8 @@ export type ApiSchemas = {
   "CollectionInput": { "source_id"?: (string | null); "district_id": string; "area_id"?: (string | null); "driver_id"?: (string | null); "route_id"?: (string | null); "location_id"?: (string | null); "scheduled_date": string; "window_start": string; "window_end": string; "address": string; "sector": string; "waste_types": Array<ApiSchemas["WasteType"]>; "estimated_kg": (number | string); "priority"?: "normal" | "high"; "notes"?: string };
   "CollectionInputUpdate": { "source_id"?: (string | null); "district_id": string; "area_id"?: (string | null); "driver_id"?: (string | null); "route_id"?: (string | null); "location_id"?: (string | null); "scheduled_date": string; "window_start": string; "window_end": string; "address": string; "sector": string; "waste_types": Array<ApiSchemas["WasteType"]>; "estimated_kg": (number | string); "priority"?: "normal" | "high"; "notes"?: string; "expected_version": number };
   "CollectionTransition": { "expected_version": number; "status": "pending" | "in_progress" | "completed" | "delayed" | "cancelled"; "actual_kg"?: (number | string | null); "reason"?: string };
-  "CollectionView": { "collector_id": string; "source_id"?: (string | null); "district_id": string; "area_id"?: (string | null); "driver_id"?: (string | null); "route_id"?: (string | null); "payer_id"?: (string | null); "location_id"?: (string | null); "scheduled_date": string; "window_start": string; "window_end": string; "address": string; "sector": string; "waste_types": Array<unknown>; "estimated_kg": string; "actual_kg"?: (string | null); "status": string; "priority": string; "notes": string; "completed_at"?: (string | null); "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
-  "CollectorDriverView": { "full_name": string; "phone": string; "email"?: (string | null); "vehicle_type": string; "vehicle_registration"?: (string | null); "status": string; "shifts": Array<unknown>; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
+  "CollectionView": { "collector_id": string; "source_id"?: (string | null); "district_id": string; "area_id"?: (string | null); "driver_id"?: (string | null); "route_id"?: (string | null); "payer_id"?: (string | null); "location_id"?: (string | null); "scheduled_date": string; "window_start": string; "window_end": string; "address": string; "sector": string; "waste_types": Array<unknown>; "estimated_kg": string; "actual_kg"?: (string | null); "status": string; "priority": string; "notes": string; "completed_at"?: (string | null); "started_at"?: (string | null); "proof_file_ids": Array<unknown>; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
+  "CollectorDriverView": { "full_name": string; "phone": string; "email"?: (string | null); "vehicle_type": string; "vehicle_registration"?: (string | null); "status": string; "shifts": Array<unknown>; "user_id"?: (string | null); "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
   "CollectorRouteView": { "name": string; "driver_id"?: (string | null); "district_id": string; "sector": string; "notes": string; "stops": Array<unknown>; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
   "CompanyProfile": { "country_code": string; "district": string; "sector": string; "address": string; "contact_phone": string; "name": string; "legal_name": string; "registration_number": string; "business_type": "hotel" | "hospital" | "factory" | "supermarket" | "office" | "other"; "contact_email": string };
   "CompanyRegistration": { "full_name": string; "phone": string; "password": string; "terms_accepted": true; "account_type"?: "generator" | "collector" | "buyer"; "email": string; "company": ApiSchemas["CompanyProfile"] };
@@ -28,8 +28,10 @@ export type ApiSchemas = {
   "DistrictPayerView": { "district_id": string; "organization_id"?: (string | null); "name": string; "payer_type": string; "category": string; "phone": string; "email"?: (string | null); "zone": string; "sector": string; "address": string; "monthly_fee": string; "hold_active": boolean; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
   "DistrictProfileView": { "organization_id": string; "name": string; "country_code": string; "province": string; "sectors": Array<unknown>; "contact_phone"?: (string | null); "address"?: (string | null); "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
   "DriverAssignment": { "expected_version": number; "driver_id": string };
+  "DriverCollectionTransition": { "expected_version": number; "status": "in_progress" | "completed" | "delayed"; "actual_kg"?: (number | string | null); "reason"?: string; "proof_file_ids"?: Array<string> };
   "DriverInput": { "full_name": string; "phone": string; "email"?: (string | null); "vehicle_type"?: "truck" | "pickup" | "tricycle" | "handcart"; "vehicle_registration"?: (string | null); "status"?: "available" | "on_route" | "on_break" | "off_duty"; "shifts"?: Array<ApiSchemas["ShiftInput"]> };
   "DriverInputUpdate": { "full_name": string; "phone": string; "email"?: (string | null); "vehicle_type"?: "truck" | "pickup" | "tricycle" | "handcart"; "vehicle_registration"?: (string | null); "status"?: "available" | "on_route" | "on_break" | "off_duty"; "shifts"?: Array<ApiSchemas["ShiftInput"]>; "expected_version": number };
+  "DriverInvitationInput": { "email"?: (string | null) };
   "Envelope_CollectionView_": { "data": ApiSchemas["CollectionView"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_CollectorDriverView_": { "data": ApiSchemas["CollectorDriverView"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_CollectorRouteView_": { "data": ApiSchemas["CollectorRouteView"]; "meta"?: (Record<string, (string | number | null)> | null) };
@@ -124,7 +126,7 @@ export type ApiSchemas = {
   "MarketplaceListingView": { "title": string; "description": string; "waste_type": string; "material_subtype": string; "grade": string; "contamination_pct": number; "packaging": string; "quantity_kg": string; "available_kg": string; "minimum_order_kg": string; "price_per_kg": string; "currency": string; "negotiable": boolean; "availability": string; "pickup_address": string; "pickup_guidelines": string; "media_asset_ids": Array<unknown>; "status": string; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
   "MarketplaceOrderView": { "inquiry_id": string; "listing_id": string; "buyer_id": string; "seller_id": string; "quantity_kg": string; "price_per_kg": string; "total_amount": string; "currency": string; "pickup_date"?: (string | null); "status": string; "is_simulated": boolean; "rating"?: (number | null); "rating_comment"?: (string | null); "terms": Record<string, unknown>; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
   "MembershipAcceptance": { "full_name": string; "phone": string; "password": string; "terms_accepted": true; "invitation_token": string };
-  "MembershipInvitationView": { "email": string; "role": string; "organization_id"?: (string | null); "invited_by": string; "expires_at": string; "accepted_at"?: (string | null); "revoked_at"?: (string | null); "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
+  "MembershipInvitationView": { "email": string; "role": string; "organization_id"?: (string | null); "driver_id"?: (string | null); "invited_by": string; "expires_at": string; "accepted_at"?: (string | null); "revoked_at"?: (string | null); "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
   "MessageInput": { "body": string };
   "ModelInput": { "name": string; "artifact_reference": string; "artifact_sha256": string; "metrics"?: ApiSchemas["ReportedModelMetrics"] };
   "ModelInputUpdate": { "name": string; "artifact_reference": string; "artifact_sha256": string; "metrics"?: ApiSchemas["ReportedModelMetrics"]; "expected_version": number };
@@ -173,7 +175,7 @@ export type ApiSchemas = {
   "TrainingInput": { "model_id"?: (string | null); "dataset_reference": string };
   "TrainingJobView": { "requested_by": string; "model_id"?: (string | null); "status": string; "dataset_reference": string; "message": string; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
   "UserStatusInput": { "is_active": boolean; "reason": string };
-  "VerifiedRegistration": { "user_id": string; "company_id": (string | null); "role": "company_admin" | "branch_admin" | "collector_admin" | "buyer_admin" | "district_admin" | "developer_admin" | "org_manager" | "org_viewer"; "location_id": (string | null); "email_verified": true; "next_step": "sign_in" };
+  "VerifiedRegistration": { "user_id": string; "company_id": (string | null); "role": "company_admin" | "branch_admin" | "collector_admin" | "collector_driver" | "buyer_admin" | "district_admin" | "developer_admin" | "org_manager" | "org_viewer"; "location_id": (string | null); "email_verified": true; "next_step": "sign_in" };
   "WasteType": "plastic" | "organic" | "paper" | "metal" | "glass" | "ewaste" | "hazardous" | "unknown";
   "wastrica__modules__identity__signup_schemas__LocationInput": { "country_code": string; "district": string; "sector": string; "address": string; "contact_phone": string; "name": string };
   "wastrica__modules__organizations__routes__LocationInput": { "name": string };
@@ -1000,6 +1002,23 @@ export const formSchemas = {
         ],
         "title": "Completed At"
       },
+      "started_at": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Started At"
+      },
+      "proof_file_ids": {
+        "items": {},
+        "type": "array",
+        "title": "Proof File Ids"
+      },
       "id": {
         "type": "string",
         "format": "uuid",
@@ -1038,6 +1057,7 @@ export const formSchemas = {
       "status",
       "priority",
       "notes",
+      "proof_file_ids",
       "id",
       "created_at",
       "updated_at",
@@ -1090,6 +1110,18 @@ export const formSchemas = {
         "items": {},
         "type": "array",
         "title": "Shifts"
+      },
+      "user_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "User Id"
       },
       "id": {
         "type": "string",
@@ -2153,6 +2185,63 @@ export const formSchemas = {
     ],
     "title": "DriverAssignment"
   },
+  "DriverCollectionTransition": {
+    "properties": {
+      "expected_version": {
+        "type": "integer",
+        "minimum": 1.0,
+        "title": "Expected Version"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "in_progress",
+          "completed",
+          "delayed"
+        ],
+        "title": "Status"
+      },
+      "actual_kg": {
+        "anyOf": [
+          {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Actual Kg"
+      },
+      "reason": {
+        "type": "string",
+        "maxLength": 1000,
+        "title": "Reason",
+        "default": ""
+      },
+      "proof_file_ids": {
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "type": "array",
+        "maxItems": 5,
+        "title": "Proof File Ids"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "expected_version",
+      "status"
+    ],
+    "title": "DriverCollectionTransition",
+    "description": "What an assigned driver may report from the field; cancelling stays with the manager."
+  },
   "DriverInput": {
     "properties": {
       "full_name": {
@@ -2312,6 +2401,25 @@ export const formSchemas = {
       "expected_version"
     ],
     "title": "DriverInputUpdate"
+  },
+  "DriverInvitationInput": {
+    "properties": {
+      "email": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "email"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Email"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "DriverInvitationInput"
   },
   "Envelope_CollectionView_": {
     "properties": {
@@ -6457,6 +6565,18 @@ export const formSchemas = {
         ],
         "title": "Organization Id"
       },
+      "driver_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Driver Id"
+      },
       "invited_by": {
         "type": "string",
         "format": "uuid",
@@ -8849,6 +8969,7 @@ export const formSchemas = {
           "company_admin",
           "branch_admin",
           "collector_admin",
+          "collector_driver",
           "buyer_admin",
           "district_admin",
           "developer_admin",
@@ -9001,8 +9122,10 @@ export const formNames = {
   "DistrictInput": "DistrictInput",
   "DistrictInputUpdate": "DistrictInputUpdate",
   "DriverAssignment": "DriverAssignment",
+  "DriverCollectionTransition": "DriverCollectionTransition",
   "DriverInput": "DriverInput",
   "DriverInputUpdate": "DriverInputUpdate",
+  "DriverInvitationInput": "DriverInvitationInput",
   "EventBatch": "EventBatch",
   "EventInput": "EventInput",
   "FeedbackInput": "FeedbackInput",
@@ -9439,6 +9562,30 @@ export const operations = [
     "multipart": false
   },
   {
+    "path": "/v1/collector/current/drivers/{driver_id}/account-invitations",
+    "method": "POST",
+    "schema": "DriverInvitationInput",
+    "summary": "Invite Driver",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/collector/current/driver-invitations",
+    "method": "GET",
+    "schema": "",
+    "summary": "Driver Invitations",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/collector/current/driver-invitations/{invitation_id}/revocation",
+    "method": "POST",
+    "schema": "",
+    "summary": "Revoke Driver Invitation",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
     "path": "/v1/billing/current/payments",
     "method": "GET",
     "schema": "",
@@ -9683,6 +9830,38 @@ export const operations = [
     "method": "GET",
     "schema": "",
     "summary": "District Bins",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/driver/current/profile",
+    "method": "GET",
+    "schema": "",
+    "summary": "Profile",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/driver/current/collections",
+    "method": "GET",
+    "schema": "",
+    "summary": "Collections",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/driver/current/collections/{collection_id}",
+    "method": "GET",
+    "schema": "",
+    "summary": "Collection",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/driver/current/collections/{collection_id}/status-changes",
+    "method": "POST",
+    "schema": "DriverCollectionTransition",
+    "summary": "Report Status",
     "authenticated": true,
     "multipart": false
   },

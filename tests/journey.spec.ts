@@ -163,7 +163,7 @@ test.describe("Real local API integration", () => {
   });
   const portals = [
     ["organization", "/organization/events", "Waste measurements"],
-    ["company", "/company/drivers", "Drivers and vehicles"],
+    ["company", "/company/drivers", "Drivers"],
     ["district", "/district/payers", "Payers and fees"],
     ["buyer", "/buyer/inquiries", "Negotiations and orders"],
     ["admin", "/admin/users", "Accounts and invitations"],
@@ -190,8 +190,8 @@ test.describe("Real local API integration", () => {
         page.getByRole("heading", { name: heading, exact: true }).last(),
       ).toBeVisible();
       await expect(
-        page.getByText("Loading live records…").first(),
-      ).not.toBeVisible();
+        page.getByRole("status", { name: "Loading records" }),
+      ).toHaveCount(0);
       await expect(page.locator('main [role="alert"]')).toHaveCount(0);
       expect(failures).toEqual([]);
     });
@@ -200,7 +200,7 @@ test.describe("Real local API integration", () => {
   }) => {
     await signIn(page, "company");
     await page.goto("/company/drivers");
-    await page.getByRole("button", { name: "Add new", exact: true }).click();
+    await page.getByRole("button", { name: "Add driver", exact: true }).click();
     const dialog = page.getByRole("dialog");
     await fill(dialog, "full_name", "Browser integration driver");
     await fill(dialog, "phone", "+250788123456");
@@ -211,18 +211,20 @@ test.describe("Real local API integration", () => {
     await fill(dialog, "shifts.0.day", "2026-11-19");
     await dialog.locator('[name="shifts.0.shift"]').selectOption("morning");
     await dialog
-      .getByRole("button", { name: "Add driver roster", exact: true })
+      .getByRole("button", { name: "Add driver", exact: true })
       .click();
     await expect(dialog).toHaveCount(0);
     const row = page
       .getByRole("row")
       .filter({ hasText: "Browser integration driver" });
     await expect(row).toBeVisible();
-    await row.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(row.getByRole("button", { name: "Invite to app" })).toBeVisible();
+    await row.getByRole("button", { name: /More actions/ }).click();
+    await page.getByText("Edit details", { exact: true }).click();
     await fill(page.getByRole("dialog"), "vehicle_registration", "TEST-235A");
     await page
       .getByRole("dialog")
-      .getByRole("button", { name: "Edit record", exact: true })
+      .getByRole("button", { name: "Save driver", exact: true })
       .click();
     await expect(row).toContainText("TEST-235A");
   });
@@ -261,8 +263,9 @@ test.describe("Real local API integration", () => {
     await payerPanel
       .getByRole("row")
       .filter({ hasText: "Browser hotel payer" })
-      .getByRole("button", { name: "Record payment", exact: true })
+      .getByRole("button", { name: /More actions/ })
       .click();
+    await page.getByText("Record payment", { exact: true }).click();
     dialog = page.getByRole("dialog");
     await dialog.locator('[name="method"]').selectOption("Cash");
     await dialog
@@ -280,7 +283,7 @@ test.describe("Real local API integration", () => {
     expect(Number(payer.paid_amount)).toBe(0);
     expect(Number(payer.balance)).toBe(1000);
     await expect(
-      page.getByRole("cell", { name: "simulated", exact: true }),
+      page.getByRole("cell", { name: "Simulated", exact: true }),
     ).toBeVisible();
   });
 });

@@ -23,7 +23,7 @@ export function AuthFrame({
 }) {
   const { language, setLanguage, t } = useI18n();
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-[#061A14] px-4 py-8 sm:px-6 lg:px-10">
+    <main className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-[#061A14] px-4 py-8 sm:px-6 lg:px-10">
       <video
         src="/login-video.mp4"
         poster="/login-image.png"
@@ -131,7 +131,7 @@ export function AuthFrame({
           <div className="hidden lg:block" />
         </div>
       </motion.div>
-    </div>
+    </main>
   );
 }
 

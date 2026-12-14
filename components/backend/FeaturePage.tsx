@@ -10,7 +10,48 @@ import { useToast } from "@/providers/ToastProvider";
 import { SchemaForm } from "./SchemaForm";
 import { ResourcePanel, useCatalog, type Row } from "./ResourcePanel";
 import { Onboarding } from "./Onboarding";
+import { metricIcon, StatusBadge } from "./StatusBadge";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { KpiCard } from "@/components/ui/KpiCard";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PORTAL_NAMES, navEntryFor } from "@/lib/backend/navigation";
+import { Building2 } from "lucide-react";
 
+function BusinessStatus({
+  business,
+  showOnboarding,
+}: {
+  business: Row;
+  showOnboarding: boolean;
+}) {
+  return (
+    <section className="flex flex-wrap items-center gap-4 rounded-xl border border-[#E6ECE9] bg-white p-4 shadow-[0_1px_3px_rgba(16,42,34,0.04)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E6F0EC] text-[#01402E] dark:bg-[#10B981]/15 dark:text-[#6EE7B7]">
+        <Building2 className="h-5 w-5" aria-hidden="true" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[14px] font-semibold">{String(business.name)}</p>
+        <p className="text-[12px] text-[#5F6F68] dark:text-[#9CB2A8]">
+          {business.verification_reason
+            ? String(business.verification_reason)
+            : "Business verification status"}
+        </p>
+      </div>
+      <StatusBadge column="verification_status" value={business.verification_status} />
+      {showOnboarding && !business.onboarding_completed_at && (
+        <Link
+          href="/organization/onboarding"
+          className="inline-flex h-8 items-center rounded-lg bg-[#01402E] px-3 text-[12.5px] font-semibold text-white hover:bg-[#012F22]"
+        >
+          Complete business onboarding
+        </Link>
+      )}
+    </section>
+  );
+}
+
+const SELECT =
+  "mt-1 block h-10 w-full rounded-lg border border-[#E6ECE9] bg-white px-3 text-[13px] outline-none focus:border-[#01402E]/50 dark:border-[#1E3A2F] dark:bg-[#0A1A14]";
 function Preferences() {
   const settings = useBackend<Row>("/v1/settings/current");
   const profile = useBackend<Row>("/v1/auth/current-user");
@@ -27,8 +68,8 @@ function Preferences() {
   ].includes(session?.backendRole || "");
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="rounded-2xl border border-[#E6ECE9] bg-white p-5 dark:border-[#1E3A2F] dark:bg-[#0D211A]">
-        <h2 className="mb-4 text-lg font-semibold">Preferences</h2>
+      <section className="rounded-xl border border-[#E6ECE9] bg-white p-5 shadow-[0_1px_3px_rgba(16,42,34,0.04)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+        <h2 className="mb-4 text-[15px] font-semibold">Preferences</h2>
         {settings.loading ? (
           <p>Loading…</p>
         ) : settings.error ? (
@@ -49,8 +90,8 @@ function Preferences() {
           />
         )}
       </section>
-      <section className="space-y-5 rounded-2xl border border-[#E6ECE9] bg-white p-5 dark:border-[#1E3A2F] dark:bg-[#0D211A]">
-        <h2 className="text-lg font-semibold">Your profile</h2>
+      <section className="space-y-5 rounded-xl border border-[#E6ECE9] bg-white p-5 shadow-[0_1px_3px_rgba(16,42,34,0.04)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+        <h2 className="text-[15px] font-semibold">Your profile</h2>
         {profile.data && (
           <SchemaForm
             schema="PersonalProfileInput"
@@ -96,8 +137,8 @@ function Uploads({ onSuccess }: { onSuccess: () => void }) {
   )
     return null;
   return (
-    <section className="rounded-2xl border border-[#E6ECE9] bg-white p-5 dark:border-[#1E3A2F] dark:bg-[#0D211A]">
-      <h2 className="font-semibold">Upload an attachment</h2>
+    <section className="rounded-xl border border-[#E6ECE9] bg-white p-5 shadow-[0_1px_3px_rgba(16,42,34,0.04)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+      <h2 className="text-[15px] font-semibold">Upload an attachment</h2>
       <p className="my-2 text-sm text-[#5F6F68]">
         Private PNG, JPEG or PDF, up to 8 MB. Select uploaded images when
         editing a listing.
@@ -143,6 +184,8 @@ export function FeaturePage() {
   const pathname = usePathname();
   const params = useParams();
   const { session } = useAuth();
+  const portal = pathname.split("/")[1];
+  const nav = navEntryFor(pathname);
   const catalog = useCatalog();
   const [revision, setRevision] = useState(0);
   const feature: Feature = featureFor(pathname) || {
@@ -200,57 +243,49 @@ export function FeaturePage() {
     );
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#5F6F68]">
-          Wastrica · {session?.role === "company" ? "Collector" : session?.role}
-        </p>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {feature.title}
-        </h1>
-        <p className="max-w-3xl text-sm text-[#5F6F68] dark:text-[#9CB2A8]">
-          {feature.description}
-        </p>
-      </header>
+      <PageHeader
+        title={feature.title}
+        subtitle={feature.description}
+        breadcrumbs={
+          pathname === `/${portal}`
+            ? undefined
+            : [
+                { label: PORTAL_NAMES[portal] || portal, href: `/${portal}` },
+                ...(params.id && nav && nav.href !== pathname
+                  ? [{ label: nav.label, href: nav.href }, { label: "Details" }]
+                  : [{ label: nav?.label || feature.title }]),
+              ]
+        }
+      />
       {feature.dashboard && (
         <>
-          {context.error ? (
-            <p role="alert">{context.error.message}</p>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {Object.entries(context.data?.metrics || {}).map(
-                ([label, value]) => (
-                  <div
-                    key={label}
-                    className="rounded-2xl border border-[#E6ECE9] bg-white p-5 dark:border-[#1E3A2F] dark:bg-[#0D211A]"
-                  >
-                    <p className="text-xs font-medium text-[#5F6F68]">
-                      {label}
-                    </p>
-                    <p className="mt-3 text-3xl font-semibold">
-                      {String(value)}
-                    </p>
-                  </div>
-                ),
-              )}
-            </div>
-          )}
           {context.data?.business && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
-              <strong>{String(context.data.business.name)}</strong> · Business
-              verification: {String(context.data.business.verification_status)}
-              {context.data.business.verification_reason ? (
-                <p>{String(context.data.business.verification_reason)}</p>
-              ) : null}
-              {pathname === "/organization" &&
-                !context.data.business.onboarding_completed_at && (
-                  <Link
-                    href="/organization/onboarding"
-                    className="ml-3 font-semibold underline"
-                  >
-                    Complete business onboarding
-                  </Link>
-                )}
+            <BusinessStatus
+              business={context.data.business}
+              showOnboarding={pathname === "/organization"}
+            />
+          )}
+          {context.error ? (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-[13px] text-red-800">
+              {context.error.message}
+            </p>
+          ) : context.loading ? (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {[0, 1, 2, 3].map((index) => (
+                <Skeleton key={index} className="h-[132px] w-full rounded-xl" />
+              ))}
             </div>
+          ) : (
+            <section aria-label="Key figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {Object.entries(context.data?.metrics || {}).map(([label, value]) => (
+                <KpiCard
+                  key={label}
+                  label={label}
+                  value={typeof value === "number" ? value.toLocaleString() : String(value)}
+                  icon={metricIcon(label)}
+                />
+              ))}
+            </section>
           )}
         </>
       )}
@@ -262,13 +297,13 @@ export function FeaturePage() {
         <Uploads onSuccess={refresh} />
       )}
       {pathname === "/organization/bins" && (
-        <section className="space-y-4 rounded-2xl bg-white p-5 dark:bg-[#0D211A]">
-          <h2 className="font-semibold">Add a bin at a location</h2>
+        <section className="space-y-4 rounded-xl border border-[#E6ECE9] bg-white p-5 shadow-[0_1px_3px_rgba(16,42,34,0.04)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+          <h2 className="text-[15px] font-semibold">Add a bin at a location</h2>
           <label className="block text-sm">
             Location
             <select
               aria-label="Location"
-              className="mt-1 block w-full rounded-lg border p-2 dark:bg-[#0D211A]"
+              className={SELECT}
               value={location}
               onChange={(event) => setLocation(event.target.value)}
             >
@@ -302,11 +337,11 @@ export function FeaturePage() {
       )}
       {pathname === "/organization/team" &&
         ["company_admin", "org_admin"].includes(session?.backendRole || "") && (
-          <section className="space-y-4 rounded-2xl bg-white p-5 dark:bg-[#0D211A]">
-            <h2 className="font-semibold">Invite a branch administrator</h2>
+          <section className="space-y-4 rounded-xl border border-[#E6ECE9] bg-white p-5 shadow-[0_1px_3px_rgba(16,42,34,0.04)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+            <h2 className="text-[15px] font-semibold">Invite a branch administrator</h2>
             <select
               aria-label="Branch to administer"
-              className="w-full rounded-lg border p-2 dark:bg-[#0D211A]"
+              className={SELECT}
               value={location}
               onChange={(event) => setLocation(event.target.value)}
             >
@@ -336,7 +371,7 @@ export function FeaturePage() {
         )}
       {(pathname === "/organization/events" ||
         pathname === "/organization/analytics") && (
-        <section className="flex flex-wrap items-end gap-4 rounded-xl border border-[#E6ECE9] bg-white p-4 dark:border-[#1E3A2F] dark:bg-[#0D211A]">
+        <section className="flex flex-wrap items-end gap-4 rounded-xl border border-[#E6ECE9] bg-white p-5 shadow-[0_1px_3px_rgba(16,42,34,0.04)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
           <label className="flex gap-2 text-sm">
             <input
               type="checkbox"
@@ -353,7 +388,7 @@ export function FeaturePage() {
                   type="date"
                   value={startDate}
                   onChange={(event) => setStartDate(event.target.value)}
-                  className="mt-1 block rounded-lg border p-2 dark:bg-[#0D211A]"
+                  className={SELECT}
                 />
               </label>
               <label className="text-sm">
@@ -363,7 +398,7 @@ export function FeaturePage() {
                   value={endDate}
                   min={startDate}
                   onChange={(event) => setEndDate(event.target.value)}
-                  className="mt-1 block rounded-lg border p-2 dark:bg-[#0D211A]"
+                  className={SELECT}
                 />
               </label>
             </>
