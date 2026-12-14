@@ -45,28 +45,28 @@ test.describe("Real local API integration", () => {
     const failures: string[] = [];
     page.on("pageerror", (error) => failures.push(error.message));
     await page.goto("/register");
-    await fill(page, "full_name", "Browser Hotel Owner");
-    await fill(page, "email", email);
-    await fill(page, "phone", "+250788123456");
-    await fill(page, "password", password);
-    await fill(page, "confirmation", password);
-    await page.locator('[name="account_type"]').selectOption("generator");
+    // Step 1: business details (the "Organization" tab is the default account type).
+    await page.getByRole("tab", { name: "Organization" }).click();
     const company: Record<string, string> = {
       name: "Browser Test Hotel",
       legal_name: "Browser Hotel Limited",
       registration_number: "BROWSER-" + Date.now(),
-      contact_email: email,
-      contact_phone: "+250788123456",
-      country_code: "RW",
-      district: "Gasabo",
       sector: "Remera",
       address: "KG 123 Browser Test Street",
     };
     for (const [key, value] of Object.entries(company))
       await fill(page, `company.${key}`, value);
     await page.locator('[name="company.business_type"]').selectOption("hotel");
+    await page.locator('[name="company.district"]').selectOption("Gasabo");
+    await page.getByRole("button", { name: "Continue to Account Setup" }).click();
+    // Step 2: account and security.
+    await fill(page, "full_name", "Browser Hotel Owner");
+    await fill(page, "email", email);
+    await fill(page, "phone", "+250 788 123 456");
+    await fill(page, "password", password);
+    await fill(page, "confirmation", password);
     await page.locator('[name="terms_accepted"]').check();
-    await page.getByRole("button", { name: "Send verification code" }).click();
+    await page.getByRole("button", { name: "Submit Registration" }).click();
     await expect(page).toHaveURL(/verify-email/);
     const code = (
       await latestMessage(page, email, "Verify your Wastrica email")
