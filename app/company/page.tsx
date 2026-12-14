@@ -1,2 +1,5 @@
-import { FeaturePage } from '@/components/backend/FeaturePage';
-export default FeaturePage;
+import { CollectorDashboard } from "@/components/portal/collector/CollectorDashboard";
+
+export default function Page() {
+  return <CollectorDashboard />;
+}

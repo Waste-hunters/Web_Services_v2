@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Settings, LogOut, Shield, Bell } from "lucide-react";
+import { LayoutDashboard, LogOut, Shield, Bell } from "lucide-react";
 import { PortalSidebar } from "@/components/layout/PortalSidebar";
 import { PortalTopbar } from "@/components/layout/PortalTopbar";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/providers/AuthProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { features, featureFor } from "@/lib/backend/features";
+import { features } from "@/lib/backend/features";
+import { NAVIGATION, PORTAL_NAMES, navEntryFor } from "@/lib/backend/navigation";
 import { useBackend } from "@/lib/backend/hooks";
 import { backend } from "@/lib/backend/client";
 type Notification = {
@@ -61,18 +62,16 @@ export function PortalShell({
         Checking your account…
       </p>
     );
-  const links = Object.entries(features)
-    .filter(
-      ([path, feature]) =>
-        path.split("/")[1] === portal &&
-        (!feature.roles || feature.roles.includes(session.backendRole || "")),
-    )
-    .map(([href, feature]) => ({
-      label: feature.title,
-      href,
-      exact: href === `/${portal}`,
-      icon: href.endsWith("settings") ? Settings : LayoutDashboard,
-    }));
+  const links = (NAVIGATION[portal] || [])
+    .filter((entry) => {
+      const feature = features[entry.href];
+      return (
+        feature &&
+        (!feature.roles || feature.roles.includes(session.backendRole || ""))
+      );
+    })
+    .map((entry) => ({ ...entry, exact: entry.href === `/${portal}` }));
+  const current = navEntryFor(pathname);
   const menu = [
     {
       id: "security",
@@ -105,10 +104,10 @@ export function PortalShell({
     <div className="flex h-screen w-full overflow-hidden bg-[#F7F9F8] text-[#102A22] dark:bg-[#081510] dark:text-[#E8F1ED]">
       <PortalSidebar
         homeHref={`/${portal}`}
-        rolePill={portal === "company" ? "Collector" : portal}
+        rolePill={PORTAL_NAMES[portal] || portal}
         navItems={[
           ...links,
-          ...(!features[`/${portal}/notifications`]
+          ...(!links.some((link) => link.href === `/${portal}/notifications`)
             ? [
                 {
                   label: "Notifications",
@@ -127,8 +126,12 @@ export function PortalShell({
       />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <PortalTopbar
-          pageTitle={featureFor(pathname)?.title || "Notifications"}
-          portalCaption="Wastrica workspace"
+          pageTitle={
+            pathname.endsWith("/notifications")
+              ? "Notifications"
+              : current?.label || "Workspace"
+          }
+          portalCaption={`Wastrica · ${PORTAL_NAMES[portal] || portal}`}
           searchPlaceholder="Find a workspace page…"
           onOpenMobileMenu={() => setMobileOpen(true)}
           sidebarCollapsed={collapsed}

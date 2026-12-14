@@ -1,2 +1,5 @@
-import { FeaturePage } from '@/components/backend/FeaturePage';
-export default FeaturePage;
+import { DriversPage } from "@/components/portal/collector/DriversPage";
+
+export default function Page() {
+  return <DriversPage />;
+}

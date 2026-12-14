@@ -40,7 +40,7 @@ const revision = (
 const collections = (path: string, writable = false): Panel => ({
   title: "Collections",
   path,
-  columns: ["scheduled_date", "address", "status", "estimated_kg", "actual_kg"],
+  columns: ["scheduled_date", "window_start", "address", "driver_id", "status", "estimated_kg", "actual_kg"],
   ...(writable
     ? {
         create: path,
@@ -404,7 +404,7 @@ export const features: Record<string, Feature> = {
         ],
       },
     ],
-    "Manage roster records and shifts. Driver records do not create login accounts.",
+    "Your drivers and their vehicles. Invite a driver to give them the Wastrica Field app.",
   ),
   "/company/routes": feature("Collection routes", [
     {
@@ -431,22 +431,18 @@ export const features: Record<string, Feature> = {
   "/district/companies": feature("Businesses in this district", [
     { title: "Registered businesses", path: `${district}/businesses` },
   ]),
-  "/district/regions": feature("Service areas", [
-    {
-      title: "District service areas",
-      path: `${district}/service-areas`,
-      create: `${district}/service-areas`,
-      edit: true,
-    },
-  ]),
-  "/district/assign-company": feature("Assign collection companies", [
-    {
-      title: "Collector assignments by service area",
-      path: `${district}/service-areas`,
-      create: `${district}/service-areas`,
-      edit: true,
-    },
-  ]),
+  "/district/regions": feature(
+    "Service areas and collectors",
+    [
+      {
+        title: "District service areas",
+        path: `${district}/service-areas`,
+        create: `${district}/service-areas`,
+        edit: true,
+      },
+    ],
+    "Each service area names the collection company that serves it. Edit an area to change its collector.",
+  ),
   "/district/collections": feature("District collections", [
     {
       ...collections(`${district}/collections`),
