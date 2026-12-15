@@ -24,7 +24,9 @@ Legend:
 | --- | --- | --- |
 | Dashboard | Custom | collections, drivers, portal summary |
 | Collections | Shared, with a driver column | `/v1/collector/current/collections` |
-| Drivers | Custom, with **Invite to app**, resend, cancel, edit, archive | drivers, driver-invitations, account-invitations |
+| Customers | Custom: add, edit, **Invite to app** (households get an emailed sign-in code), hold, archive | `/v1/collector/current/customers` |
+| Bills and payments | Custom: billing figures, payments to confirm or reject, monthly bills by status and customer, **Record payment** (money received or a labelled test) | billing-summary, invoices, `/v1/billing/current/payments` |
+| Drivers | Custom, with **Invite to app** (emailed sign-in code), cancel, edit, archive | drivers, driver-invitations, account-invitations |
 | Driver details | Shared | `/drivers/{id}` |
 | Routes | Shared | `/v1/collector/current/routes` |
 | Reports, Settings | Shared | reports, settings |
@@ -35,17 +37,17 @@ driver shift grid is not ported: shifts can still be entered in the driver form.
 
 ## Organization (`/organization`)
 
-All pages are Shared: dashboard, locations, bins, IoT devices, measurements, alerts, analytics,
-sell waste, marketplace, compliance, team and settings. Onboarding is reached from the dashboard
+All pages are Shared except **Collection bills** (Custom): the monthly bills from the business's
+collector, with **Pay** for company and organization administrators (payment details the collector
+confirms, or a labelled test payment) and the payment history. The rest: dashboard, locations, bins,
+IoT devices, measurements, alerts, analytics, sell waste, marketplace, compliance, team and settings. Onboarding is reached from the dashboard
 banner, not the sidebar.
 
 Next to port as Custom: the dashboard and analytics, using `/analytics/waste-summary` for real
 charts. The `dev` charts for diversion trends and CO₂ need data the backend does not keep yet.
 
-## District (`/district`)
-
-All Shared. **Assign company** is merged into **Service areas**: both used the same
-`/service-areas` endpoint, and the collector is set by editing an area. The old URL redirects.
+Wastrica has no district portal: collection companies are private and bill their own customers.
+District remains an address field (Rwanda's 30 districts).
 
 ## Buyer (`/buyer`)
 
@@ -54,7 +56,7 @@ spending charts can be built from real orders when this portal is ported.
 
 ## Platform admin (`/admin`)
 
-All Shared: businesses, accounts, districts and areas, bins, alerts, contact messages, audit trail
+All Shared: businesses, accounts, collectors' service areas (read-only), bins, alerts, contact messages, audit trail
 and settings. The `dev` user-growth and users-by-role charts are left out: there is no history
 endpoint for them.
 
@@ -67,7 +69,6 @@ graphs) and the live log stream are left out because the backend has no data for
 ## Suggested order for the rest
 
 1. Organization dashboard and analytics.
-2. District dashboard and payers.
-3. Buyer marketplace and inquiries (listing cards, the inquiry thread).
-4. Admin dashboard and businesses.
-5. Developer overview.
+2. Buyer marketplace and inquiries (listing cards, the inquiry thread).
+3. Admin dashboard and businesses.
+4. Developer overview.

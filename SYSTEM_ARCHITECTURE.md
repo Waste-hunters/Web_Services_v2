@@ -1,5 +1,9 @@
 # Wastrica - System Architecture & Role Allocation
 
+> **Note (December 2026):** the district role and `/district` portal were removed. Collection
+> companies are private: they add their own customers (households and businesses), bill them monthly
+> and confirm their payments in the collector portal. See `docs/PORTAL_PAGES.md` for the current pages.
+
 ## Project Overview
 **Wastrica** is an AI-powered waste intelligence platform designed for businesses in Rwanda and East Africa. The system provides waste identification, tracking, compliance reporting, and a marketplace for waste trading.
 

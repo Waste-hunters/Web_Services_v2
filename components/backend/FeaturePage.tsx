@@ -62,7 +62,6 @@ function Preferences() {
     "org_admin",
     "collector_admin",
     "buyer_admin",
-    "district_admin",
     "platform_admin",
     "developer_admin",
   ].includes(session?.backendRole || "");
@@ -132,7 +131,6 @@ function Uploads({ onSuccess }: { onSuccess: () => void }) {
       "org_manager",
       "buyer_admin",
       "collector_admin",
-      "district_admin",
     ].includes(session.backendRole || "")
   )
     return null;

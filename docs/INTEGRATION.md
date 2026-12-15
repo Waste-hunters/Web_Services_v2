@@ -12,14 +12,13 @@ Human tokens currently expire after 15 minutes. An expired session returns the u
 
 | Portal | Workflows |
 | --- | --- |
-| Organization / generator | Company signup and OTP, profile/onboarding, locations, bins per location, device provisioning/revocation, measured waste, classification reviews/feedback, alerts, analytics, compliance requirements, reports, listings/inquiries/orders, payments, staff and branch invitations, private uploads |
-| Company / collector | Driver roster/vehicles/shifts, collection routes/stops, geometric stop optimization, scheduling, assignments, status transitions, actual completed weights, collection reports |
-| District | District businesses and bins, service areas and collector assignments, collections/payer links, payer fees/holds, manual and simulated payments, real balances, CSV/PDF reports |
+| Organization / generator | Monthly collection bills and payments to the collector, company signup and OTP, profile/onboarding, locations, bins per location, device provisioning/revocation, measured waste, classification reviews/feedback, alerts, analytics, compliance requirements, reports, listings/inquiries/orders, payments, staff and branch invitations, private uploads |
+| Company / collector | Customers (households and businesses) with monthly fees, holds and app invitations; monthly bills, confirming or rejecting customer payments, recording received or test payments; driver roster/vehicles/shifts, collection routes/stops, geometric stop optimization, scheduling, assignments, status transitions, actual completed weights, collection reports |
 | Buyer | Verified sellers and bookmarks, active materials, inquiries/messages/counteroffers, orders, payment submissions, completed order ratings, reports |
-| Platform administrator | Business verification/material authorizations, account availability, district/developer invitations, districts/areas, global bin monitoring, alerts, contact inbox and audit records |
+| Platform administrator | Business verification/material authorizations, account availability, developer invitations, collectors' service areas, global bin monitoring, alerts, contact inbox and audit records |
 | Developer | Real request metrics, service/worker status, integrations and connection tests, incident tracking, classification labels/feedback, model registry and blocked training requests |
 
-The public contact form persists its submission for the administrator inbox. Driver roster records do not automatically create driver login accounts. Route optimization uses straight-line proximity, without road routing or traffic predictions. Regulatory submissions are recorded with a manual reference after submission outside Wastrica. Model registry designation records metadata and does not deploy a model to hardware.
+The public contact form persists its submission for the administrator inbox. Inviting a driver or a household creates their app account and emails a 6-digit sign-in code (3 days); there is no password. Route optimization uses straight-line proximity, without road routing or traffic predictions. Regulatory submissions are recorded with a manual reference after submission outside Wastrica. Model registry designation records metadata and does not deploy a model to hardware.
 
 ## Form and error contracts
 

@@ -153,14 +153,14 @@ export function useCatalog() {
   const labels = new Map<string, string>();
   const aliases: Record<string, string[]> = {
     businesses: ["organization_id", "source_id", "seller_id", "buyer_id"],
-    districts: ["district_id"],
+    districts: ["district"],
+    customers: ["customer_id"],
     collectors: ["collector_id"],
     locations: ["location_id"],
     bins: ["bin_id"],
     drivers: ["driver_id"],
     routes: ["route_id"],
     areas: ["area_id"],
-    payers: ["payer_id"],
     files: ["evidence_asset_id", "media_asset_ids"],
     models: ["model_id"],
     events: ["event_id"],

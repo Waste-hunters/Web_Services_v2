@@ -14,7 +14,6 @@ export interface BackendIdentity {
 }
 const roles: Record<string, Role> = {
   platform_admin: "admin",
-  district_admin: "district",
   developer_admin: "developer",
   collector_admin: "company",
   collector_driver: "driver",
