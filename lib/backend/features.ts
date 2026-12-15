@@ -275,6 +275,8 @@ export const features: Record<string, Feature> = {
       columns: [
         "occurred_at",
         "weight_kg",
+        "fill_level_pct",
+        "temperature_c",
         "bin_id",
         "is_simulated",
         "waste_type",

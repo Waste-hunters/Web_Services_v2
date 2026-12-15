@@ -66,6 +66,8 @@ const labels: Record<string, string> = {
   business_id: "Wastenet business account (optional)",
   monthly_fee: "Monthly fee (RWF)",
   billing_start: "First billed month",
+  fill_level_pct: "Fill level (%)",
+  temperature_c: "Temperature (°C)",
 };
 export function fieldLabel(path: string): string {
   const key = path.split(".").at(-1) || path;
