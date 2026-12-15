@@ -9075,6 +9075,22 @@ export const formNames = {
 } as const;
 export const operations = [
   {
+    "path": "/v1/auth/current-user/access-token-renewals",
+    "method": "POST",
+    "schema": "",
+    "summary": "Exchange a valid sign-in for a fresh one, so active sessions do not expire",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/auth/current-user/sign-outs-everywhere",
+    "method": "POST",
+    "schema": "",
+    "summary": "End every session of this account on all phones and browsers",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
     "path": "/v1/auth/current-user",
     "method": "GET",
     "schema": "",
