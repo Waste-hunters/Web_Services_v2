@@ -300,7 +300,7 @@ export function ResourcePanel({
     if (path.endsWith("/payments")) {
       initial.amount = row.total_amount ?? row.monthly_fee;
       initial.currency = "RWF";
-      initial.mode = "simulated";
+      initial.mode = "manual";
     }
     setDialog({
       title: action.label,
@@ -569,7 +569,7 @@ export function ResourcePanel({
             <>
               <p className="mb-4 text-sm text-[#5F6F68]">
                 {dialog.path.endsWith("/payments")
-                  ? "Simulated payments move no money and are excluded from real balances. Manual records require an actual payment reference. Provider payments are unavailable until a provider is configured."
+                  ? "Record the MoMo, Airtel Money, bank or cash payment with its transaction reference."
                   : "Changes are checked and saved by the Wastenet server."}
               </p>
               {dialog.schema && dialog.schema in formSchemas ? (
@@ -580,6 +580,7 @@ export function ResourcePanel({
                   hidden={[
                     "expected_version",
                     "request_id",
+                    ...(dialog.path.endsWith("/payments") ? ["mode"] : []),
                     ...(dialog.row?.id && dialog.path.endsWith("/inquiries")
                       ? ["listing_id"]
                       : []),

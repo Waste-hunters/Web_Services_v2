@@ -255,7 +255,6 @@ export const features: Record<string, Feature> = {
       columns: [
         "serial_number",
         "bin_id",
-        "is_simulated",
         "is_active",
         "last_seen_at",
       ],
@@ -278,7 +277,6 @@ export const features: Record<string, Feature> = {
         "fill_level_pct",
         "temperature_c",
         "bin_id",
-        "is_simulated",
         "waste_type",
         "classification_status",
       ],

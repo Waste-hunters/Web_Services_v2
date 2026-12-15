@@ -103,9 +103,9 @@ export function invoiceState(invoice: Pick<Invoice, "status" | "paid_by_test">):
   return { label: "Unpaid", tone: "red" };
 }
 
-/** A manual payment needs a transaction reference unless it was cash. */
-export function paymentProblem(mode: "manual" | "simulated", method: PayMethod, reference: string): string | null {
-  if (mode === "manual" && method !== "Cash" && reference.trim().length < 3)
+/** A payment needs a transaction reference unless it was cash. */
+export function paymentProblem(method: PayMethod, reference: string): string | null {
+  if (method !== "Cash" && reference.trim().length < 3)
     return "Enter the transaction reference from the MoMo, Airtel or bank receipt.";
   return null;
 }

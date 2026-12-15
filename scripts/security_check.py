@@ -11,6 +11,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import utils.transport
+import utils.session
 MAX_TEXT_BYTES = 10_000_000
 JS_SUFFIXES = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
 LONG_ENCODED = re.compile(r"[\"'][A-Za-z0-9+/]{2500,}={0,2}[\"']")
