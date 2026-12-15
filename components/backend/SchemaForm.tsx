@@ -60,7 +60,6 @@ const labels: Record<string, string> = {
   terms_accepted: "I accept the terms of service and privacy policy",
   bin_id: "Bin",
   serial_number: "Device serial number",
-  is_simulated: "Simulated device (sandbox accounts only)",
   otp: "Six-digit verification code",
   registration_number: "Registration number / TIN",
   business_id: "Wastenet business account (optional)",
@@ -509,7 +508,7 @@ export function SchemaForm({
           onChange={(next) => setValues(next as Record<string, unknown>)}
           choices={choices}
           errors={errors}
-          hidden={hidden}
+          hidden={[...hidden, "is_simulated"]}
         />
         {confirmPassword && (
           <Input

@@ -5481,7 +5481,7 @@
             "required": false,
             "schema": {
               "type": "boolean",
-              "default": false,
+              "default": true,
               "title": "Include Simulated"
             }
           },
@@ -5655,7 +5655,7 @@
             "required": false,
             "schema": {
               "type": "boolean",
-              "default": false,
+              "default": true,
               "title": "Include Simulated"
             }
           },
@@ -5862,7 +5862,7 @@
             "required": false,
             "schema": {
               "type": "boolean",
-              "default": false,
+              "default": true,
               "title": "Include Simulated"
             }
           },
@@ -6042,7 +6042,7 @@
             "required": false,
             "schema": {
               "type": "boolean",
-              "default": false,
+              "default": true,
               "title": "Include Simulated"
             }
           },
@@ -6221,7 +6221,7 @@
             "required": false,
             "schema": {
               "type": "boolean",
-              "default": false,
+              "default": true,
               "title": "Include Simulated"
             }
           },
@@ -6401,7 +6401,7 @@
             "required": false,
             "schema": {
               "type": "boolean",
-              "default": false,
+              "default": true,
               "title": "Include Simulated"
             }
           },
