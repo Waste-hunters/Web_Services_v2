@@ -1,9 +1,9 @@
 {
-  "name": "wastrica",
+  "name": "wastenet",
   "version": "0.1.0",
   "private": true,
-  "description": "Wastrica — AI-powered waste intelligence platform",
-  "homepage": "https://wastrica.io",
+  "description": "Wastenet — AI-powered waste intelligence platform",
+  "homepage": "https://wastenet.io",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

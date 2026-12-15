@@ -63,7 +63,7 @@ const labels: Record<string, string> = {
   is_simulated: "Simulated device (sandbox accounts only)",
   otp: "Six-digit verification code",
   registration_number: "Registration number / TIN",
-  business_id: "Wastrica business account (optional)",
+  business_id: "Wastenet business account (optional)",
   monthly_fee: "Monthly fee (RWF)",
   billing_start: "First billed month",
 };

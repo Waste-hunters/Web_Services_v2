@@ -45,12 +45,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const controller = new AbortController();
     const expectedVersion = version.current;
     for (const key of [
-      "wastrica.session",
-      "wastrica_role",
-      "wastrica_token",
-      "wastrica_registered_orgs",
-      "wastrica_org_profile",
-      "wastrica.admin.demoPassword",
+      "wastenet.session",
+      "wastenet_role",
+      "wastenet_token",
+      "wastenet_registered_orgs",
+      "wastenet_org_profile",
+      "wastenet.admin.demoPassword",
     ]) {
       try {
         localStorage.removeItem(key);
@@ -78,8 +78,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [revision]);
   useEffect(() => {
     const expired = () => setSession(null);
-    window.addEventListener("wastrica:unauthorized", expired);
-    return () => window.removeEventListener("wastrica:unauthorized", expired);
+    window.addEventListener("wastenet:unauthorized", expired);
+    return () => window.removeEventListener("wastenet:unauthorized", expired);
   }, [setSession]);
   const logout = useCallback(async () => {
     const response = await fetch("/api/session", {

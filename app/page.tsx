@@ -183,7 +183,7 @@ const HOME_PRICING_TIERS = [
       "Automated Route Dispatches",
       "Custom SMS & Fill Alerts",
       "Circular Marketplace Access",
-      "Wastrica Edge Intelligence",
+      "Wastenet Edge Intelligence",
     ],
     buttonText: "Start Plus",
     buttonHref: "/register?plan=plus",
@@ -210,7 +210,7 @@ const HOME_PRICING_TIERS = [
   },
 ];
 
-const WHY_WASTRICA_PILLS = [
+const WHY_WASTENET_PILLS = [
   {
     pain: "Manual waste sorting is a mess",
     feature: "Edge AI (<250ms) Classification",
@@ -292,8 +292,8 @@ interface TestimonialItem {
   initials: string;
   widthClass: string;
   /**
-   * false = Genuine verified partner testimonial & photo from original Wastrica landing page.
-   * true  = Ecosystem stakeholder slot derived from existing Wastrica project seed data (lib/mock/buyerSeed.ts);
+   * false = Genuine verified partner testimonial & photo from original Wastenet landing page.
+   * true  = Ecosystem stakeholder slot derived from existing Wastenet project seed data (lib/mock/buyerSeed.ts);
    *         replace with additional live customer quotes as they are collected.
    */
   requiresLiveQuoteReplacement?: boolean;
@@ -315,7 +315,7 @@ const TESTIMONIAL_WALL_ROW_1: TestimonialItem[] = [
   {
     id: "coped-ltd",
     quote:
-      "Wastrica transformed how we track collections and manage routes in Rwanda. Our daily fleet operations are faster and far more cost-effective.",
+      "Wastenet transformed how we track collections and manage routes in Rwanda. Our daily fleet operations are faster and far more cost-effective.",
     name: "COPED LTD",
     handle: "@coped_rwanda",
     avatar: "/coped_ceo.png",
@@ -376,7 +376,7 @@ const TESTIMONIAL_WALL_ROW_2: TestimonialItem[] = [
   {
     id: "inyange-industries",
     quote:
-      "Listing our food-grade HDPE scrap on the Wastrica Marketplace connected our Masaka plant with licensed recyclers in record time.",
+      "Listing our food-grade HDPE scrap on the Wastenet Marketplace connected our Masaka plant with licensed recyclers in record time.",
     name: "Chantal Uwase",
     handle: "@inyange_masaka",
     avatar:
@@ -402,31 +402,31 @@ const TESTIMONIAL_WALL_ROW_2: TestimonialItem[] = [
 const HOME_FAQS = [
   {
     q: "How does the Smart Bin classify waste so quickly?",
-    a: "Each Wastrica Smart Bin runs an quantized MobileNetV3 INT8 vision model directly on its edge gateway, classifying waste in ~198ms. If confidence drops below 70%, the frame automatically escalates to our Cloud Vision Transformer (ViT) for secondary verification.",
+    a: "Each Wastenet Smart Bin runs an quantized MobileNetV3 INT8 vision model directly on its edge gateway, classifying waste in ~198ms. If confidence drops below 70%, the frame automatically escalates to our Cloud Vision Transformer (ViT) for secondary verification.",
   },
   {
-    q: "Does Wastrica generate official REMA compliance reports?",
+    q: "Does Wastenet generate official REMA compliance reports?",
     a: "Yes. Every classification event, hauler manifest, and recycler transfer is logged with timestamps and weights, allowing facilities to export REMA-formatted environmental compliance PDFs and CSVs in one click.",
   },
   {
-    q: "Who can buy waste on the Wastrica Marketplace?",
+    q: "Who can buy waste on the Wastenet Marketplace?",
     a: "RDB-registered recyclers, composters, and upcyclers can register on the Buyer Portal. Streams classified as E-Waste or Hazardous are strictly gated to operators holding valid REMA hazardous-handling licenses.",
   },
   {
     q: "How do households and businesses pay for waste collection?",
-    a: "Through the Wastrica Collect mobile app and Organization Portal using MTN MoMo or Airtel Money, with real-time payment reconciliation visible to both the collection company and sector officers.",
+    a: "Through the Wastenet Collect mobile app and Organization Portal using MTN MoMo or Airtel Money, with real-time payment reconciliation visible to both the collection company and sector officers.",
   },
   {
-    q: "Can existing bins and dumpsters be retrofitted with Wastrica sensors?",
+    q: "Can existing bins and dumpsters be retrofitted with Wastenet sensors?",
     a: "Yes. Our modular Edge Gateway and ultrasonic fill telemetry pucks mount to standard commercial wheeled bins, underground skips, and compactors within 15 minutes, requiring zero structural modifications or external power wiring.",
   },
   {
     q: "How does automated route dispatch work for collection fleets?",
-    a: "When smart bins cross the 80% fill threshold or scheduled pickup windows arrive, Wastrica dynamically generates optimized turn-by-turn collection manifests in the Hauler App, cutting unnecessary truck trips by up to 38%.",
+    a: "When smart bins cross the 80% fill threshold or scheduled pickup windows arrive, Wastenet dynamically generates optimized turn-by-turn collection manifests in the Hauler App, cutting unnecessary truck trips by up to 38%.",
   },
   {
     q: "What connectivity is supported in remote or underground loading bays?",
-    a: "Wastrica IoT gateways support multi-carrier cellular (4G/LTE-M) with automatic fallback and offline store-and-forward. Even in basement loading docks without signal, bins log up to 14 days of events and sync immediately upon reconnecting.",
+    a: "Wastenet IoT gateways support multi-carrier cellular (4G/LTE-M) with automatic fallback and offline store-and-forward. Even in basement loading docks without signal, bins log up to 14 days of events and sync immediately upon reconnecting.",
   },
 ];
 
@@ -445,7 +445,7 @@ function OurProcess3DSection() {
     restDelta: 0.001,
   });
 
-  // Center Intro Heading ("How Wastrica Works?") — starts front-and-center, recedes cleanly before Card 1 locks in
+  // Center Intro Heading ("How Wastenet Works?") — starts front-and-center, recedes cleanly before Card 1 locks in
   const introOpacity = useTransform(smoothProgress, [0, 0.06, 0.16], [1, 1, 0]);
   const introScale = useTransform(
     smoothProgress,
@@ -676,7 +676,7 @@ function OurProcess3DSection() {
 
         {/* Stage Container */}
         <div className="relative z-10 flex h-full w-full max-w-[1160px] items-center justify-center px-6">
-          {/* Phase 0: Center Intro Headline ("How Wastrica Works?") */}
+          {/* Phase 0: Center Intro Headline ("How Wastenet Works?") */}
           <motion.div
             style={{
               opacity: introOpacity,
@@ -691,7 +691,7 @@ function OurProcess3DSection() {
             </span>
 
             <h2 className="mt-5 text-[42px] sm:text-[58px] lg:text-[68px] font-bold leading-[1.05] tracking-[-0.03em] text-[#0C221B]">
-              How Wastrica{" "}
+              How Wastenet{" "}
               <span
                 style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
                 className="italic font-normal text-[#134A3C]"
@@ -701,7 +701,7 @@ function OurProcess3DSection() {
             </h2>
 
             <p className="mx-auto mt-4 max-w-[500px] text-[15px] sm:text-[16px] leading-[1.65] text-[#4E635B]">
-              We built Wastrica as a closed-loop operating system, not a manual
+              We built Wastenet as a closed-loop operating system, not a manual
               logbook. Every kilogram is classified, routed, traded, and
               reported automatically.
             </p>
@@ -746,7 +746,7 @@ function OurProcess3DSection() {
                     }}
                   />
 
-                  {/* Top Row: Wastrica Teal/Emerald Icon Badge (Left) + Large Step Number (Right) */}
+                  {/* Top Row: Wastenet Teal/Emerald Icon Badge (Left) + Large Step Number (Right) */}
                   <div className="relative z-10 flex items-center justify-between">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#CFE2D9] bg-[#EAF3EE] text-[#134A3C] shadow-2xs">
                       {idx === 0 ? (
@@ -885,7 +885,7 @@ function TestimonialWallSection() {
 
       {/* Keyframes for Continuous Smooth Horizontal Wall Movement (matches reference video) */}
       <style>{`
-        @keyframes wastricaTestimonialGlide {
+        @keyframes wastenetTestimonialGlide {
           0% {
             transform: translate3d(0, 0, 0);
           }
@@ -893,15 +893,15 @@ function TestimonialWallSection() {
             transform: translate3d(-50%, 0, 0);
           }
         }
-        .wastrica-marquee-row-1 {
-          animation: wastricaTestimonialGlide 42s linear infinite;
+        .wastenet-marquee-row-1 {
+          animation: wastenetTestimonialGlide 42s linear infinite;
         }
-        .wastrica-marquee-row-2 {
-          animation: wastricaTestimonialGlide 48s linear infinite;
+        .wastenet-marquee-row-2 {
+          animation: wastenetTestimonialGlide 48s linear infinite;
           animation-delay: -19s;
         }
-        .wastrica-marquee-row-1:hover,
-        .wastrica-marquee-row-2:hover {
+        .wastenet-marquee-row-1:hover,
+        .wastenet-marquee-row-2:hover {
           animation-play-state: paused;
         }
       `}</style>
@@ -935,7 +935,7 @@ function TestimonialWallSection() {
           <p className="mx-auto mt-4 max-w-[580px] text-[15px] sm:text-[16px] leading-[1.65] text-[#4E635B]">
             Commercial generators, licensed waste collection operators, and
             recycling partners on what changed after connecting their operations
-            to Wastrica.
+            to Wastenet.
           </p>
         </motion.div>
       </div>
@@ -956,7 +956,7 @@ function TestimonialWallSection() {
 
         <div className="flex flex-col gap-5 py-2">
           {/* Row 1 — Continuous smooth glide left (42s cycle), pauses on hover */}
-          <div className="flex w-max items-stretch wastrica-marquee-row-1 will-change-transform">
+          <div className="flex w-max items-stretch wastenet-marquee-row-1 will-change-transform">
             {row1Loop.map((item, idx) => (
               <div key={`${item.id}-r1-${idx}`} className="pr-5 flex">
                 <TestimonialCard item={item} />
@@ -965,7 +965,7 @@ function TestimonialWallSection() {
           </div>
 
           {/* Row 2 — Staggered phase offset (-19s) & 48s cycle for organic multi-row drift, pauses on hover */}
-          <div className="flex w-max items-stretch wastrica-marquee-row-2 will-change-transform">
+          <div className="flex w-max items-stretch wastenet-marquee-row-2 will-change-transform">
             {row2Loop.map((item, idx) => (
               <div key={`${item.id}-r2-${idx}`} className="pr-5 flex">
                 <TestimonialCard item={item} />
@@ -1114,18 +1114,18 @@ function ConnectedEcosystemCTASection() {
           />
 
           {/* ==============================================================
-              CENTER CORE SQUIRCLE HUB (With Green Wastrica Icon)
+              CENTER CORE SQUIRCLE HUB (With Green Wastenet Icon)
              ============================================================== */}
           <motion.div
             whileHover={{ scale: 1.08 }}
             transition={{ type: "spring", stiffness: 350, damping: 20 }}
             className="relative z-20 flex h-[105px] w-[105px] sm:h-[120px] sm:w-[120px] items-center justify-center rounded-[32px] sm:rounded-[36px] bg-gradient-to-br from-[#1E5D4B] via-[#134A3C] to-[#0A261E] p-2 shadow-[0_20px_55px_-10px_rgba(19,74,60,0.48)] ring-1 ring-white/25"
           >
-            {/* Inner Squircle with Green Wastrica Icon */}
+            {/* Inner Squircle with Green Wastenet Icon */}
             <div className="flex h-full w-full items-center justify-center rounded-[24px] sm:rounded-[28px] bg-white p-3.5 sm:p-4 shadow-inner">
               <Image
                 src="/logo_main.png"
-                alt="Wastrica"
+                alt="Wastenet"
                 width={64}
                 height={64}
                 className="h-11 sm:h-13 w-auto object-contain select-none"
@@ -1234,7 +1234,7 @@ function ContactSection() {
       setSubmitted(true);
       toast.success(
         "Application received",
-        "Your enquiry has been saved for the Wastrica team.",
+        "Your enquiry has been saved for the Wastenet team.",
       );
     } catch (failure) {
       const message =
@@ -1280,7 +1280,7 @@ function ContactSection() {
 
               {/* Subheadline */}
               <p className="mt-4 text-[15px] sm:text-[16px] leading-[1.6] text-[#4E635B] max-w-[440px]">
-                Get a custom demo. See what Wastrica can do with your
+                Get a custom demo. See what Wastenet can do with your
                 facility&apos;s data, and explore automated deployment plans
                 built for your team.
               </p>
@@ -1317,7 +1317,7 @@ function ContactSection() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Email */}
                 <a
-                  href="mailto:sales@wastrica.com"
+                  href="mailto:sales@wastenet.com"
                   className="group rounded-2xl border border-[#D7E2DC] bg-white/95 p-4 shadow-2xs transition hover:border-[#134A3C]/40 hover:bg-[#F7FAF8]"
                 >
                   <div className="flex items-center gap-3">
@@ -1329,7 +1329,7 @@ function ContactSection() {
                         Email Us
                       </div>
                       <div className="text-[13px] font-bold text-[#0C221B] group-hover:text-[#134A3C] transition-colors truncate">
-                        sales@wastrica.com
+                        sales@wastenet.com
                       </div>
                     </div>
                   </div>
@@ -1584,7 +1584,7 @@ export default function HomePage() {
 
                 {/* Centered Subheadline */}
                 <p className="mx-auto mt-5 max-w-[530px] text-[14.5px] sm:text-[16px] leading-[1.6] text-white/85 font-normal">
-                  Wastrica brings waste classification, payments, compliance,
+                  Wastenet brings waste classification, payments, compliance,
                   and recycling into one intelligent workspace—giving you the
                   clarity to make better decisions every day.
                 </p>
@@ -1601,7 +1601,7 @@ export default function HomePage() {
                     href="#features"
                     className="rounded-full border border-white/35 bg-white/15 px-7 py-3 text-[13.5px] font-semibold text-white backdrop-blur-md transition hover:bg-white/25 hover:scale-[1.02]"
                   >
-                    Explore Wastrica
+                    Explore Wastenet
                   </Link>
                 </div>
               </motion.div>
@@ -2013,7 +2013,7 @@ export default function HomePage() {
           </section>
 
           {/* ================================================================
-              2. WHY WASTRICA — ORBITAL FLOATING PILLS ("Sound familiar?")
+              2. WHY WASTENET — ORBITAL FLOATING PILLS ("Sound familiar?")
              ================================================================ */}
           <section
             id="about"
@@ -2041,7 +2041,7 @@ export default function HomePage() {
                 >
                   <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#134A3C]">
                     <span className="h-2 w-2 rounded-full bg-[#134A3C]" />
-                    <span>Why Wastrica</span>
+                    <span>Why Wastenet</span>
                   </div>
 
                   <h2 className="mt-3 text-[44px] sm:text-[62px] lg:text-[74px] font-bold tracking-[-0.03em] text-[#0C221B] leading-[1.02]">
@@ -2051,7 +2051,7 @@ export default function HomePage() {
 
                 {/* 10 Floating Orbital Pills (360° Ring on Desktop, Wrapped Cloud on Mobile) */}
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:mt-0 lg:block lg:inset-0 lg:absolute">
-                  {WHY_WASTRICA_PILLS.map((pill, idx) => (
+                  {WHY_WASTENET_PILLS.map((pill, idx) => (
                     <motion.div
                       key={pill.pain}
                       initial={{ opacity: 0, y: 16, scale: 0.94 }}
@@ -2501,7 +2501,7 @@ export default function HomePage() {
                     Frequently asked questions
                   </h2>
                   <p className="text-[#5F6F68] text-[15.5px] leading-relaxed mb-8">
-                    Everything you need to know about deploying Wastrica Smart
+                    Everything you need to know about deploying Wastenet Smart
                     Bins, automating REMA compliance, and trading on the
                     marketplace.
                   </p>
@@ -2600,14 +2600,14 @@ export default function HomePage() {
                   >
                     <Image
                       src="/logo_main.png"
-                      alt="Wastrica"
+                      alt="Wastenet"
                       width={28}
                       height={28}
                       style={{ width: "auto", height: "auto" }}
                       className="brightness-0 invert"
                     />
                     <span className="text-[22px] font-black tracking-tight text-white group-hover:text-emerald-300 transition-colors">
-                      Wastrica
+                      Wastenet
                     </span>
                   </Link>
 
@@ -2883,7 +2883,7 @@ export default function HomePage() {
 
               {/* Status & Copyright Bar (Matching Reflex Screenshot) */}
               <div className="border-t border-white/10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
-                <div>© 2026 Wastrica AI. All rights reserved.</div>
+                <div>© 2026 Wastenet AI. All rights reserved.</div>
 
                 <div className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -2907,7 +2907,7 @@ export default function HomePage() {
                 <defs>
                   {/* Infinite Sweeping Shimmer Beam Gradient */}
                   <linearGradient
-                    id="wastricaShimmerBeam"
+                    id="wastenetShimmerBeam"
                     x1="0%"
                     y1="0%"
                     x2="100%"
@@ -2942,7 +2942,7 @@ export default function HomePage() {
 
                   {/* Subtle Faint Base Outline */}
                   <linearGradient
-                    id="wastricaBaseOutline"
+                    id="wastenetBaseOutline"
                     x1="0%"
                     y1="0%"
                     x2="100%"
@@ -2961,7 +2961,7 @@ export default function HomePage() {
                   textAnchor="middle"
                   dominantBaseline="middle"
                   fill="none"
-                  stroke="url(#wastricaBaseOutline)"
+                  stroke="url(#wastenetBaseOutline)"
                   strokeWidth="1.2"
                   letterSpacing="0.08em"
                   className="font-black text-[155px] sm:text-[185px] uppercase"
@@ -2969,7 +2969,7 @@ export default function HomePage() {
                     fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
                   }}
                 >
-                  WASTRICA
+                  WASTENET
                 </text>
 
                 {/* Radiant Shimmer Stroke layer */}
@@ -2979,7 +2979,7 @@ export default function HomePage() {
                   textAnchor="middle"
                   dominantBaseline="middle"
                   fill="none"
-                  stroke="url(#wastricaShimmerBeam)"
+                  stroke="url(#wastenetShimmerBeam)"
                   strokeWidth="1.6"
                   letterSpacing="0.08em"
                   className="font-black text-[155px] sm:text-[185px] uppercase"
@@ -2987,7 +2987,7 @@ export default function HomePage() {
                     fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
                   }}
                 >
-                  WASTRICA
+                  WASTENET
                 </text>
               </svg>
             </div>

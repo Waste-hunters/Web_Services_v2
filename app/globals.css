@@ -7,9 +7,9 @@
   --font-geist-mono: "Outfit", sans-serif;
   --background: #ffffff;
   --foreground: #111827;
-  --wastrica-deep: #0d2b1e;
-  --wastrica-primary: #166534;
-  --wastrica-light: #dcfce7;
+  --wastenet-deep: #0d2b1e;
+  --wastenet-primary: #166534;
+  --wastenet-light: #dcfce7;
 
   /* Admin portal design tokens */
   --admin-bg: #F7F9F8;

@@ -28,7 +28,7 @@ export default function DownloadPage() {
                   </div>
 
                   <h1 className="text-[42px] md:text-[56px] font-black leading-[1.1] text-gray-900 mb-6 tracking-tight">
-                    Wastrica Collect
+                    Wastenet Collect
                     <span className="block text-[#113222]">Household Waste Payments</span>
                   </h1>
 
@@ -277,7 +277,7 @@ export default function DownloadPage() {
                   Ready to simplify your waste payments?
                 </h2>
                 <p className="text-white/70 text-sm mb-8">
-                  Download Wastrica Collect today and never miss a payment again
+                  Download Wastenet Collect today and never miss a payment again
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">

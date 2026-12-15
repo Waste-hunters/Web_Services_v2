@@ -121,7 +121,7 @@ export function CustomersPage() {
           body: JSON.stringify({ expected_version: c.version }),
         }),
       "Invitation sent",
-      `${c.name} gets an email with a sign-in code for the Wastrica app.`,
+      `${c.name} gets an email with a sign-in code for the Wastenet app.`,
       "Could not send invitation",
     );
 
@@ -170,7 +170,7 @@ export function CustomersPage() {
     <div className="space-y-6">
       <PageHeader
         title="Customers"
-        subtitle="Households and businesses you collect from. Each is billed its monthly fee; invite households to the Wastrica app to see pickups and pay."
+        subtitle="Households and businesses you collect from. Each is billed its monthly fee; invite households to the Wastenet app to see pickups and pay."
         breadcrumbs={[{ label: "Collector", href: "/company" }, { label: "Customers" }]}
         actions={
           <>
@@ -375,14 +375,14 @@ export function CustomersPage() {
       )}
 
       {dialog?.kind === "invite" && (
-        <Dialog open onClose={() => setDialog(null)} title={`Invite ${dialog.customer.name}`} subtitle="Give this household the Wastrica app for their pickups and bills.">
+        <Dialog open onClose={() => setDialog(null)} title={`Invite ${dialog.customer.name}`} subtitle="Give this household the Wastenet app for their pickups and bills.">
           {dialog.customer.email ? (
             <>
               <ol className="list-decimal space-y-1 pl-5 text-[12.5px] text-[#5F6F68] dark:text-[#9CB2A8]">
                 <li>
                   We email <strong>{dialog.customer.email}</strong> a 6-digit sign-in code that works for 3 days.
                 </li>
-                <li>They open the Wastrica app, enter that email and paste the code. There is no password.</li>
+                <li>They open the Wastenet app, enter that email and paste the code. There is no password.</li>
                 <li>They confirm their name and phone, then see their pickups and bills.</li>
               </ol>
               <div className="mt-5 flex justify-end gap-2">

@@ -69,7 +69,7 @@ export function AuthFrame({
             <Link href="/" className="group inline-flex items-center gap-2.5">
               <Image
                 src="/logo_main.png"
-                alt="Wastrica"
+                alt="Wastenet"
                 width={26}
                 height={26}
                 style={{ width: "auto", height: "auto" }}
@@ -77,7 +77,7 @@ export function AuthFrame({
                 priority
               />
               <span className="text-[16px] font-extrabold uppercase tracking-wider text-white">
-                Wastrica
+                Wastenet
               </span>
             </Link>
           </div>

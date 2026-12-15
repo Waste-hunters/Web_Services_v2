@@ -117,7 +117,7 @@ export function PaymentDialog({
           </legend>
           {choice(
             "manual",
-            as === "collector" ? "Money received" : "I paid outside Wastrica",
+            as === "collector" ? "Money received" : "I paid outside Wastenet",
             as === "collector"
               ? "Cash, MoMo, Airtel Money or a bank transfer you have already received. The bill is marked paid."
               : "MoMo, Airtel Money, bank transfer or cash. Your collector confirms it.",
@@ -126,7 +126,7 @@ export function PaymentDialog({
           {choice(
             "simulated",
             "Test payment",
-            "For trying Wastrica out. No money moves and it is labelled as a test everywhere.",
+            "For trying Wastenet out. No money moves and it is labelled as a test everywhere.",
             FlaskConical,
           )}
         </fieldset>

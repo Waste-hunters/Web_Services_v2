@@ -10,7 +10,7 @@ import React, {
 import type { Language } from "@/types/admin";
 import { getDictionary, translate, type I18nDictionary } from "@/lib/i18n";
 
-const LANG_STORAGE_KEY = "wastrica.lang";
+const LANG_STORAGE_KEY = "wastenet.lang";
 
 interface I18nContextValue {
   language: Language;

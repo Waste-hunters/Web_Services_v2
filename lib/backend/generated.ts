@@ -176,8 +176,8 @@ export type ApiSchemas = {
   "UserStatusInput": { "is_active": boolean; "reason": string };
   "VerifiedRegistration": { "user_id": string; "company_id": (string | null); "role": "company_admin" | "branch_admin" | "collector_admin" | "collector_driver" | "buyer_admin" | "developer_admin" | "org_manager" | "org_viewer"; "location_id": (string | null); "email_verified": true; "next_step": "sign_in" };
   "WasteType": "plastic" | "organic" | "paper" | "metal" | "glass" | "ewaste" | "hazardous" | "unknown";
-  "wastrica__modules__identity__signup_schemas__LocationInput": { "country_code": string; "district": string; "sector": string; "address": string; "contact_phone": string; "name": string };
-  "wastrica__modules__organizations__routes__LocationInput": { "name": string };
+  "wastenet__modules__identity__signup_schemas__LocationInput": { "country_code": string; "district": string; "sector": string; "address": string; "contact_phone": string; "name": string };
+  "wastenet__modules__organizations__routes__LocationInput": { "name": string };
 };
 export const formSchemas = {
   "AccountInvitationInput": {
@@ -5671,7 +5671,7 @@ export const formSchemas = {
           "manual"
         ],
         "title": "Mode",
-        "description": "simulated = clearly labelled test payment; manual = paid outside Wastrica"
+        "description": "simulated = clearly labelled test payment; manual = paid outside Wastenet"
       },
       "method": {
         "type": "string",
@@ -8877,7 +8877,7 @@ export const formSchemas = {
     ],
     "title": "WasteType"
   },
-  "wastrica__modules__identity__signup_schemas__LocationInput": {
+  "wastenet__modules__identity__signup_schemas__LocationInput": {
     "properties": {
       "country_code": {
         "type": "string",
@@ -8929,7 +8929,7 @@ export const formSchemas = {
     ],
     "title": "LocationInput"
   },
-  "wastrica__modules__organizations__routes__LocationInput": {
+  "wastenet__modules__organizations__routes__LocationInput": {
     "properties": {
       "name": {
         "type": "string",
@@ -8949,7 +8949,7 @@ export const formSchemas = {
 export const formNames = {
   "registration": "CompanyRegistration",
   "profile": "CompanyProfile",
-  "location": "wastrica__modules__identity__signup_schemas__LocationInput",
+  "location": "wastenet__modules__identity__signup_schemas__LocationInput",
   "otp": "OtpVerification",
   "acceptance": "InvitationAcceptance",
   "bin": "LocationBinInput",
@@ -9032,8 +9032,8 @@ export const formNames = {
   "StaffInvitationInput": "StaffInvitationInput",
   "TrainingInput": "TrainingInput",
   "UserStatusInput": "UserStatusInput",
-  "wastrica__modules__identity__signup_schemas__LocationInput": "wastrica__modules__identity__signup_schemas__LocationInput",
-  "wastrica__modules__organizations__routes__LocationInput": "wastrica__modules__organizations__routes__LocationInput"
+  "wastenet__modules__identity__signup_schemas__LocationInput": "wastenet__modules__identity__signup_schemas__LocationInput",
+  "wastenet__modules__organizations__routes__LocationInput": "wastenet__modules__organizations__routes__LocationInput"
 } as const;
 export const operations = [
   {
@@ -9103,7 +9103,7 @@ export const operations = [
   {
     "path": "/v1/companies/current/locations",
     "method": "POST",
-    "schema": "wastrica__modules__identity__signup_schemas__LocationInput",
+    "schema": "wastenet__modules__identity__signup_schemas__LocationInput",
     "summary": "Add another branch/location to the company",
     "authenticated": true,
     "multipart": false
@@ -9119,7 +9119,7 @@ export const operations = [
   {
     "path": "/v1/companies/current/onboarding/locations",
     "method": "POST",
-    "schema": "wastrica__modules__identity__signup_schemas__LocationInput",
+    "schema": "wastenet__modules__identity__signup_schemas__LocationInput",
     "summary": "Add a company branch/location during onboarding",
     "authenticated": true,
     "multipart": false
@@ -9200,7 +9200,7 @@ export const operations = [
     "path": "/v1/companies/current/devices/{device_id}/revocation",
     "method": "POST",
     "schema": "",
-    "summary": "Revoke device access to Wastrica",
+    "summary": "Revoke device access to Wastenet",
     "authenticated": true,
     "multipart": false
   },

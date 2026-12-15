@@ -1,5 +1,5 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
-const enabled = process.env.WASTRICA_E2E === "true";
+const enabled = process.env.WASTENET_E2E === "true";
 const password = "Browser-integration-2026!";
 const mailbox = process.env.E2E_MAILPIT_URL || "http://127.0.0.1:38025";
 const email = `browser-${Date.now()}@integration.example`;
@@ -37,7 +37,7 @@ async function latestMessage(page: Page, recipient: string, subject: string) {
 test.describe("Real local API integration", () => {
   test.skip(
     !enabled,
-    "Set WASTRICA_E2E=true with the isolated API, PostgreSQL and Mailpit running.",
+    "Set WASTENET_E2E=true with the isolated API, PostgreSQL and Mailpit running.",
   );
   test("Hotel signup, email OTP, onboarding, location bin and device provisioning", async ({
     page,
@@ -69,7 +69,7 @@ test.describe("Real local API integration", () => {
     await page.getByRole("button", { name: "Submit Registration" }).click();
     await expect(page).toHaveURL(/verify-email/);
     const code = (
-      await latestMessage(page, email, "Verify your Wastrica email")
+      await latestMessage(page, email, "Verify your Wastenet email")
     ).match(/code is (\d{6})/)?.[1];
     expect(code).toBeTruthy();
     await fill(page, "otp", code!);
@@ -129,7 +129,7 @@ test.describe("Real local API integration", () => {
     expect(failures).toEqual([]);
     const cookies = await page.context().cookies();
     expect(
-      cookies.find((cookie) => cookie.name === "wastrica_access")?.httpOnly,
+      cookies.find((cookie) => cookie.name === "wastenet_access")?.httpOnly,
     ).toBe(true);
     expect(
       await page.evaluate(() =>

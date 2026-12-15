@@ -97,7 +97,7 @@ export function BillsPage() {
             empty={
               <EmptyState
                 title="No bills yet"
-                description="When your waste collection company adds you as a customer on Wastrica, your monthly bills appear here."
+                description="When your waste collection company adds you as a customer on Wastenet, your monthly bills appear here."
               />
             }
             columns={[

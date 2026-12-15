@@ -25,7 +25,7 @@ export default function ContactPage() {
 
     try {
       await backend('/v1/public/contact-messages', { method: 'POST', body: JSON.stringify({ full_name: formData.name, email: formData.email, subject: formData.subject, message: formData.message }) });
-      toast.success('Message received', 'Your request has been saved for the Wastrica team.');
+      toast.success('Message received', 'Your request has been saved for the Wastenet team.');
       setSuccess(true);
       setFormData({ name: '', email: '', subject: '', message: '', userRole: 'visitor' });
       setTimeout(() => setSuccess(false), 5000);

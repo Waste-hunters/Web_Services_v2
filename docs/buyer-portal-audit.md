@@ -1,4 +1,4 @@
-# Wastrica Buyer Portal Audit & Implementation Plan
+# Wastenet Buyer Portal Audit & Implementation Plan
 
 **Date:** 2026-11-15  
 **Version:** 1.0 (v1 Build)  
@@ -21,7 +21,7 @@
 * **Marketplace Domain Components:**
   * `ListingCard` (`components/ui/ListingCard.tsx`): Supports active/paused/sold-out status, cover photos with fallback unspash images, pricing, minimum volume, and inquiry action.
   * `InquiryThread` (`components/ui/InquiryThread.tsx`): Multi-message chat interface with offer rendering, message types, and timeline history.
-  * `WasteTypeChip` (`components/ui/WasteTypeChip.tsx`): Renders standard Wastrica waste stream badges.
+  * `WasteTypeChip` (`components/ui/WasteTypeChip.tsx`): Renders standard Wastenet waste stream badges.
 
 ### 1.3 Shared Shell & Layout
 * `PortalSidebar` (`components/layout/PortalSidebar.tsx`): Reusable collapsible 268px sidebar with brand logo, role pill (`BUYER`), navigation list, language switch, support link, and user profile card.

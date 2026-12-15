@@ -11,8 +11,8 @@ export function useBackend<T>(path: string | null) {
   const { error: notify } = useToast();
   useEffect(() => {
     const changed = () => setRevision((value) => value + 1);
-    window.addEventListener("wastrica:data-changed", changed);
-    return () => window.removeEventListener("wastrica:data-changed", changed);
+    window.addEventListener("wastenet:data-changed", changed);
+    return () => window.removeEventListener("wastenet:data-changed", changed);
   }, []);
   useEffect(() => {
     if (!path) return;

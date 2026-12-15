@@ -1,4 +1,4 @@
-# Wastrica Developer Portal — Upgrade Audit (`v1`)
+# Wastenet Developer Portal — Upgrade Audit (`v1`)
 
 > Generated before starting the Developer Portal build. Maps every target route against the existing codebase, identifies reusable primitives, defines cross-portal integration reactive hooks, and documents before/after checklists per page.
 

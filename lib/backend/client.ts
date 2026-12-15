@@ -34,7 +34,7 @@ export async function request<T>(
     );
   }
   if (response.status === 401 && path.startsWith("/api/backend/v1/"))
-    window.dispatchEvent(new Event("wastrica:unauthorized"));
+    window.dispatchEvent(new Event("wastenet:unauthorized"));
   await requireSuccess(response);
   return response.json() as Promise<T>;
 }
@@ -49,7 +49,7 @@ export function backend<T>(
 export async function downloadReport(query: string): Promise<void> {
   return downloadFile(
     "/v1/companies/current/reports/waste-summary.csv" + query,
-    "wastrica-waste-summary.csv",
+    "wastenet-waste-summary.csv",
   );
 }
 
@@ -66,7 +66,7 @@ export async function downloadFile(
     );
   }
   if (response.status === 401)
-    window.dispatchEvent(new Event("wastrica:unauthorized"));
+    window.dispatchEvent(new Event("wastenet:unauthorized"));
   await requireSuccess(response);
   const url = URL.createObjectURL(await response.blob());
   const anchor = document.createElement("a");

@@ -6,10 +6,10 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
 
-from wastrica.core.security import hash_password
-from wastrica.db.models import Organization, User, now_utc
-from wastrica.db.platform_models import Customer
-from wastrica.db.session import SessionLocal
+from wastenet.core.security import hash_password
+from wastenet.db.models import Organization, User, now_utc
+from wastenet.db.platform_models import Customer
+from wastenet.db.session import SessionLocal
 
 if os.environ.get("APP_ENV") != "test" or not (make_url(os.environ["DATABASE_URL"]).database or "").endswith("_test"):
     raise SystemExit("Browser fixtures require APP_ENV=test and a dedicated *_test database")

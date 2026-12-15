@@ -1,7 +1,7 @@
 # Organization Portal Audit & Architecture Plan
 
 **Generated**: November 14, 2026  
-**Scope**: Wastrica Organization Portal (`/organization`), Shared Registration (`/auth/register`), Store & Event Bus Extensions, Cross-Portal Integrations.
+**Scope**: Wastenet Organization Portal (`/organization`), Shared Registration (`/auth/register`), Store & Event Bus Extensions, Cross-Portal Integrations.
 
 ---
 
@@ -65,10 +65,10 @@
 ---
 
 ## 5. Seed Accounts & Identities
-- **Primary Org User**: `organization@wastrica.rw` / `Organization@12345`  
+- **Primary Org User**: `organization@wastenet.rw` / `Organization@12345`  
   - Persona: Amina Ingabire, Sustainability Manager  
   - Entity: Umutuzo Grand Hotel (Verified, 120 rooms, Kimironko Sector, Gasabo District, linked to large business payer)
-- **Pending Org User**: `neworg@wastrica.rw` / `Organization@12345`  
+- **Pending Org User**: `neworg@wastenet.rw` / `Organization@12345`  
   - Entity: New enterprise (Pending verification, no smart bins, empty state testing)
 
 ---
