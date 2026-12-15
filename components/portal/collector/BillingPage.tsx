@@ -135,9 +135,9 @@ export function BillingPage() {
         }
       />
 
-      <section aria-label="Billing figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Billing figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {summary.loading || !summary.data ? (
-          [0, 1, 2, 3].map((index) => <Skeleton key={index} className="h-[132px] w-full rounded-xl" />)
+          [0, 1, 2].map((index) => <Skeleton key={index} className="h-[132px] w-full rounded-xl" />)
         ) : (
           <>
             <KpiCard label="Outstanding" value={formatMoney(summary.data.outstanding, currency)} icon={AlertCircle} subtext="Unpaid and waiting bills" />
@@ -149,14 +149,7 @@ export function BillingPage() {
               badgeText={waiting.length ? `${waiting.length} waiting` : undefined}
               subtext="Sent by customers"
             />
-            <KpiCard label="Received this month" value={formatMoney(summary.data.received_this_month, currency)} icon={Wallet} subtext="Confirmed real payments" />
-            <KpiCard
-              label="Test payments"
-              value={formatMoney(summary.data.test_payments_this_month, currency)}
-              icon={FlaskConical}
-              badgeTone="neutral"
-              subtext="This month, not counted as money"
-            />
+            <KpiCard label="Received this month" value={formatMoney(summary.data.received_this_month, currency)} icon={Wallet} subtext="Confirmed payments" />
           </>
         )}
       </section>
@@ -197,7 +190,7 @@ export function BillingPage() {
 
       <Section
         title={customer ? `Bills for ${customer.name}` : "Monthly bills"}
-        subtitle={summary.data?.notice || "Test payments are labelled and never count as money received."}
+        subtitle={"Payments count as money received once the collector confirms them."}
         flush
         actions={
           <div className="flex flex-wrap items-center gap-2">

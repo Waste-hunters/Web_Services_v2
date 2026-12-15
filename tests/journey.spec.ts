@@ -260,18 +260,19 @@ test.describe("Real local API integration", () => {
     await expect(row.getByText("App access")).toBeVisible();
     expect(await latestMessage(page, householdEmail, "")).toMatch(/sign-in code is \d{6}/);
 
-    // The collector records a clearly labelled test payment for the household's bill.
+    // The collector records the household's cash payment; there is no test payment option.
     await page.goto("/company/billing");
     const bill = page.getByRole("row").filter({ hasText: household }).first();
     await bill.getByRole("button", { name: "Record payment" }).click();
     dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Test payment").check();
-    await dialog.getByRole("button", { name: "Record test payment" }).click();
+    await expect(dialog.getByText("Test payment")).toHaveCount(0);
+    await dialog.getByLabel("Method").selectOption("Cash");
+    await dialog.getByRole("button", { name: "Record payment" }).click();
     await expect(dialog).toHaveCount(0);
-    await expect(bill.getByText("Paid (test)")).toBeVisible();
+    await expect(bill.getByText("Paid", { exact: true })).toBeVisible();
     const summary = await (await page.request.get("/api/backend/v1/collector/current/billing-summary")).json();
-    expect(Number(summary.data.received_this_month)).toBe(0);
-    expect(Number(summary.data.test_payments_this_month)).toBeGreaterThanOrEqual(3000);
+    expect(Number(summary.data.received_this_month)).toBeGreaterThanOrEqual(3000);
+    expect(Number(summary.data.test_payments_this_month)).toBe(0);
 
     // The business pays its bill in the organization portal; the collector confirms it.
     const business = await browser.newPage();
@@ -292,7 +293,7 @@ test.describe("Real local API integration", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Confirm payment" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     const after = await (await page.request.get("/api/backend/v1/collector/current/billing-summary")).json();
-    expect(Number(after.data.received_this_month)).toBeGreaterThanOrEqual(20000);
+    expect(Number(after.data.received_this_month)).toBeGreaterThanOrEqual(23000);
     await business.reload();
     await expect(business.getByRole("cell").getByText("Confirmed").first()).toBeVisible();
     expect(failures).toEqual([]);

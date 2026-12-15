@@ -208,11 +208,11 @@ export function FeaturePage() {
     role: string;
   }>(feature.dashboard ? "/v1/portals/current" : null);
   const [location, setLocation] = useState("");
-  const [includeSimulated, setIncludeSimulated] = useState(false);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const telemetryQuery = new URLSearchParams({
-    include_simulated: String(includeSimulated),
+    // Every bin reading counts as company data.
+    include_simulated: "true",
     ...(startDate ? { start: startDate + "T00:00:00Z" } : {}),
     ...(endDate
       ? {
@@ -367,40 +367,27 @@ export function FeaturePage() {
             )}
           </section>
         )}
-      {(pathname === "/organization/events" ||
-        pathname === "/organization/analytics") && (
+      {pathname === "/organization/analytics" && (
         <section className="flex flex-wrap items-end gap-4 rounded-xl border border-[#E6ECE9] bg-white p-5 shadow-[0_1px_3px_rgba(16,42,34,0.04)] dark:border-[#1E3A2F] dark:bg-[#0D211A]">
-          <label className="flex gap-2 text-sm">
+          <label className="text-sm">
+            Start date
             <input
-              type="checkbox"
-              checked={includeSimulated}
-              onChange={(event) => setIncludeSimulated(event.target.checked)}
+              type="date"
+              value={startDate}
+              onChange={(event) => setStartDate(event.target.value)}
+              className={SELECT}
             />
-            Include labelled simulator readings
           </label>
-          {pathname.endsWith("/analytics") && (
-            <>
-              <label className="text-sm">
-                Start date
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(event) => setStartDate(event.target.value)}
-                  className={SELECT}
-                />
-              </label>
-              <label className="text-sm">
-                End date (inclusive)
-                <input
-                  type="date"
-                  value={endDate}
-                  min={startDate}
-                  onChange={(event) => setEndDate(event.target.value)}
-                  className={SELECT}
-                />
-              </label>
-            </>
-          )}
+          <label className="text-sm">
+            End date (inclusive)
+            <input
+              type="date"
+              value={endDate}
+              min={startDate}
+              onChange={(event) => setEndDate(event.target.value)}
+              className={SELECT}
+            />
+          </label>
         </section>
       )}
       {feature.panels.map((panel, index) => (

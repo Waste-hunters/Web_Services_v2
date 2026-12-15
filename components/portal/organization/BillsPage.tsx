@@ -53,9 +53,9 @@ export function BillsPage() {
         }
       />
 
-      <section aria-label="Billing figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Billing figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {invoices.loading ? (
-          [0, 1, 2, 3].map((index) => <Skeleton key={index} className="h-[132px] w-full rounded-xl" />)
+          [0, 1, 2].map((index) => <Skeleton key={index} className="h-[132px] w-full rounded-xl" />)
         ) : (
           <>
             <KpiCard
@@ -68,7 +68,6 @@ export function BillsPage() {
             />
             <KpiCard label="Waiting for your collector" value={formatMoney(summary?.awaiting_confirmation, currency)} icon={Clock} subtext="Sent, not yet confirmed" />
             <KpiCard label="Paid this month" value={formatMoney(summary?.received_this_month, currency)} icon={CheckCircle2} subtext="Confirmed payments" />
-            <KpiCard label="Test payments" value={formatMoney(summary?.test_payments_this_month, currency)} icon={FlaskConical} badgeTone="neutral" subtext="Labelled, not real money" />
           </>
         )}
       </section>
@@ -79,7 +78,7 @@ export function BillsPage() {
         </p>
       )}
 
-      <Section title="Monthly bills" subtitle={summary?.notice || "Test payments are labelled and never count as money received."} flush>
+      <Section title="Monthly bills" subtitle={"Payments count as money received once the collector confirms them."} flush>
         {invoices.loading ? (
           <div className="space-y-3 p-5">
             {[0, 1, 2].map((index) => (
