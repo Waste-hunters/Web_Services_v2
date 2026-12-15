@@ -131,7 +131,7 @@ export function PortalShell({
               ? "Notifications"
               : current?.label || "Workspace"
           }
-          portalCaption={`Wastrica · ${PORTAL_NAMES[portal] || portal}`}
+          portalCaption={`Wastenet · ${PORTAL_NAMES[portal] || portal}`}
           searchPlaceholder="Find a workspace page…"
           onOpenMobileMenu={() => setMobileOpen(true)}
           sidebarCollapsed={collapsed}

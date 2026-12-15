@@ -1,6 +1,6 @@
 export const en = {
   common: {
-    appName: 'Wastrica',
+    appName: 'Wastenet',
     adminPortal: 'Admin portal',
     admin: 'Admin',
     loading: 'Loading...',
@@ -86,7 +86,7 @@ export const en = {
   },
   help: {
     title: 'Help & Support',
-    subtitle: 'Quick answers for Wastrica administrators',
+    subtitle: 'Quick answers for Wastenet administrators',
     faq1Q: 'How do I onboard a new district portal?',
     faq1A: 'Use "+ Add user" on the Dashboard or User Management to provision a District account. Share the one-time generated credentials with the district administrator.',
     faq2Q: 'How are waste collection companies verified?',
@@ -94,7 +94,7 @@ export const en = {
     faq3Q: 'How do bin alerts trigger?',
     faq3A: 'Bins crossing the critical fill threshold or losing gateway telemetry for longer than the configured threshold appear automatically in Alerts.',
     supportLabel: 'Administrator support desk',
-    supportEmail: 'support@wastrica.rw',
+    supportEmail: 'support@wastenet.rw',
   },
   roles: {
     admin: 'Admin',
@@ -215,7 +215,7 @@ export const en = {
   },
   companies: {
     title: 'Company Management',
-    subtitle: 'Waste collection companies registered on Wastrica',
+    subtitle: 'Waste collection companies registered on Wastenet',
     addCompany: '+ Add company',
     statTotal: 'Total companies',
     statVerified: 'Verified',
@@ -395,7 +395,7 @@ export const en = {
   },
   auth: {
     tagline: 'Know your waste, grow your value.',
-    loginTitle: 'Sign in to Wastrica Portal',
+    loginTitle: 'Sign in to Wastenet Portal',
     loginSubtitle: 'Enter your administrator or company manager credentials to continue.',
     email: 'Email address',
     password: 'Password',
@@ -405,9 +405,9 @@ export const en = {
     signingIn: 'Signing in...',
     demoHintTitle: 'Demo administrator account',
     forgotTitle: 'Password reset',
-    forgotBody: 'For security, administrator and district portal passwords are reset directly by a higher-authority Admin inside User Management -> Reset password. Contact support@wastrica.rw if you are locked out.',
+    forgotBody: 'For security, administrator and district portal passwords are reset directly by a higher-authority Admin inside User Management -> Reset password. Contact support@wastenet.rw if you are locked out.',
     changeTitle: 'Change your password',
-    changeSubtitle: 'Set a strong password to secure your Wastrica account.',
+    changeSubtitle: 'Set a strong password to secure your Wastenet account.',
     currentPassword: 'Current password',
     newPassword: 'New password',
     confirmPassword: 'Confirm new password',
@@ -434,9 +434,9 @@ export const en = {
     addDriver: 'Add driver',
     liveLabel: 'Live · updated {secs}s ago',
     pendingBanner:
-      'Your company is awaiting verification by the Wastrica admin. You can explore the portal but cannot schedule collections yet.',
+      'Your company is awaiting verification by the Wastenet admin. You can explore the portal but cannot schedule collections yet.',
     deactivatedBanner:
-      'Your company portal has been deactivated by a Wastrica administrator. All screens are currently read-only.',
+      'Your company portal has been deactivated by a Wastenet administrator. All screens are currently read-only.',
   },
   district: {
     roleLabel: 'Sector Officer',

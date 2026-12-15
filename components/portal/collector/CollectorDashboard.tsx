@@ -151,8 +151,8 @@ export function CollectorDashboard() {
         title="Collection overview"
         subtitle={
           portal.data?.business
-            ? `Operating as ${String(portal.data.business.name)} · live from your Wastrica account`
-            : "Live from your Wastrica account"
+            ? `Operating as ${String(portal.data.business.name)} · live from your Wastenet account`
+            : "Live from your Wastenet account"
         }
         actions={
           canManage ? (

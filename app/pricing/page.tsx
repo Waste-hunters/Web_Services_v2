@@ -37,7 +37,7 @@ const PRICING_TIERS = [
       'Automated Route Dispatches',
       'Custom SMS & Fill Alerts',
       'Circular Marketplace Access',
-      'Wastrica Edge Intelligence',
+      'Wastenet Edge Intelligence',
     ],
     buttonText: 'Start Plus',
     buttonHref: '/auth/register?plan=plus',

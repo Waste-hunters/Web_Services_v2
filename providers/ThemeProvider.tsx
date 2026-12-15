@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import type { ThemeMode } from "@/types/admin";
 
-const THEME_STORAGE_KEY = "wastrica.theme";
+const THEME_STORAGE_KEY = "wastenet.theme";
 
 interface ThemeContextValue {
   theme: ThemeMode;

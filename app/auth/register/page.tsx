@@ -609,7 +609,7 @@ function Register() {
             />
             <span>
               I agree to report waste data in accordance with REMA Organic Law
-              N° 48/2018 and the Wastrica platform terms of service.
+              N° 48/2018 and the Wastenet platform terms of service.
             </span>
           </label>
 

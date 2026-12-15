@@ -114,7 +114,7 @@ export function DriversPage() {
         method: "POST",
         body: JSON.stringify({ email: inviteEmail.trim() || null }),
       });
-      toast.success("Invitation sent", `${driver.full_name} gets an email with a sign-in code for the Wastrica app.`);
+      toast.success("Invitation sent", `${driver.full_name} gets an email with a sign-in code for the Wastenet app.`);
       setDialog(null);
       reloadAll();
     } catch (error) {
@@ -177,7 +177,7 @@ export function DriversPage() {
     <div className="space-y-6">
       <PageHeader
         title="Drivers"
-        subtitle="Your drivers and their vehicles. Invite a driver to give them the Wastrica Field app for their pickups."
+        subtitle="Your drivers and their vehicles. Invite a driver to give them the Wastenet app for their pickups."
         breadcrumbs={[{ label: "Collector", href: "/company" }, { label: "Drivers" }]}
         actions={
           <>
@@ -292,7 +292,7 @@ export function DriversPage() {
       </Section>
 
       {dialog?.kind === "invite" && (
-        <Dialog open onClose={() => setDialog(null)} title={`Invite ${dialog.driver.full_name}`} subtitle="Give this driver their own sign-in for the Wastrica Field app.">
+        <Dialog open onClose={() => setDialog(null)} title={`Invite ${dialog.driver.full_name}`} subtitle="Give this driver their own sign-in for the Wastenet app.">
           <form
             className="space-y-4"
             onSubmit={(event) => {
@@ -310,7 +310,7 @@ export function DriversPage() {
             />
             <ol className="list-decimal space-y-1 pl-5 text-[12.5px] text-[#5F6F68] dark:text-[#9CB2A8]">
               <li>We create the driver&apos;s app account and email a 6-digit sign-in code that works for 3 days.</li>
-              <li>They open the Wastrica app, enter this email and paste the code. There is no password.</li>
+              <li>They open the Wastenet app, enter this email and paste the code. There is no password.</li>
               <li>They confirm their name and phone, then see the pickups you assign them.</li>
             </ol>
             {pendingInvitation(invites, dialog.driver.id) && (

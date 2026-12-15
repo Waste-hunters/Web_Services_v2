@@ -12,39 +12,39 @@ export default function FAQPage() {
 
   const faqs = [
     {
-      question: 'What is Wastrica?',
+      question: 'What is Wastenet?',
       answer:
-        'Wastrica is an AI-powered waste intelligence platform that helps businesses automatically identify, classify, and monetize their waste. We provide real-time waste data, compliance automation, and a waste marketplace for businesses in Rwanda and East Africa.',
+        'Wastenet is an AI-powered waste intelligence platform that helps businesses automatically identify, classify, and monetize their waste. We provide real-time waste data, compliance automation, and a waste marketplace for businesses in Rwanda and East Africa.',
     },
     {
-      question: 'How does Wastrica work?',
+      question: 'How does Wastenet work?',
       answer:
-        'Wastrica uses edge AI cameras and IoT sensors at your disposal points to identify and classify waste in under 500ms. Data flows to your live dashboard in real time, where you can track waste generation, generate automated REMA compliance reports, and connect with verified recyclers through our marketplace.',
+        'Wastenet uses edge AI cameras and IoT sensors at your disposal points to identify and classify waste in under 500ms. Data flows to your live dashboard in real time, where you can track waste generation, generate automated REMA compliance reports, and connect with verified recyclers through our marketplace.',
     },
     {
-      question: 'Is Wastrica secure?',
+      question: 'Is Wastenet secure?',
       answer:
-        'Yes, Wastrica is built with enterprise-grade security. All data is encrypted in transit and at rest. We use secure authentication, role-based access control, and comply with international data protection standards to ensure your information is safe.',
+        'Yes, Wastenet is built with enterprise-grade security. All data is encrypted in transit and at rest. We use secure authentication, role-based access control, and comply with international data protection standards to ensure your information is safe.',
     },
     {
-      question: 'Can Wastrica integrate with existing systems?',
+      question: 'Can Wastenet integrate with existing systems?',
       answer:
-        'Absolutely! Wastrica provides REST APIs and webhooks that allow seamless integration with existing business management systems, accounting software, and third-party applications. Enterprise plans include full API access and custom integrations.',
+        'Absolutely! Wastenet provides REST APIs and webhooks that allow seamless integration with existing business management systems, accounting software, and third-party applications. Enterprise plans include full API access and custom integrations.',
     },
     {
-      question: 'What types of waste can Wastrica identify?',
+      question: 'What types of waste can Wastenet identify?',
       answer:
-        'Wastrica automatically classifies plastic, organic, paper, metal, e-waste, and hazardous waste. Our edge AI cameras provide detailed composition analytics directly at your disposal point.',
+        'Wastenet automatically classifies plastic, organic, paper, metal, e-waste, and hazardous waste. Our edge AI cameras provide detailed composition analytics directly at your disposal point.',
     },
     {
-      question: 'How much does Wastrica cost?',
+      question: 'How much does Wastenet cost?',
       answer:
-        'Wastrica offers three plans: Basic at RWF 50,000/month, Standard at RWF 150,000/month, and Enterprise starting at RWF 400,000/month. Visit our pricing page or contact isaprecieux112@gmail.com for a customized quote.',
+        'Wastenet offers three plans: Basic at RWF 50,000/month, Standard at RWF 150,000/month, and Enterprise starting at RWF 400,000/month. Visit our pricing page or contact isaprecieux112@gmail.com for a customized quote.',
     },
     {
-      question: 'Do I need special equipment to use Wastrica?',
+      question: 'Do I need special equipment to use Wastenet?',
       answer:
-        'Wastrica provides the edge AI devices and sensors as part of your plan. The platform is accessible via any web browser on desktop, tablet, or mobile devices. No additional software installation is required.',
+        'Wastenet provides the edge AI devices and sensors as part of your plan. The platform is accessible via any web browser on desktop, tablet, or mobile devices. No additional software installation is required.',
     },
     {
       question: 'How long does implementation take?',
@@ -203,14 +203,14 @@ export default function FAQPage() {
                 <div className="grid md:grid-cols-4 gap-6 pt-8 border-t border-white/10">
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <Image src="/logo-green.png" alt="Wastrica" width={24} height={24} className="brightness-0 invert" />
-                      <span className="text-lg font-black text-white">Wastrica</span>
+                      <Image src="/logo-green.png" alt="Wastenet" width={24} height={24} className="brightness-0 invert" />
+                      <span className="text-lg font-black text-white">Wastenet</span>
                     </div>
                     <p className="text-white/50 text-xs">
                       Waste intelligence, built to scale.
                     </p>
                     <p className="text-white/40 text-xs mt-2">
-                      © 2025 Wastrica. All rights reserved.
+                      © 2025 Wastenet. All rights reserved.
                     </p>
                   </div>
 

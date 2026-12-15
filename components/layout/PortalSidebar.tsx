@@ -69,7 +69,7 @@ export function PortalSidebar({
         collapsed ? 'w-[72px]' : 'w-[280px]'
       )}
     >
-      {/* Top Wastrica brand */}
+      {/* Top Wastenet brand */}
       <div
         className={cn(
           'flex h-16 shrink-0 items-center border-b border-white/[0.08]',
@@ -84,7 +84,7 @@ export function PortalSidebar({
           <span className="flex h-8 w-8 shrink-0 items-center justify-center">
             <Image
               src="/logo_main.png"
-              alt="Wastrica"
+              alt="Wastenet"
               width={28}
               height={28}
               style={{ width: 'auto', height: 'auto' }}
@@ -95,7 +95,7 @@ export function PortalSidebar({
           {!collapsed && (
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-[17px] font-bold tracking-tight text-white shrink-0">
-                Wastrica
+                Wastenet
               </span>
               {rolePill && (
                 <span className="rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-white/95 uppercase shrink-0">

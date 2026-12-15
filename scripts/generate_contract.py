@@ -30,7 +30,7 @@ def ts(schema):
 
 output = "// Generated from docs/backend-openapi.json. Run python scripts/generate_contract.py.\n"
 output += "export type ApiSchemas = {\n" + "\n".join("  " + json.dumps(name) + ": " + ts(schema) + ";" for name, schema in sorted(schemas.items())) + "\n};\n"
-names = {"registration": "CompanyRegistration", "profile": "CompanyProfile", "location": "wastrica__modules__identity__signup_schemas__LocationInput", "otp": "OtpVerification", "acceptance": "InvitationAcceptance", "bin": "LocationBinInput", "device": "DeviceInput", "review": "ReviewInput", "invitation": "InvitationInput"}
+names = {"registration": "CompanyRegistration", "profile": "CompanyProfile", "location": "wastenet__modules__identity__signup_schemas__LocationInput", "otp": "OtpVerification", "acceptance": "InvitationAcceptance", "bin": "LocationBinInput", "device": "DeviceInput", "review": "ReviewInput", "invitation": "InvitationInput"}
 names.update({name: name for name in schemas if schemas[name].get("additionalProperties") is False and "properties" in schemas[name]})
 output += "export const formSchemas = " + json.dumps(schemas, indent=2) + " as const;\n"
 output += "export const formNames = " + json.dumps(names, indent=2) + " as const;\n"

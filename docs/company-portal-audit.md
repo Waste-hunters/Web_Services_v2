@@ -1,4 +1,4 @@
-# Wastrica Company Portal — Repository Audit (`docs/company-portal-audit.md`)
+# Wastenet Company Portal — Repository Audit (`docs/company-portal-audit.md`)
 
 Generated before building the upgraded `/company` portal within the existing Next.js 16 App Router codebase.
 
@@ -23,7 +23,7 @@ The repository already contains initial v1 stubs under `app/company/*` using the
 | **UI Primitives** | `components/ui/{Button,IconButton,Badge,StatusDot,Avatar,SegmentedControl,Input,Select,MultiSelectChips,Switch,Checkbox,Dialog,Drawer,ConfirmDialog,DataTable,Pagination,Tabs,Tooltip,Popover,DropdownMenu,Skeleton,EmptyState,ErrorState,BarList,ProgressBar,AdminStatCard}.tsx` | Reuse directly across all `/company/*` screens. Add Sparkline support cleanly inside `AdminStatCard` or `components/ui/Sparkline.tsx`. |
 | **Charts & Maps** | `components/charts/{AreaChart,BarChart,DonutChart}.tsx`, `components/maps/RwandaMapPanel.tsx` | Reuse `AreaChart`, `BarChart`, `DonutChart`. Add `StackedBarChart.tsx` and Kigali/Bugesera `RegionMap.tsx` + `RouteMap.tsx` (same `@react-google-maps/api` pattern with interactive SVG fallback when `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` is missing). |
 | **State, Store & API** | `lib/mock/store.ts`, `lib/mock/seed.ts`, `lib/api/client.ts`, `lib/constants/admin.ts`, `types/admin.ts` | Extend `MockDatabase` cleanly with Company slices (`companyDrivers`, `companyVehicles`, `companyCollections`, `companyRoutes`, `companyHotspots`, `companyShifts`, `companyNotifications`) scoped to `comp-002` (**Kigali Green Collect Ltd**, districts `dist-gasabo`, `dist-kicukiro`, `dist-nyarugenge`, `dist-bugesera`), while reading verification & status live from `db.companies`. |
-| **Providers & i18n** | `providers/{AuthProvider,I18nProvider,QueryProvider,ThemeProvider,ToastProvider}.tsx`, `lib/i18n/{index,en,rw}.ts` | Extend `AuthProvider` and `lib/api/auth.ts` + `app/auth/login/page.tsx` + `app/auth/change-password/page.tsx` to support `company@wastrica.rw` / `Company@12345` (`role: 'company'`). Reuse `ToastProvider` (already supports Undo `actionLabel`/`onAction`), `ThemeProvider`, `useMockQuery`, and `I18nProvider` (add `company.*` EN/RW keys). |
+| **Providers & i18n** | `providers/{AuthProvider,I18nProvider,QueryProvider,ThemeProvider,ToastProvider}.tsx`, `lib/i18n/{index,en,rw}.ts` | Extend `AuthProvider` and `lib/api/auth.ts` + `app/auth/login/page.tsx` + `app/auth/change-password/page.tsx` to support `company@wastenet.rw` / `Company@12345` (`role: 'company'`). Reuse `ToastProvider` (already supports Undo `actionLabel`/`onAction`), `ThemeProvider`, `useMockQuery`, and `I18nProvider` (add `company.*` EN/RW keys). |
 
 ---
 

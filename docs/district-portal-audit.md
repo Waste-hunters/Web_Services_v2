@@ -1,9 +1,9 @@
-# Wastrica District Portal — Repository Audit (`docs/district-portal-audit.md`)
+# Wastenet District Portal — Repository Audit (`docs/district-portal-audit.md`)
 
 Generated before upgrading and unifying the `/district` portal within the existing Next.js 16 App Router codebase (`Web_Services_v2`).
 
 ## 1. Existing `/district` Files Found
-Legacy v1 pages already exist under `app/district/*` using the older `components/Sidebar.tsx`, `components/StatsCard.tsx`, and `@/lib/api` (`wastrica_token` localStorage auth):
+Legacy v1 pages already exist under `app/district/*` using the older `components/Sidebar.tsx`, `components/StatsCard.tsx`, and `@/lib/api` (`wastenet_token` localStorage auth):
 - `app/district/page.tsx` (293 lines) — basic sector overview cards and recent payers table.
 - `app/district/payers/page.tsx` (317 lines) — payer list, filter, and basic payment modal.
 - `app/district/collections/page.tsx` (310 lines) — collection list and basic detail modal.
@@ -35,7 +35,7 @@ Legacy v1 pages already exist under `app/district/*` using the older `components
 | Target File | Patch Applied | Purpose |
 | :--- | :--- | :--- |
 | `types/admin.ts` | Added `districtId?: string` and `sector?: string` to `AdminSession` | Scope District sessions to their assigned district & sector. |
-| `lib/api/auth.ts` | Added `district@wastrica.rw` (`District@12345`) + dynamic lookup for Admin-created `district` users in `db.users` | Allow both demo officer Claudine Mukamana and Admin-provisioned district users to log in. |
+| `lib/api/auth.ts` | Added `district@wastenet.rw` (`District@12345`) + dynamic lookup for Admin-created `district` users in `db.users` | Allow both demo officer Claudine Mukamana and Admin-provisioned district users to log in. |
 | `app/auth/login/page.tsx` & `app/auth/change-password/page.tsx` | Route `session.role === 'district'` to `/district` | Seamless redirect after login or forced password change. |
 | `lib/api/users.ts` | Emit `admin:user_created` when Admin creates a user | Connects Admin user creation to the shared event bus. |
 | `lib/api/company/collections.ts` | Emit `company:collection_status_changed` and sync linked `db.districtCollections` status | Keep Company pickup execution and District collection tracking synchronized in real time. |

@@ -2,7 +2,7 @@ import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { operations } from "./generated";
 
-export const SESSION_COOKIE = "wastrica_access";
+export const SESSION_COOKIE = "wastenet_access";
 const rules = operations.map((operation) => ({
   ...operation,
   regex: new RegExp(
@@ -68,7 +68,10 @@ export async function upstream(
   init: RequestInit = {},
 ): Promise<Response> {
   const base = new URL(
-    process.env.WASTRICA_API_URL || "http://5.252.53.111:8010",
+    process.env.WASTENET_API_URL ||
+      // Name used before the product was renamed from Wastrica; still honoured.
+      process.env.WASTRICA_API_URL ||
+      "http://5.252.53.111:8010",
   );
   if (
     !["http:", "https:"].includes(base.protocol) ||
@@ -76,7 +79,7 @@ export async function upstream(
     base.password ||
     base.pathname !== "/"
   )
-    throw new Error("Invalid WASTRICA_API_URL configuration");
+    throw new Error("Invalid WASTENET_API_URL configuration");
   return fetch(new URL(path, base), {
     ...init,
     cache: "no-store",

@@ -490,7 +490,7 @@ export default function Navbar() {
               : 'justify-center px-8 py-2.5 cursor-pointer'
           }`}
         >
-          {/* Green Wastrica Logo (Centered when collapsed, Left-aligned with brand name when expanded) */}
+          {/* Green Wastenet Logo (Centered when collapsed, Left-aligned with brand name when expanded) */}
           <Link
             href="/"
             className="flex items-center justify-center gap-2.5 group shrink-0"
@@ -504,7 +504,7 @@ export default function Navbar() {
             >
               <Image
                 src="/logo_main.png"
-                alt="Wastrica"
+                alt="Wastenet"
                 width={28}
                 height={28}
                 style={{ width: 'auto', height: 'auto' }}
@@ -522,7 +522,7 @@ export default function Navbar() {
                   transition={{ duration: 0.18 }}
                   className="text-[15px] font-extrabold uppercase tracking-[0.04em] text-[#0C221B] group-hover:text-[#134A3C] transition-colors whitespace-nowrap"
                 >
-                  WASTRICA
+                  WASTENET
                 </motion.span>
               )}
             </AnimatePresence>
@@ -711,14 +711,14 @@ export default function Navbar() {
               >
                 <Image
                   src="/logo_main.png"
-                  alt="Wastrica"
+                  alt="Wastenet"
                   width={24}
                   height={24}
                   style={{ width: 'auto', height: 'auto' }}
                   className="h-5 w-auto object-contain"
                 />
                 <span className="text-[14px] font-extrabold uppercase tracking-[0.04em] text-[#0C221B]">
-                  WASTRICA
+                  WASTENET
                 </span>
               </Link>
 

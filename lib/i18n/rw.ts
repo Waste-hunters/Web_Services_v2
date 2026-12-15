@@ -1,6 +1,6 @@
 export const rw = {
   common: {
-    appName: 'Wastrica',
+    appName: 'Wastenet',
     adminPortal: 'Urubuga rw’Ubuyobozi',
     admin: 'Umuyobozi Mukuru',
     loading: 'Birimo gutegurwa...',
@@ -86,7 +86,7 @@ export const rw = {
   },
   help: {
     title: 'Ubufasha n’Ubujyanama',
-    subtitle: 'Ibisubizo byihuse ku bayobozi ba Wastrica',
+    subtitle: 'Ibisubizo byihuse ku bayobozi ba Wastenet',
     faq1Q: 'Nshobora nte kongeramo umukoresha w’akarere?',
     faq1A: 'Kanda "+ Ongeramo umukoresha" ku Imbonerahamwe cyangwa ku bafite ububasha bw’Abakoresha. Umukoresha ahabwa ijambobanga ry’igihe gito.',
     faq2Q: 'Ibigo bikusanya imyanda byemezwa bite?',
@@ -94,7 +94,7 @@ export const rw = {
     faq3Q: 'Imenyesha z’ingunguru zikora zite?',
     faq3A: 'Ingunguru zuzuye cyane cyangwa zitatanga amakuru mu gihe cyagenwe zihita zigaragara mu Imenyesha.',
     supportLabel: 'Ibiro by’ubufasha',
-    supportEmail: 'support@wastrica.rw',
+    supportEmail: 'support@wastenet.rw',
   },
   roles: {
     admin: 'Umuyobozi Mukuru',
@@ -215,7 +215,7 @@ export const rw = {
   },
   companies: {
     title: 'Ibigo',
-    subtitle: 'Ibigo bikusanya imyanda byiyandikishije kuri Wastrica',
+    subtitle: 'Ibigo bikusanya imyanda byiyandikishije kuri Wastenet',
     addCompany: '+ Ikigo gishya',
     statTotal: 'Ibigo byose',
     statVerified: 'Byemejwe',
@@ -395,7 +395,7 @@ export const rw = {
   },
   auth: {
     tagline: 'Menya imyanda yawe, wongere agaciro kayo.',
-    loginTitle: 'Injira muri Wastrica',
+    loginTitle: 'Injira muri Wastenet',
     loginSubtitle: 'Shyiramo imeyili n’ijambobanga by’umuyobozi cyangwa ikigo.',
     email: 'Imeyili',
     password: 'Ijambobanga',
@@ -405,7 +405,7 @@ export const rw = {
     signingIn: 'Birimo kwinjira...',
     demoHintTitle: 'Konti y’igerageza y’umuyobozi',
     forgotTitle: 'Gusubizaho ijambobanga',
-    forgotBody: 'Ku bw’umutekano, amajambobanga ahindurwa n’umuyobozi mukuru muri Abakoresha. Twandikire kuri support@wastrica.rw ugize ikibazo.',
+    forgotBody: 'Ku bw’umutekano, amajambobanga ahindurwa n’umuyobozi mukuru muri Abakoresha. Twandikire kuri support@wastenet.rw ugize ikibazo.',
     changeTitle: 'Hindura ijambobanga ryawe',
     changeSubtitle: 'Shyiraho ijambobanga rikomeye ririnda konti yawe.',
     currentPassword: 'Ijambobanga rya none',
@@ -434,9 +434,9 @@ export const rw = {
     addDriver: 'Ongeraho umushoferi',
     liveLabel: 'Biriho · amasegonda {secs}',
     pendingBanner:
-      'Ikigo cyanyu kirategereje kwemezwa n’ubuyobozi bwa Wastrica. Mushobora kureba urubuga ariko ntimurategura amakusanya.',
+      'Ikigo cyanyu kirategereje kwemezwa n’ubuyobozi bwa Wastenet. Mushobora kureba urubuga ariko ntimurategura amakusanya.',
     deactivatedBanner:
-      'Konti y’ikigo cyanyu yahagaritswe n’ubuyobozi bwa Wastrica. Amakuru agaragara gusa ntabwo ahindurwa.',
+      'Konti y’ikigo cyanyu yahagaritswe n’ubuyobozi bwa Wastenet. Amakuru agaragara gusa ntabwo ahindurwa.',
   },
   district: {
     roleLabel: 'Umukozi w’Umurenge',

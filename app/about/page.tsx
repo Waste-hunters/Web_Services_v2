@@ -28,11 +28,11 @@ export default function AboutPage() {
                   </div>
 
                   <h1 className="text-[42px] md:text-[56px] font-black leading-[1.1] text-gray-900 mb-6 tracking-tight">
-                    About Wastrica
+                    About Wastenet
                   </h1>
 
                   <p className="text-[16px] text-gray-600 leading-relaxed mb-8 max-w-lg">
-                    Wastrica is an AI-powered waste intelligence platform that helps businesses automatically identify, classify, and monetize their waste. We use computer vision and IoT sensors to give hotels, hospitals, factories, and offices real-time visibility into their waste generation.
+                    Wastenet is an AI-powered waste intelligence platform that helps businesses automatically identify, classify, and monetize their waste. We use computer vision and IoT sensors to give hotels, hospitals, factories, and offices real-time visibility into their waste generation.
                   </p>
 
                   <div className="flex gap-4 mb-12">
@@ -135,7 +135,7 @@ export default function AboutPage() {
                   <div className="flex items-center justify-center rounded-2xl bg-white border border-[#E4EDE8] p-6">
                     <Image
                       src="/2.png"
-                      alt="Wastrica Platform"
+                      alt="Wastenet Platform"
                       width={280}
                       height={220}
                       className="h-[200px] w-auto object-contain"
@@ -231,7 +231,7 @@ export default function AboutPage() {
                   Our journey: key milestones<br />and achievements
                 </h2>
                 <p className="text-gray-600 text-lg max-w-2xl">
-                  From our founding in Rwanda to building Africa&apos;s first waste intelligence platform — discover the milestones that shaped Wastrica&apos;s mission.
+                  From our founding in Rwanda to building Africa&apos;s first waste intelligence platform — discover the milestones that shaped Wastenet&apos;s mission.
                 </p>
               </motion.div>
 
@@ -239,7 +239,7 @@ export default function AboutPage() {
                 {[
                   {
                     title: 'Founded in Rwanda (2025)',
-                    description: 'Wastrica was founded by student innovators from Rwanda Coding Academy with a vision to transform business waste management.',
+                    description: 'Wastenet was founded by student innovators from Rwanda Coding Academy with a vision to transform business waste management.',
                   },
                   {
                     title: 'AI Waste Identification',
@@ -346,14 +346,14 @@ export default function AboutPage() {
                 <div className="grid md:grid-cols-4 gap-6 pt-8 border-t border-white/10">
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <Image src="/logo-green.png" alt="Wastrica" width={24} height={24} className="brightness-0 invert" />
-                      <span className="text-lg font-black text-white">Wastrica</span>
+                      <Image src="/logo-green.png" alt="Wastenet" width={24} height={24} className="brightness-0 invert" />
+                      <span className="text-lg font-black text-white">Wastenet</span>
                     </div>
                     <p className="text-white/50 text-xs">
                       Waste intelligence, built to scale.
                     </p>
                     <p className="text-white/40 text-xs mt-2">
-                      © 2025 Wastrica. All rights reserved.
+                      © 2025 Wastenet. All rights reserved.
                     </p>
                   </div>
 

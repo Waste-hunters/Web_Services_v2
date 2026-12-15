@@ -36,7 +36,7 @@ export default function HowItWorksPage() {
       number: '4',
       title: 'Turn waste into revenue',
       description:
-        'Wastrica connects you with verified recyclers and waste buyers. Sell your plastic, paper, and metal waste directly through the platform and earn from what you used to pay to dispose.',
+        'Wastenet connects you with verified recyclers and waste buyers. Sell your plastic, paper, and metal waste directly through the platform and earn from what you used to pay to dispose.',
       image: '/1.png',
       alignment: 'left',
     },
@@ -67,7 +67,7 @@ export default function HowItWorksPage() {
                   How It Works
                 </h1>
                 <p className="text-gray-500 text-lg max-w-2xl mx-auto">
-                  Wastrica is an AI-powered waste intelligence platform that helps businesses automatically identify, classify, and monetize their waste.
+                  Wastenet is an AI-powered waste intelligence platform that helps businesses automatically identify, classify, and monetize their waste.
                 </p>
               </motion.div>
 
@@ -159,7 +159,7 @@ export default function HowItWorksPage() {
                   Ready to Transform Your Business?
                 </h3>
                 <p className="text-gray-600 mb-8 max-w-xl mx-auto">
-                  Join businesses across Rwanda using Wastrica for waste intelligence and compliance automation
+                  Join businesses across Rwanda using Wastenet for waste intelligence and compliance automation
                 </p>
                 <Link
                   href="/contact"
@@ -203,11 +203,11 @@ export default function HowItWorksPage() {
                 <div className="grid md:grid-cols-4 gap-6 pt-8 border-t border-white/10">
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <Image src="/logo-green.png" alt="Wastrica" width={24} height={24} className="brightness-0 invert" />
-                      <span className="text-lg font-black text-white">Wastrica</span>
+                      <Image src="/logo-green.png" alt="Wastenet" width={24} height={24} className="brightness-0 invert" />
+                      <span className="text-lg font-black text-white">Wastenet</span>
                     </div>
                     <p className="text-white/50 text-xs">Waste intelligence, built to scale.</p>
-                    <p className="text-white/40 text-xs mt-2">© 2025 Wastrica. All rights reserved.</p>
+                    <p className="text-white/40 text-xs mt-2">© 2025 Wastenet. All rights reserved.</p>
                   </div>
                   <div>
                     <h3 className="text-white text-sm font-bold mb-3">Quick Links</h3>

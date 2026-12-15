@@ -216,7 +216,7 @@ const settings: Feature = {
 const feature = (
   title: string,
   panels: Panel[],
-  description = "Live records from your Wastrica account.",
+  description = "Live records from your Wastenet account.",
 ): Feature => ({ title, description, panels });
 export const features: Record<string, Feature> = {
   "/organization": {
@@ -417,7 +417,7 @@ export const features: Record<string, Feature> = {
         ],
       },
     ],
-    "Your drivers and their vehicles. Invite a driver to give them the Wastrica Field app.",
+    "Your drivers and their vehicles. Invite a driver to give them the Wastenet app.",
   ),
   "/company/routes": feature("Collection routes", [
     {

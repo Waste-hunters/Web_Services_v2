@@ -2,7 +2,7 @@ import type { AdminSession, Role } from "@/types/admin";
 import { request } from "@/lib/backend/client";
 import { ApiError } from "@/lib/backend/errors";
 
-export const SESSION_STORAGE_KEY = "wastrica.session";
+export const SESSION_STORAGE_KEY = "wastenet.session";
 export interface BackendIdentity {
   id: string;
   email: string;

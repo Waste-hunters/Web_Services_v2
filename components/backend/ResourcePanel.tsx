@@ -317,12 +317,12 @@ export function ResourcePanel({
       method: dialog.method,
       body: JSON.stringify(body),
     });
-    window.dispatchEvent(new Event("wastrica:data-changed"));
+    window.dispatchEvent(new Event("wastenet:data-changed"));
     toast.success(
       "Saved",
       response.meta?.notice
         ? String(response.meta.notice)
-        : "Your changes have been saved to Wastrica.",
+        : "Your changes have been saved to Wastenet.",
     );
     const sensitive = response.data as Row | null;
     if (
@@ -570,7 +570,7 @@ export function ResourcePanel({
               <p className="mb-4 text-sm text-[#5F6F68]">
                 {dialog.path.endsWith("/payments")
                   ? "Simulated payments move no money and are excluded from real balances. Manual records require an actual payment reference. Provider payments are unavailable until a provider is configured."
-                  : "Changes are checked and saved by the Wastrica server."}
+                  : "Changes are checked and saved by the Wastenet server."}
               </p>
               {dialog.schema && dialog.schema in formSchemas ? (
                 <SchemaForm

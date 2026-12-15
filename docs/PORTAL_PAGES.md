@@ -46,7 +46,7 @@ banner, not the sidebar.
 Next to port as Custom: the dashboard and analytics, using `/analytics/waste-summary` for real
 charts. The `dev` charts for diversion trends and CO₂ need data the backend does not keep yet.
 
-Wastrica has no district portal: collection companies are private and bill their own customers.
+Wastenet has no district portal: collection companies are private and bill their own customers.
 District remains an address field (Rwanda's 30 districts).
 
 ## Buyer (`/buyer`)

@@ -3,19 +3,19 @@ import "./globals.css";
 import { AdminProviders } from "@/providers/AdminProviders";
 
 export const metadata: Metadata = {
-  title: "Wastrica | Waste Intelligence Platform",
+  title: "Wastenet | Waste Intelligence Platform",
   description:
     "AI-powered waste identification, compliance reporting, and waste marketplace for businesses in Rwanda and East Africa.",
   icons: {
     icon: "/logo_main.png",
   },
   openGraph: {
-    title: "Wastrica Waste Intelligence Platform",
+    title: "Wastenet Waste Intelligence Platform",
     description: "Know your waste, grow your value.",
-    siteName: "Wastrica",
+    siteName: "Wastenet",
   },
   twitter: {
-    title: "Wastrica",
+    title: "Wastenet",
     description: "AI-powered waste intelligence for businesses.",
   },
 };
