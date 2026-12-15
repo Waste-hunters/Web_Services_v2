@@ -1,32 +1,31 @@
 // Generated from docs/backend-openapi.json. Run python scripts/generate_contract.py.
 export type ApiSchemas = {
-  "AccountInvitationInput": { "email": string; "role": "district_admin" | "developer_admin"; "organization_id"?: (string | null) };
+  "AccountInvitationInput": { "email": string; "role": "developer_admin"; "organization_id"?: (string | null) };
   "AlertDecision": { "expected_version": number; "status": "acknowledged" | "resolved"; "reason": string };
-  "AreaInput": { "district_id": string; "collector_id"?: (string | null); "name": string; "sector": string; "address": string; "latitude"?: (number | string | null); "longitude"?: (number | string | null) };
-  "AreaInputUpdate": { "district_id": string; "collector_id"?: (string | null); "name": string; "sector": string; "address": string; "latitude"?: (number | string | null); "longitude"?: (number | string | null); "expected_version": number };
+  "AreaInput": { "district": string; "name": string; "sector": string; "address": string; "latitude"?: (number | string | null); "longitude"?: (number | string | null) };
+  "AreaInputUpdate": { "district": string; "name": string; "sector": string; "address": string; "latitude"?: (number | string | null); "longitude"?: (number | string | null); "expected_version": number };
   "BinInput": { "location_id": string; "label": string };
   "Body_upload_v1_files_post": { "file": string };
   "Breakdown": { "waste_type": ApiSchemas["WasteType"]; "event_count": number; "weight_kg": string };
   "BusinessVerification": { "status": "pending" | "verified" | "rejected"; "reason": string; "authorized_waste_types"?: Array<ApiSchemas["WasteType"]> };
-  "CollectionInput": { "source_id"?: (string | null); "district_id": string; "area_id"?: (string | null); "driver_id"?: (string | null); "route_id"?: (string | null); "location_id"?: (string | null); "scheduled_date": string; "window_start": string; "window_end": string; "address": string; "sector": string; "waste_types": Array<ApiSchemas["WasteType"]>; "estimated_kg": (number | string); "priority"?: "normal" | "high"; "notes"?: string };
-  "CollectionInputUpdate": { "source_id"?: (string | null); "district_id": string; "area_id"?: (string | null); "driver_id"?: (string | null); "route_id"?: (string | null); "location_id"?: (string | null); "scheduled_date": string; "window_start": string; "window_end": string; "address": string; "sector": string; "waste_types": Array<ApiSchemas["WasteType"]>; "estimated_kg": (number | string); "priority"?: "normal" | "high"; "notes"?: string; "expected_version": number };
+  "CollectionInput": { "source_id"?: (string | null); "customer_id"?: (string | null); "district": string; "area_id"?: (string | null); "driver_id"?: (string | null); "route_id"?: (string | null); "location_id"?: (string | null); "scheduled_date": string; "window_start": string; "window_end": string; "address": string; "sector": string; "waste_types": Array<ApiSchemas["WasteType"]>; "estimated_kg": (number | string); "priority"?: "normal" | "high"; "notes"?: string };
+  "CollectionInputUpdate": { "source_id"?: (string | null); "customer_id"?: (string | null); "district": string; "area_id"?: (string | null); "driver_id"?: (string | null); "route_id"?: (string | null); "location_id"?: (string | null); "scheduled_date": string; "window_start": string; "window_end": string; "address": string; "sector": string; "waste_types": Array<ApiSchemas["WasteType"]>; "estimated_kg": (number | string); "priority"?: "normal" | "high"; "notes"?: string; "expected_version": number };
   "CollectionTransition": { "expected_version": number; "status": "pending" | "in_progress" | "completed" | "delayed" | "cancelled"; "actual_kg"?: (number | string | null); "reason"?: string };
-  "CollectionView": { "collector_id": string; "source_id"?: (string | null); "district_id": string; "area_id"?: (string | null); "driver_id"?: (string | null); "route_id"?: (string | null); "payer_id"?: (string | null); "location_id"?: (string | null); "scheduled_date": string; "window_start": string; "window_end": string; "address": string; "sector": string; "waste_types": Array<unknown>; "estimated_kg": string; "actual_kg"?: (string | null); "status": string; "priority": string; "notes": string; "completed_at"?: (string | null); "started_at"?: (string | null); "proof_file_ids": Array<unknown>; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
+  "CollectionView": { "collector_id": string; "source_id"?: (string | null); "district": string; "area_id"?: (string | null); "driver_id"?: (string | null); "route_id"?: (string | null); "customer_id"?: (string | null); "location_id"?: (string | null); "scheduled_date": string; "window_start": string; "window_end": string; "address": string; "sector": string; "waste_types": Array<unknown>; "estimated_kg": string; "actual_kg"?: (string | null); "status": string; "priority": string; "notes": string; "completed_at"?: (string | null); "started_at"?: (string | null); "proof_file_ids": Array<unknown>; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
   "CollectorDriverView": { "full_name": string; "phone": string; "email"?: (string | null); "vehicle_type": string; "vehicle_registration"?: (string | null); "status": string; "shifts": Array<unknown>; "user_id"?: (string | null); "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
-  "CollectorRouteView": { "name": string; "driver_id"?: (string | null); "district_id": string; "sector": string; "notes": string; "stops": Array<unknown>; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
+  "CollectorRouteView": { "name": string; "driver_id"?: (string | null); "district": string; "sector": string; "notes": string; "stops": Array<unknown>; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
   "CompanyProfile": { "country_code": string; "district": string; "sector": string; "address": string; "contact_phone": string; "name": string; "legal_name": string; "registration_number": string; "business_type": "hotel" | "hospital" | "factory" | "supermarket" | "office" | "other"; "contact_email": string };
   "CompanyRegistration": { "full_name": string; "phone": string; "password": string; "terms_accepted": true; "account_type"?: "generator" | "collector" | "buyer"; "email": string; "company": ApiSchemas["CompanyProfile"] };
   "CompanyView": { "id": string; "name": string; "business_type": string; "legal_name": (string | null); "registration_number": (string | null); "contact_email": (string | null); "contact_phone": (string | null); "country_code": (string | null); "district": (string | null); "sector": (string | null); "address": (string | null); "is_sandbox": boolean; "onboarding_completed_at": (string | null) };
   "ComplianceObligationView": { "title": string; "description": string; "due_date": string; "status": string; "evidence_reference"?: (string | null); "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
   "ContactInput": { "full_name": string; "email": string; "subject": string; "message": string; "website"?: (string | null) };
   "ContactMessageView": { "full_name": string; "email": string; "website"?: (string | null); "subject": string; "message": string; "status": string; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
+  "CustomerInput": { "customer_type": "resident" | "business"; "business_id"?: (string | null); "name": string; "category": "Household" | "Commercial" | "Hospitality" | "Institution"; "phone": string; "email"?: (string | null); "district": string; "sector": string; "address": string; "monthly_fee": (number | string); "billing_start"?: (string | null) };
+  "CustomerInputUpdate": { "name": string; "category": "Household" | "Commercial" | "Hospitality" | "Institution"; "phone": string; "email"?: (string | null); "district": string; "sector": string; "address": string; "monthly_fee": (number | string); "expected_version": number };
+  "CustomerView": { "customer_type": string; "business_id"?: (string | null); "user_id"?: (string | null); "name": string; "category": string; "phone": string; "email"?: (string | null); "district": string; "sector": string; "address": string; "monthly_fee": string; "currency": string; "billing_start": string; "hold_active": boolean; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
   "DeviceInput": { "bin_id": string; "serial_number": string; "is_simulated"?: boolean };
   "DeviceLogin": { "device_id": string; "provisioning_key": string };
   "DeviceView": { "id": string; "bin_id": string; "serial_number": string; "is_simulated": boolean; "is_active": boolean; "last_seen_at": (string | null); "status": "online" | "offline" };
-  "DistrictInput": { "name": string; "country_code"?: string; "province": string; "sectors"?: Array<string>; "contact_phone"?: (string | null); "address"?: (string | null) };
-  "DistrictInputUpdate": { "name": string; "country_code"?: string; "province": string; "sectors"?: Array<string>; "contact_phone"?: (string | null); "address"?: (string | null); "expected_version": number };
-  "DistrictPayerView": { "district_id": string; "organization_id"?: (string | null); "name": string; "payer_type": string; "category": string; "phone": string; "email"?: (string | null); "zone": string; "sector": string; "address": string; "monthly_fee": string; "hold_active": boolean; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
-  "DistrictProfileView": { "organization_id": string; "name": string; "country_code": string; "province": string; "sectors": Array<unknown>; "contact_phone"?: (string | null); "address"?: (string | null); "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
   "DriverAssignment": { "expected_version": number; "driver_id": string };
   "DriverCollectionTransition": { "expected_version": number; "status": "in_progress" | "completed" | "delayed"; "actual_kg"?: (number | string | null); "reason"?: string; "proof_file_ids"?: Array<string> };
   "DriverInput": { "full_name": string; "phone": string; "email"?: (string | null); "vehicle_type"?: "truck" | "pickup" | "tricycle" | "handcart"; "vehicle_registration"?: (string | null); "status"?: "available" | "on_route" | "on_break" | "off_duty"; "shifts"?: Array<ApiSchemas["ShiftInput"]> };
@@ -38,8 +37,7 @@ export type ApiSchemas = {
   "Envelope_CompanyView_": { "data": ApiSchemas["CompanyView"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_ComplianceObligationView_": { "data": ApiSchemas["ComplianceObligationView"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_ContactMessageView_": { "data": ApiSchemas["ContactMessageView"]; "meta"?: (Record<string, (string | number | null)> | null) };
-  "Envelope_DistrictPayerView_": { "data": ApiSchemas["DistrictPayerView"]; "meta"?: (Record<string, (string | number | null)> | null) };
-  "Envelope_DistrictProfileView_": { "data": ApiSchemas["DistrictProfileView"]; "meta"?: (Record<string, (string | number | null)> | null) };
+  "Envelope_CustomerView_": { "data": ApiSchemas["CustomerView"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_FeedbackCaseView_": { "data": ApiSchemas["FeedbackCaseView"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_FileAssetView_": { "data": ApiSchemas["FileAssetView"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_InquiryMessageView_": { "data": ApiSchemas["InquiryMessageView"]; "meta"?: (Record<string, (string | number | null)> | null) };
@@ -60,6 +58,7 @@ export type ApiSchemas = {
   "Envelope_SavedSellerView_": { "data": ApiSchemas["SavedSellerView"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_ServiceAreaView_": { "data": ApiSchemas["ServiceAreaView"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_SettingsInput_": { "data": ApiSchemas["SettingsInput-Output"]; "meta"?: (Record<string, (string | number | null)> | null) };
+  "Envelope_SignInChallenge_": { "data": ApiSchemas["SignInChallenge"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_Summary_": { "data": ApiSchemas["Summary"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_SupportIncidentView_": { "data": ApiSchemas["SupportIncidentView"]; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_TrainingJobView_": { "data": ApiSchemas["TrainingJobView"]; "meta"?: (Record<string, (string | number | null)> | null) };
@@ -69,9 +68,8 @@ export type ApiSchemas = {
   "Envelope_list_CollectorRouteView__": { "data": Array<ApiSchemas["CollectorRouteView"]>; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_list_ComplianceObligationView__": { "data": Array<ApiSchemas["ComplianceObligationView"]>; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_list_ContactMessageView__": { "data": Array<ApiSchemas["ContactMessageView"]>; "meta"?: (Record<string, (string | number | null)> | null) };
+  "Envelope_list_CustomerView__": { "data": Array<ApiSchemas["CustomerView"]>; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_list_DeviceView__": { "data": Array<ApiSchemas["DeviceView"]>; "meta"?: (Record<string, (string | number | null)> | null) };
-  "Envelope_list_DistrictPayerView__": { "data": Array<ApiSchemas["DistrictPayerView"]>; "meta"?: (Record<string, (string | number | null)> | null) };
-  "Envelope_list_DistrictProfileView__": { "data": Array<ApiSchemas["DistrictProfileView"]>; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_list_EventAck__": { "data": Array<ApiSchemas["EventAck"]>; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_list_EventView__": { "data": Array<ApiSchemas["EventView"]>; "meta"?: (Record<string, (string | number | null)> | null) };
   "Envelope_list_FeedbackCaseView__": { "data": Array<ApiSchemas["FeedbackCaseView"]>; "meta"?: (Record<string, (string | number | null)> | null) };
@@ -115,6 +113,7 @@ export type ApiSchemas = {
   "InvitationAcceptance": { "full_name": string; "phone": string; "password": string; "terms_accepted": true; "invitation_token": string };
   "InvitationInput": { "email": string };
   "InvitationView": { "id": string; "email": string; "location_id": string; "status": "pending" | "accepted" | "expired" | "revoked"; "expires_at": string; "created_at": string };
+  "InvoicePaymentInput": { "request_id": string; "mode": "simulated" | "manual"; "method"?: "MoMo" | "Airtel Money" | "Bank Transfer" | "Cash"; "reference"?: string; "note"?: string };
   "ListingInput": { "title": string; "description"?: string; "waste_type": ApiSchemas["WasteType"]; "material_subtype"?: string; "grade"?: "clean" | "light" | "mixed"; "contamination_pct"?: number; "packaging"?: string; "quantity_kg": (number | string); "minimum_order_kg"?: (number | string); "price_per_kg": (number | string); "currency"?: "RWF"; "negotiable"?: boolean; "availability"?: "one_off" | "weekly" | "monthly"; "pickup_address": string; "pickup_guidelines"?: string; "media_asset_ids"?: Array<string> };
   "ListingInputUpdate": { "title": string; "description"?: string; "waste_type": ApiSchemas["WasteType"]; "material_subtype"?: string; "grade"?: "clean" | "light" | "mixed"; "contamination_pct"?: number; "packaging"?: string; "quantity_kg": (number | string); "minimum_order_kg"?: (number | string); "price_per_kg": (number | string); "currency"?: "RWF"; "negotiable"?: boolean; "availability"?: "one_off" | "weekly" | "monthly"; "pickup_address": string; "pickup_guidelines"?: string; "media_asset_ids"?: Array<string>; "expected_version": number };
   "ListingTransition": { "expected_version": number; "status": "draft" | "active" | "paused" | "closed" };
@@ -143,31 +142,31 @@ export type ApiSchemas = {
   "PasswordChangeInput": { "current_password": string; "new_password": string };
   "PasswordRecoveryInput": { "email": string };
   "PasswordRecoveryVerification": { "registration_id": string; "otp": string; "new_password": string };
-  "PayerInput": { "organization_id"?: (string | null); "name": string; "payer_type": "resident" | "business"; "category": "Household" | "Commercial" | "Hospitality" | "Institution"; "phone": string; "email"?: (string | null); "zone": string; "sector": string; "address": string; "monthly_fee": (number | string) };
-  "PayerInputUpdate": { "organization_id"?: (string | null); "name": string; "payer_type": "resident" | "business"; "category": "Household" | "Commercial" | "Hospitality" | "Institution"; "phone": string; "email"?: (string | null); "zone": string; "sector": string; "address": string; "monthly_fee": (number | string); "expected_version": number };
-  "PayerLink": { "expected_version": number; "payer_id": string };
   "PaymentDecision": { "expected_version": number; "status": "confirmed" | "rejected"; "reason": string };
-  "PaymentInput": { "request_id": string; "amount": (number | string); "currency"?: "RWF"; "method": "MoMo" | "Airtel Money" | "Bank Transfer" | "Cash"; "mode": "manual" | "simulated" | "provider"; "reference"?: string; "note"?: string; "period"?: (string | null) };
-  "PaymentView": { "actor_id": string; "request_id": string; "payer_id"?: (string | null); "order_id"?: (string | null); "amount": string; "currency": string; "period"?: (string | null); "method": string; "mode": string; "status": string; "reference": string; "note": string; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
+  "PaymentInput": { "request_id": string; "amount": (number | string); "currency"?: "RWF"; "method": "MoMo" | "Airtel Money" | "Bank Transfer" | "Cash"; "mode": "manual" | "simulated" | "provider"; "reference"?: string; "note"?: string };
+  "PaymentView": { "actor_id": string; "request_id": string; "invoice_id"?: (string | null); "order_id"?: (string | null); "amount": string; "currency": string; "period"?: (string | null); "method": string; "mode": string; "status": string; "reference": string; "note": string; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
   "PendingRegistration": { "registration_id": string; "status": "email_verification_required"; "expires_at": string; "resend_after_seconds": number };
   "PersonalProfileInput": { "full_name": string; "phone": string };
   "RatingInput": { "rating": number; "comment"?: string };
-  "ReportInput": { "organization_id"?: (string | null); "report_type": "waste-summary" | "district-payments" | "collections" | "marketplace-sales"; "start_date": string; "end_date": string };
+  "ReportInput": { "organization_id"?: (string | null); "report_type": "waste-summary" | "customer-billing" | "collections" | "marketplace-sales"; "start_date": string; "end_date": string };
   "ReportView": { "location_id"?: (string | null); "report_type": string; "start_date": string; "end_date": string; "status": string; "submission_reference"?: (string | null); "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
   "ReportedModelMetrics": { "accuracy"?: (number | null); "precision"?: (number | null); "recall"?: (number | null); "f1"?: (number | null); "latency_ms"?: (number | null) };
   "ReviewInput": { "waste_type": ApiSchemas["WasteType"]; "reason": string };
   "Revision": { "expected_version": number };
-  "RouteInput": { "name": string; "driver_id"?: (string | null); "district_id": string; "sector": string; "notes"?: string; "stops"?: Array<ApiSchemas["RouteStopInput"]> };
-  "RouteInputUpdate": { "name": string; "driver_id"?: (string | null); "district_id": string; "sector": string; "notes"?: string; "stops"?: Array<ApiSchemas["RouteStopInput"]>; "expected_version": number };
+  "RouteInput": { "name": string; "driver_id"?: (string | null); "district": string; "sector": string; "notes"?: string; "stops"?: Array<ApiSchemas["RouteStopInput"]> };
+  "RouteInputUpdate": { "name": string; "driver_id"?: (string | null); "district": string; "sector": string; "notes"?: string; "stops"?: Array<ApiSchemas["RouteStopInput"]>; "expected_version": number };
   "RouteStopInput": { "location_id": string; "latitude": (number | string); "longitude": (number | string) };
   "SandboxDecision": { "is_sandbox": boolean; "reason": string };
   "SavedSellerInput": { "seller_id": string };
   "SavedSellerInputUpdate": { "seller_id": string; "expected_version": number };
   "SavedSellerView": { "seller_id": string; "seller_name": string; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
-  "ServiceAreaView": { "district_id": string; "collector_id"?: (string | null); "name": string; "sector": string; "address": string; "latitude"?: (string | null); "longitude"?: (string | null); "boundary": Array<unknown>; "is_active": boolean; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
+  "ServiceAreaView": { "collector_id"?: (string | null); "district": string; "name": string; "sector": string; "address": string; "latitude"?: (string | null); "longitude"?: (string | null); "boundary": Array<unknown>; "is_active": boolean; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
   "SettingsInput-Input": { "email_notifications"?: boolean; "low_fill_threshold"?: number; "high_fill_threshold"?: number; "monthly_waste_target_kg"?: (number | string | null); "accepted_materials"?: Array<ApiSchemas["WasteType"]>; "marketplace_description"?: string; "evidence_asset_id"?: (string | null) };
   "SettingsInput-Output": { "email_notifications"?: boolean; "low_fill_threshold"?: number; "high_fill_threshold"?: number; "monthly_waste_target_kg"?: (string | null); "accepted_materials"?: Array<ApiSchemas["WasteType"]>; "marketplace_description"?: string; "evidence_asset_id"?: (string | null) };
   "ShiftInput": { "day": string; "shift": "morning" | "afternoon" | "off" };
+  "SignInChallenge": { "challenge_id": string; "expires_at": string; "resend_after_seconds": number };
+  "SignInCodeRequest": { "email": string };
+  "SignInCodeVerification": { "challenge_id"?: (string | null); "email"?: (string | null); "code": string };
   "StaffInvitationInput": { "email": string; "role": "org_manager" | "org_viewer" };
   "Summary": { "organization_id": string; "start": string; "end": string; "event_count": number; "total_weight_kg": string; "include_simulated": boolean; "breakdown": Array<ApiSchemas["Breakdown"]>; "notice": string };
   "SupportIncidentView": { "title": string; "severity": string; "status": string; "summary": string; "affected_services": Array<unknown>; "updates": Array<unknown>; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
@@ -175,7 +174,7 @@ export type ApiSchemas = {
   "TrainingInput": { "model_id"?: (string | null); "dataset_reference": string };
   "TrainingJobView": { "requested_by": string; "model_id"?: (string | null); "status": string; "dataset_reference": string; "message": string; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean };
   "UserStatusInput": { "is_active": boolean; "reason": string };
-  "VerifiedRegistration": { "user_id": string; "company_id": (string | null); "role": "company_admin" | "branch_admin" | "collector_admin" | "collector_driver" | "buyer_admin" | "district_admin" | "developer_admin" | "org_manager" | "org_viewer"; "location_id": (string | null); "email_verified": true; "next_step": "sign_in" };
+  "VerifiedRegistration": { "user_id": string; "company_id": (string | null); "role": "company_admin" | "branch_admin" | "collector_admin" | "collector_driver" | "buyer_admin" | "developer_admin" | "org_manager" | "org_viewer"; "location_id": (string | null); "email_verified": true; "next_step": "sign_in" };
   "WasteType": "plastic" | "organic" | "paper" | "metal" | "glass" | "ewaste" | "hazardous" | "unknown";
   "wastrica__modules__identity__signup_schemas__LocationInput": { "country_code": string; "district": string; "sector": string; "address": string; "contact_phone": string; "name": string };
   "wastrica__modules__organizations__routes__LocationInput": { "name": string };
@@ -190,10 +189,7 @@ export const formSchemas = {
       },
       "role": {
         "type": "string",
-        "enum": [
-          "district_admin",
-          "developer_admin"
-        ],
+        "const": "developer_admin",
         "title": "Role"
       },
       "organization_id": {
@@ -250,22 +246,11 @@ export const formSchemas = {
   },
   "AreaInput": {
     "properties": {
-      "district_id": {
+      "district": {
         "type": "string",
-        "format": "uuid",
-        "title": "District Id"
-      },
-      "collector_id": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "uuid"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Collector Id"
+        "maxLength": 100,
+        "minLength": 2,
+        "title": "District"
       },
       "name": {
         "type": "string",
@@ -321,7 +306,7 @@ export const formSchemas = {
     "additionalProperties": false,
     "type": "object",
     "required": [
-      "district_id",
+      "district",
       "name",
       "sector",
       "address"
@@ -330,22 +315,11 @@ export const formSchemas = {
   },
   "AreaInputUpdate": {
     "properties": {
-      "district_id": {
+      "district": {
         "type": "string",
-        "format": "uuid",
-        "title": "District Id"
-      },
-      "collector_id": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "uuid"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Collector Id"
+        "maxLength": 100,
+        "minLength": 2,
+        "title": "District"
       },
       "name": {
         "type": "string",
@@ -406,7 +380,7 @@ export const formSchemas = {
     "additionalProperties": false,
     "type": "object",
     "required": [
-      "district_id",
+      "district",
       "name",
       "sector",
       "address",
@@ -520,10 +494,23 @@ export const formSchemas = {
         ],
         "title": "Source Id"
       },
-      "district_id": {
+      "customer_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Customer Id"
+      },
+      "district": {
         "type": "string",
-        "format": "uuid",
-        "title": "District Id"
+        "maxLength": 100,
+        "minLength": 2,
+        "title": "District"
       },
       "area_id": {
         "anyOf": [
@@ -641,7 +628,7 @@ export const formSchemas = {
     "additionalProperties": false,
     "type": "object",
     "required": [
-      "district_id",
+      "district",
       "scheduled_date",
       "window_start",
       "window_end",
@@ -666,10 +653,23 @@ export const formSchemas = {
         ],
         "title": "Source Id"
       },
-      "district_id": {
+      "customer_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Customer Id"
+      },
+      "district": {
         "type": "string",
-        "format": "uuid",
-        "title": "District Id"
+        "maxLength": 100,
+        "minLength": 2,
+        "title": "District"
       },
       "area_id": {
         "anyOf": [
@@ -792,7 +792,7 @@ export const formSchemas = {
     "additionalProperties": false,
     "type": "object",
     "required": [
-      "district_id",
+      "district",
       "scheduled_date",
       "window_start",
       "window_end",
@@ -872,10 +872,9 @@ export const formSchemas = {
         ],
         "title": "Source Id"
       },
-      "district_id": {
+      "district": {
         "type": "string",
-        "format": "uuid",
-        "title": "District Id"
+        "title": "District"
       },
       "area_id": {
         "anyOf": [
@@ -913,7 +912,7 @@ export const formSchemas = {
         ],
         "title": "Route Id"
       },
-      "payer_id": {
+      "customer_id": {
         "anyOf": [
           {
             "type": "string",
@@ -923,7 +922,7 @@ export const formSchemas = {
             "type": "null"
           }
         ],
-        "title": "Payer Id"
+        "title": "Customer Id"
       },
       "location_id": {
         "anyOf": [
@@ -1046,7 +1045,7 @@ export const formSchemas = {
     "type": "object",
     "required": [
       "collector_id",
-      "district_id",
+      "district",
       "scheduled_date",
       "window_start",
       "window_end",
@@ -1186,10 +1185,9 @@ export const formSchemas = {
         ],
         "title": "Driver Id"
       },
-      "district_id": {
+      "district": {
         "type": "string",
-        "format": "uuid",
-        "title": "District Id"
+        "title": "District"
       },
       "sector": {
         "type": "string",
@@ -1236,7 +1234,7 @@ export const formSchemas = {
     "type": "object",
     "required": [
       "name",
-      "district_id",
+      "district",
       "sector",
       "notes",
       "stops",
@@ -1727,6 +1725,337 @@ export const formSchemas = {
     ],
     "title": "ContactMessageView"
   },
+  "CustomerInput": {
+    "properties": {
+      "customer_type": {
+        "type": "string",
+        "enum": [
+          "resident",
+          "business"
+        ],
+        "title": "Customer Type"
+      },
+      "business_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Business Id"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 2,
+        "title": "Name"
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "Household",
+          "Commercial",
+          "Hospitality",
+          "Institution"
+        ],
+        "title": "Category"
+      },
+      "phone": {
+        "type": "string",
+        "pattern": "^\\+[1-9]\\d{7,14}$",
+        "title": "Phone"
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "email"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Email"
+      },
+      "district": {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 2,
+        "title": "District"
+      },
+      "sector": {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 2,
+        "title": "Sector"
+      },
+      "address": {
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 5,
+        "title": "Address"
+      },
+      "monthly_fee": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0.0
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "Monthly Fee"
+      },
+      "billing_start": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Billing Start",
+        "description": "First billed month (YYYY-MM); defaults to the current month"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "customer_type",
+      "name",
+      "category",
+      "phone",
+      "district",
+      "sector",
+      "address",
+      "monthly_fee"
+    ],
+    "title": "CustomerInput"
+  },
+  "CustomerInputUpdate": {
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 2,
+        "title": "Name"
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "Household",
+          "Commercial",
+          "Hospitality",
+          "Institution"
+        ],
+        "title": "Category"
+      },
+      "phone": {
+        "type": "string",
+        "pattern": "^\\+[1-9]\\d{7,14}$",
+        "title": "Phone"
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "email"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Email"
+      },
+      "district": {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 2,
+        "title": "District"
+      },
+      "sector": {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 2,
+        "title": "Sector"
+      },
+      "address": {
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 5,
+        "title": "Address"
+      },
+      "monthly_fee": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0.0
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "Monthly Fee"
+      },
+      "expected_version": {
+        "type": "integer",
+        "minimum": 1.0,
+        "title": "Expected Version"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "name",
+      "category",
+      "phone",
+      "district",
+      "sector",
+      "address",
+      "monthly_fee",
+      "expected_version"
+    ],
+    "title": "CustomerInputUpdate"
+  },
+  "CustomerView": {
+    "properties": {
+      "customer_type": {
+        "type": "string",
+        "title": "Customer Type"
+      },
+      "business_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Business Id"
+      },
+      "user_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "User Id"
+      },
+      "name": {
+        "type": "string",
+        "title": "Name"
+      },
+      "category": {
+        "type": "string",
+        "title": "Category"
+      },
+      "phone": {
+        "type": "string",
+        "title": "Phone"
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Email"
+      },
+      "district": {
+        "type": "string",
+        "title": "District"
+      },
+      "sector": {
+        "type": "string",
+        "title": "Sector"
+      },
+      "address": {
+        "type": "string",
+        "title": "Address"
+      },
+      "monthly_fee": {
+        "type": "string",
+        "title": "Monthly Fee"
+      },
+      "currency": {
+        "type": "string",
+        "title": "Currency"
+      },
+      "billing_start": {
+        "type": "string",
+        "format": "date",
+        "title": "Billing Start"
+      },
+      "hold_active": {
+        "type": "boolean",
+        "title": "Hold Active"
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "title": "Id"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Created At"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Updated At"
+      },
+      "version": {
+        "type": "integer",
+        "title": "Version"
+      },
+      "is_archived": {
+        "type": "boolean",
+        "title": "Is Archived"
+      },
+      "organization_id": {
+        "type": "string",
+        "format": "uuid",
+        "title": "Organization Id"
+      }
+    },
+    "type": "object",
+    "required": [
+      "customer_type",
+      "name",
+      "category",
+      "phone",
+      "district",
+      "sector",
+      "address",
+      "monthly_fee",
+      "currency",
+      "billing_start",
+      "hold_active",
+      "id",
+      "created_at",
+      "updated_at",
+      "version",
+      "is_archived",
+      "organization_id"
+    ],
+    "title": "CustomerView"
+  },
   "DeviceInput": {
     "properties": {
       "bin_id": {
@@ -1834,335 +2163,6 @@ export const formSchemas = {
       "status"
     ],
     "title": "DeviceView"
-  },
-  "DistrictInput": {
-    "properties": {
-      "name": {
-        "type": "string",
-        "maxLength": 100,
-        "minLength": 2,
-        "title": "Name"
-      },
-      "country_code": {
-        "type": "string",
-        "pattern": "^[A-Z]{2}$",
-        "title": "Country Code",
-        "default": "RW"
-      },
-      "province": {
-        "type": "string",
-        "maxLength": 100,
-        "minLength": 2,
-        "title": "Province"
-      },
-      "sectors": {
-        "items": {
-          "type": "string",
-          "maxLength": 100,
-          "minLength": 2
-        },
-        "type": "array",
-        "maxItems": 100,
-        "title": "Sectors"
-      },
-      "contact_phone": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^\\+[1-9]\\d{7,14}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Contact Phone"
-      },
-      "address": {
-        "anyOf": [
-          {
-            "type": "string",
-            "maxLength": 500,
-            "minLength": 5
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Address"
-      }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "name",
-      "province"
-    ],
-    "title": "DistrictInput"
-  },
-  "DistrictInputUpdate": {
-    "properties": {
-      "name": {
-        "type": "string",
-        "maxLength": 100,
-        "minLength": 2,
-        "title": "Name"
-      },
-      "country_code": {
-        "type": "string",
-        "pattern": "^[A-Z]{2}$",
-        "title": "Country Code",
-        "default": "RW"
-      },
-      "province": {
-        "type": "string",
-        "maxLength": 100,
-        "minLength": 2,
-        "title": "Province"
-      },
-      "sectors": {
-        "items": {
-          "type": "string",
-          "maxLength": 100,
-          "minLength": 2
-        },
-        "type": "array",
-        "maxItems": 100,
-        "title": "Sectors"
-      },
-      "contact_phone": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^\\+[1-9]\\d{7,14}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Contact Phone"
-      },
-      "address": {
-        "anyOf": [
-          {
-            "type": "string",
-            "maxLength": 500,
-            "minLength": 5
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Address"
-      },
-      "expected_version": {
-        "type": "integer",
-        "minimum": 1.0,
-        "title": "Expected Version"
-      }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "name",
-      "province",
-      "expected_version"
-    ],
-    "title": "DistrictInputUpdate"
-  },
-  "DistrictPayerView": {
-    "properties": {
-      "district_id": {
-        "type": "string",
-        "format": "uuid",
-        "title": "District Id"
-      },
-      "organization_id": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "uuid"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Organization Id"
-      },
-      "name": {
-        "type": "string",
-        "title": "Name"
-      },
-      "payer_type": {
-        "type": "string",
-        "title": "Payer Type"
-      },
-      "category": {
-        "type": "string",
-        "title": "Category"
-      },
-      "phone": {
-        "type": "string",
-        "title": "Phone"
-      },
-      "email": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Email"
-      },
-      "zone": {
-        "type": "string",
-        "title": "Zone"
-      },
-      "sector": {
-        "type": "string",
-        "title": "Sector"
-      },
-      "address": {
-        "type": "string",
-        "title": "Address"
-      },
-      "monthly_fee": {
-        "type": "string",
-        "title": "Monthly Fee"
-      },
-      "hold_active": {
-        "type": "boolean",
-        "title": "Hold Active"
-      },
-      "id": {
-        "type": "string",
-        "format": "uuid",
-        "title": "Id"
-      },
-      "created_at": {
-        "type": "string",
-        "format": "date-time",
-        "title": "Created At"
-      },
-      "updated_at": {
-        "type": "string",
-        "format": "date-time",
-        "title": "Updated At"
-      },
-      "version": {
-        "type": "integer",
-        "title": "Version"
-      },
-      "is_archived": {
-        "type": "boolean",
-        "title": "Is Archived"
-      }
-    },
-    "type": "object",
-    "required": [
-      "district_id",
-      "name",
-      "payer_type",
-      "category",
-      "phone",
-      "zone",
-      "sector",
-      "address",
-      "monthly_fee",
-      "hold_active",
-      "id",
-      "created_at",
-      "updated_at",
-      "version",
-      "is_archived"
-    ],
-    "title": "DistrictPayerView"
-  },
-  "DistrictProfileView": {
-    "properties": {
-      "organization_id": {
-        "type": "string",
-        "format": "uuid",
-        "title": "Organization Id"
-      },
-      "name": {
-        "type": "string",
-        "title": "Name"
-      },
-      "country_code": {
-        "type": "string",
-        "title": "Country Code"
-      },
-      "province": {
-        "type": "string",
-        "title": "Province"
-      },
-      "sectors": {
-        "items": {},
-        "type": "array",
-        "title": "Sectors"
-      },
-      "contact_phone": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Contact Phone"
-      },
-      "address": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Address"
-      },
-      "id": {
-        "type": "string",
-        "format": "uuid",
-        "title": "Id"
-      },
-      "created_at": {
-        "type": "string",
-        "format": "date-time",
-        "title": "Created At"
-      },
-      "updated_at": {
-        "type": "string",
-        "format": "date-time",
-        "title": "Updated At"
-      },
-      "version": {
-        "type": "integer",
-        "title": "Version"
-      },
-      "is_archived": {
-        "type": "boolean",
-        "title": "Is Archived"
-      }
-    },
-    "type": "object",
-    "required": [
-      "organization_id",
-      "name",
-      "country_code",
-      "province",
-      "sectors",
-      "id",
-      "created_at",
-      "updated_at",
-      "version",
-      "is_archived"
-    ],
-    "title": "DistrictProfileView"
   },
   "DriverAssignment": {
     "properties": {
@@ -2637,10 +2637,10 @@ export const formSchemas = {
     ],
     "title": "Envelope[ContactMessageView]"
   },
-  "Envelope_DistrictPayerView_": {
+  "Envelope_CustomerView_": {
     "properties": {
       "data": {
-        "$ref": "#/components/schemas/DistrictPayerView"
+        "$ref": "#/components/schemas/CustomerView"
       },
       "meta": {
         "anyOf": [
@@ -2671,43 +2671,7 @@ export const formSchemas = {
     "required": [
       "data"
     ],
-    "title": "Envelope[DistrictPayerView]"
-  },
-  "Envelope_DistrictProfileView_": {
-    "properties": {
-      "data": {
-        "$ref": "#/components/schemas/DistrictProfileView"
-      },
-      "meta": {
-        "anyOf": [
-          {
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "type": "object"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Meta"
-      }
-    },
-    "type": "object",
-    "required": [
-      "data"
-    ],
-    "title": "Envelope[DistrictProfileView]"
+    "title": "Envelope[CustomerView]"
   },
   "Envelope_FeedbackCaseView_": {
     "properties": {
@@ -3429,6 +3393,42 @@ export const formSchemas = {
     ],
     "title": "Envelope[SettingsInput]"
   },
+  "Envelope_SignInChallenge_": {
+    "properties": {
+      "data": {
+        "$ref": "#/components/schemas/SignInChallenge"
+      },
+      "meta": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Meta"
+      }
+    },
+    "type": "object",
+    "required": [
+      "data"
+    ],
+    "title": "Envelope[SignInChallenge]"
+  },
   "Envelope_Summary_": {
     "properties": {
       "data": {
@@ -3773,6 +3773,46 @@ export const formSchemas = {
     ],
     "title": "Envelope[list[ContactMessageView]]"
   },
+  "Envelope_list_CustomerView__": {
+    "properties": {
+      "data": {
+        "items": {
+          "$ref": "#/components/schemas/CustomerView"
+        },
+        "type": "array",
+        "title": "Data"
+      },
+      "meta": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Meta"
+      }
+    },
+    "type": "object",
+    "required": [
+      "data"
+    ],
+    "title": "Envelope[list[CustomerView]]"
+  },
   "Envelope_list_DeviceView__": {
     "properties": {
       "data": {
@@ -3812,86 +3852,6 @@ export const formSchemas = {
       "data"
     ],
     "title": "Envelope[list[DeviceView]]"
-  },
-  "Envelope_list_DistrictPayerView__": {
-    "properties": {
-      "data": {
-        "items": {
-          "$ref": "#/components/schemas/DistrictPayerView"
-        },
-        "type": "array",
-        "title": "Data"
-      },
-      "meta": {
-        "anyOf": [
-          {
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "type": "object"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Meta"
-      }
-    },
-    "type": "object",
-    "required": [
-      "data"
-    ],
-    "title": "Envelope[list[DistrictPayerView]]"
-  },
-  "Envelope_list_DistrictProfileView__": {
-    "properties": {
-      "data": {
-        "items": {
-          "$ref": "#/components/schemas/DistrictProfileView"
-        },
-        "type": "array",
-        "title": "Data"
-      },
-      "meta": {
-        "anyOf": [
-          {
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "type": "object"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Meta"
-      }
-    },
-    "type": "object",
-    "required": [
-      "data"
-    ],
-    "title": "Envelope[list[DistrictProfileView]]"
   },
   "Envelope_list_EventAck__": {
     "properties": {
@@ -5696,6 +5656,56 @@ export const formSchemas = {
     ],
     "title": "InvitationView"
   },
+  "InvoicePaymentInput": {
+    "properties": {
+      "request_id": {
+        "type": "string",
+        "format": "uuid",
+        "title": "Request Id",
+        "description": "Stable idempotency identifier; reuse it when retrying this payment"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "simulated",
+          "manual"
+        ],
+        "title": "Mode",
+        "description": "simulated = clearly labelled test payment; manual = paid outside Wastrica"
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "MoMo",
+          "Airtel Money",
+          "Bank Transfer",
+          "Cash"
+        ],
+        "title": "Method",
+        "default": "MoMo"
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 120,
+        "title": "Reference",
+        "default": ""
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 1000,
+        "title": "Note",
+        "default": ""
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "request_id",
+      "mode"
+    ],
+    "title": "InvoicePaymentInput",
+    "description": "A customer paying one monthly bill. The collector verifies it before it counts."
+  },
   "ListingInput": {
     "properties": {
       "title": {
@@ -7361,233 +7371,6 @@ export const formSchemas = {
     ],
     "title": "PasswordRecoveryVerification"
   },
-  "PayerInput": {
-    "properties": {
-      "organization_id": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "uuid"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Organization Id"
-      },
-      "name": {
-        "type": "string",
-        "maxLength": 255,
-        "minLength": 2,
-        "title": "Name"
-      },
-      "payer_type": {
-        "type": "string",
-        "enum": [
-          "resident",
-          "business"
-        ],
-        "title": "Payer Type"
-      },
-      "category": {
-        "type": "string",
-        "enum": [
-          "Household",
-          "Commercial",
-          "Hospitality",
-          "Institution"
-        ],
-        "title": "Category"
-      },
-      "phone": {
-        "type": "string",
-        "pattern": "^\\+[1-9]\\d{7,14}$",
-        "title": "Phone"
-      },
-      "email": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "email"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Email"
-      },
-      "zone": {
-        "type": "string",
-        "maxLength": 100,
-        "minLength": 2,
-        "title": "Zone"
-      },
-      "sector": {
-        "type": "string",
-        "maxLength": 100,
-        "minLength": 2,
-        "title": "Sector"
-      },
-      "address": {
-        "type": "string",
-        "maxLength": 500,
-        "minLength": 5,
-        "title": "Address"
-      },
-      "monthly_fee": {
-        "anyOf": [
-          {
-            "type": "number",
-            "minimum": 0.0
-          },
-          {
-            "type": "string"
-          }
-        ],
-        "title": "Monthly Fee"
-      }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "name",
-      "payer_type",
-      "category",
-      "phone",
-      "zone",
-      "sector",
-      "address",
-      "monthly_fee"
-    ],
-    "title": "PayerInput"
-  },
-  "PayerInputUpdate": {
-    "properties": {
-      "organization_id": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "uuid"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Organization Id"
-      },
-      "name": {
-        "type": "string",
-        "maxLength": 255,
-        "minLength": 2,
-        "title": "Name"
-      },
-      "payer_type": {
-        "type": "string",
-        "enum": [
-          "resident",
-          "business"
-        ],
-        "title": "Payer Type"
-      },
-      "category": {
-        "type": "string",
-        "enum": [
-          "Household",
-          "Commercial",
-          "Hospitality",
-          "Institution"
-        ],
-        "title": "Category"
-      },
-      "phone": {
-        "type": "string",
-        "pattern": "^\\+[1-9]\\d{7,14}$",
-        "title": "Phone"
-      },
-      "email": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "email"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Email"
-      },
-      "zone": {
-        "type": "string",
-        "maxLength": 100,
-        "minLength": 2,
-        "title": "Zone"
-      },
-      "sector": {
-        "type": "string",
-        "maxLength": 100,
-        "minLength": 2,
-        "title": "Sector"
-      },
-      "address": {
-        "type": "string",
-        "maxLength": 500,
-        "minLength": 5,
-        "title": "Address"
-      },
-      "monthly_fee": {
-        "anyOf": [
-          {
-            "type": "number",
-            "minimum": 0.0
-          },
-          {
-            "type": "string"
-          }
-        ],
-        "title": "Monthly Fee"
-      },
-      "expected_version": {
-        "type": "integer",
-        "minimum": 1.0,
-        "title": "Expected Version"
-      }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "name",
-      "payer_type",
-      "category",
-      "phone",
-      "zone",
-      "sector",
-      "address",
-      "monthly_fee",
-      "expected_version"
-    ],
-    "title": "PayerInputUpdate"
-  },
-  "PayerLink": {
-    "properties": {
-      "expected_version": {
-        "type": "integer",
-        "minimum": 1.0,
-        "title": "Expected Version"
-      },
-      "payer_id": {
-        "type": "string",
-        "format": "uuid",
-        "title": "Payer Id"
-      }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "expected_version",
-      "payer_id"
-    ],
-    "title": "PayerLink"
-  },
   "PaymentDecision": {
     "properties": {
       "expected_version": {
@@ -7675,18 +7458,6 @@ export const formSchemas = {
         "maxLength": 1000,
         "title": "Note",
         "default": ""
-      },
-      "period": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Period"
       }
     },
     "additionalProperties": false,
@@ -7711,7 +7482,7 @@ export const formSchemas = {
         "format": "uuid",
         "title": "Request Id"
       },
-      "payer_id": {
+      "invoice_id": {
         "anyOf": [
           {
             "type": "string",
@@ -7721,7 +7492,7 @@ export const formSchemas = {
             "type": "null"
           }
         ],
-        "title": "Payer Id"
+        "title": "Invoice Id"
       },
       "order_id": {
         "anyOf": [
@@ -7910,7 +7681,7 @@ export const formSchemas = {
         "type": "string",
         "enum": [
           "waste-summary",
-          "district-payments",
+          "customer-billing",
           "collections",
           "marketplace-sales"
         ],
@@ -8149,10 +7920,11 @@ export const formSchemas = {
         ],
         "title": "Driver Id"
       },
-      "district_id": {
+      "district": {
         "type": "string",
-        "format": "uuid",
-        "title": "District Id"
+        "maxLength": 100,
+        "minLength": 2,
+        "title": "District"
       },
       "sector": {
         "type": "string",
@@ -8179,7 +7951,7 @@ export const formSchemas = {
     "type": "object",
     "required": [
       "name",
-      "district_id",
+      "district",
       "sector"
     ],
     "title": "RouteInput"
@@ -8204,10 +7976,11 @@ export const formSchemas = {
         ],
         "title": "Driver Id"
       },
-      "district_id": {
+      "district": {
         "type": "string",
-        "format": "uuid",
-        "title": "District Id"
+        "maxLength": 100,
+        "minLength": 2,
+        "title": "District"
       },
       "sector": {
         "type": "string",
@@ -8239,7 +8012,7 @@ export const formSchemas = {
     "type": "object",
     "required": [
       "name",
-      "district_id",
+      "district",
       "sector",
       "expected_version"
     ],
@@ -8400,11 +8173,6 @@ export const formSchemas = {
   },
   "ServiceAreaView": {
     "properties": {
-      "district_id": {
-        "type": "string",
-        "format": "uuid",
-        "title": "District Id"
-      },
       "collector_id": {
         "anyOf": [
           {
@@ -8416,6 +8184,10 @@ export const formSchemas = {
           }
         ],
         "title": "Collector Id"
+      },
+      "district": {
+        "type": "string",
+        "title": "District"
       },
       "name": {
         "type": "string",
@@ -8486,7 +8258,7 @@ export const formSchemas = {
     },
     "type": "object",
     "required": [
-      "district_id",
+      "district",
       "name",
       "sector",
       "address",
@@ -8655,6 +8427,86 @@ export const formSchemas = {
       "shift"
     ],
     "title": "ShiftInput"
+  },
+  "SignInChallenge": {
+    "properties": {
+      "challenge_id": {
+        "type": "string",
+        "format": "uuid",
+        "title": "Challenge Id"
+      },
+      "expires_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Expires At"
+      },
+      "resend_after_seconds": {
+        "type": "integer",
+        "title": "Resend After Seconds"
+      }
+    },
+    "type": "object",
+    "required": [
+      "challenge_id",
+      "expires_at",
+      "resend_after_seconds"
+    ],
+    "title": "SignInChallenge"
+  },
+  "SignInCodeRequest": {
+    "properties": {
+      "email": {
+        "type": "string",
+        "format": "email",
+        "title": "Email"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "email"
+    ],
+    "title": "SignInCodeRequest"
+  },
+  "SignInCodeVerification": {
+    "properties": {
+      "challenge_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Challenge Id"
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "email"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Email"
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^\\d{6}$",
+        "title": "Code"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "code"
+    ],
+    "title": "SignInCodeVerification",
+    "description": "Either the `challenge_id` from a code request, or the email the code was sent to."
   },
   "StaffInvitationInput": {
     "properties": {
@@ -8971,7 +8823,6 @@ export const formSchemas = {
           "collector_admin",
           "collector_driver",
           "buyer_admin",
-          "district_admin",
           "developer_admin",
           "org_manager",
           "org_viewer"
@@ -9117,10 +8968,10 @@ export const formNames = {
   "CompanyProfile": "CompanyProfile",
   "CompanyRegistration": "CompanyRegistration",
   "ContactInput": "ContactInput",
+  "CustomerInput": "CustomerInput",
+  "CustomerInputUpdate": "CustomerInputUpdate",
   "DeviceInput": "DeviceInput",
   "DeviceLogin": "DeviceLogin",
-  "DistrictInput": "DistrictInput",
-  "DistrictInputUpdate": "DistrictInputUpdate",
   "DriverAssignment": "DriverAssignment",
   "DriverCollectionTransition": "DriverCollectionTransition",
   "DriverInput": "DriverInput",
@@ -9140,6 +8991,7 @@ export const formNames = {
   "IntegrationInput": "IntegrationInput",
   "InvitationAcceptance": "InvitationAcceptance",
   "InvitationInput": "InvitationInput",
+  "InvoicePaymentInput": "InvoicePaymentInput",
   "ListingInput": "ListingInput",
   "ListingInputUpdate": "ListingInputUpdate",
   "ListingTransition": "ListingTransition",
@@ -9158,9 +9010,6 @@ export const formNames = {
   "PasswordChangeInput": "PasswordChangeInput",
   "PasswordRecoveryInput": "PasswordRecoveryInput",
   "PasswordRecoveryVerification": "PasswordRecoveryVerification",
-  "PayerInput": "PayerInput",
-  "PayerInputUpdate": "PayerInputUpdate",
-  "PayerLink": "PayerLink",
   "PaymentDecision": "PaymentDecision",
   "PaymentInput": "PaymentInput",
   "PersonalProfileInput": "PersonalProfileInput",
@@ -9178,6 +9027,8 @@ export const formNames = {
   "SettingsInput-Input": "SettingsInput-Input",
   "SettingsInput-Output": "SettingsInput-Output",
   "ShiftInput": "ShiftInput",
+  "SignInCodeRequest": "SignInCodeRequest",
+  "SignInCodeVerification": "SignInCodeVerification",
   "StaffInvitationInput": "StaffInvitationInput",
   "TrainingInput": "TrainingInput",
   "UserStatusInput": "UserStatusInput",
@@ -9602,14 +9453,6 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/district/current/payers/{payer_id}/payments",
-    "method": "POST",
-    "schema": "PaymentInput",
-    "summary": "Record District Payment",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
     "path": "/v1/billing/current/payments/{payment_id}/verification-decisions",
     "method": "POST",
     "schema": "PaymentDecision",
@@ -9618,18 +9461,50 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/district/current/payer-balances",
+    "path": "/v1/collector/current/invoices",
     "method": "GET",
     "schema": "",
-    "summary": "Payer Balances",
+    "summary": "Collector Invoices",
     "authenticated": true,
     "multipart": false
   },
   {
-    "path": "/v1/district/current/payers/{payer_id}/hold-decisions",
+    "path": "/v1/collector/current/billing-summary",
+    "method": "GET",
+    "schema": "",
+    "summary": "Collector Billing Summary",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/collector/current/invoices/{invoice_id}/payments",
+    "method": "POST",
+    "schema": "InvoicePaymentInput",
+    "summary": "Record a payment the collector received (cash, transfer or test)",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/collector/current/customers/{customer_id}/hold-decisions",
     "method": "POST",
     "schema": "HoldInput",
-    "summary": "Payer Hold",
+    "summary": "Customer Hold",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/companies/current/invoices",
+    "method": "GET",
+    "schema": "",
+    "summary": "Company Invoices",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/companies/current/invoices/{invoice_id}/payments",
+    "method": "POST",
+    "schema": "InvoicePaymentInput",
+    "summary": "Company Invoice Payment",
     "authenticated": true,
     "multipart": false
   },
@@ -9818,22 +9693,6 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/district/current/businesses",
-    "method": "GET",
-    "schema": "",
-    "summary": "District Businesses",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/district/current/bins",
-    "method": "GET",
-    "schema": "",
-    "summary": "District Bins",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
     "path": "/v1/driver/current/profile",
     "method": "GET",
     "schema": "",
@@ -9962,22 +9821,6 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/district/current/collections",
-    "method": "GET",
-    "schema": "",
-    "summary": "Collections",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/district/current/collections/{collection_id}/status-changes",
-    "method": "POST",
-    "schema": "CollectionTransition",
-    "summary": "Collection Status",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
     "path": "/v1/collector/current/collections/{collection_id}/status-changes",
     "method": "POST",
     "schema": "CollectionTransition",
@@ -9990,14 +9833,6 @@ export const operations = [
     "method": "POST",
     "schema": "DriverAssignment",
     "summary": "Assign Driver",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/district/current/collections/{collection_id}/payer-links",
-    "method": "POST",
-    "schema": "PayerLink",
-    "summary": "Link Payer",
     "authenticated": true,
     "multipart": false
   },
@@ -10021,7 +9856,7 @@ export const operations = [
     "path": "/v1/reference/districts",
     "method": "GET",
     "schema": "",
-    "summary": "Reference Districts",
+    "summary": "Rwanda's 30 districts, for address fields",
     "authenticated": false,
     "multipart": false
   },
@@ -10122,42 +9957,66 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/platform/districts",
-    "method": "GET",
-    "schema": "",
-    "summary": "List district",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/platform/districts",
-    "method": "POST",
-    "schema": "DistrictInput",
-    "summary": "Create district",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/platform/districts/{record_id}",
-    "method": "GET",
-    "schema": "",
-    "summary": "Detail district",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/platform/districts/{record_id}",
-    "method": "PUT",
-    "schema": "DistrictInputUpdate",
-    "summary": "Update district",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/platform/districts/{record_id}/archival",
+    "path": "/v1/collector/current/customers/{customer_id}/account-invitations",
     "method": "POST",
     "schema": "Revision",
-    "summary": "Archive district",
+    "summary": "Create the resident's app account and email them how to sign in",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/auth/sign-in-codes",
+    "method": "POST",
+    "schema": "SignInCodeRequest",
+    "summary": "Email a driver or resident a 6-digit app sign-in code",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/auth/sign-in-code-verifications",
+    "method": "POST",
+    "schema": "SignInCodeVerification",
+    "summary": "Exchange an emailed app sign-in code for an access token",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/resident/current/profile",
+    "method": "GET",
+    "schema": "",
+    "summary": "Resident Profile",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/resident/current/collections",
+    "method": "GET",
+    "schema": "",
+    "summary": "Resident Collections",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/resident/current/invoices",
+    "method": "GET",
+    "schema": "",
+    "summary": "Resident Invoices",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/resident/current/invoices/{invoice_id}/payments",
+    "method": "POST",
+    "schema": "InvoicePaymentInput",
+    "summary": "Resident Invoice Payment",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/resident/current/payments",
+    "method": "GET",
+    "schema": "",
+    "summary": "Resident Payments",
     "authenticated": true,
     "multipart": false
   },
@@ -10170,14 +10029,6 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/platform/service-areas",
-    "method": "POST",
-    "schema": "AreaInput",
-    "summary": "Create service area",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
     "path": "/v1/platform/service-areas/{record_id}",
     "method": "GET",
     "schema": "",
@@ -10186,23 +10037,7 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/platform/service-areas/{record_id}",
-    "method": "PUT",
-    "schema": "AreaInputUpdate",
-    "summary": "Update service area",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/platform/service-areas/{record_id}/archival",
-    "method": "POST",
-    "schema": "Revision",
-    "summary": "Archive service area",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/district/current/service-areas",
+    "path": "/v1/collector/current/service-areas",
     "method": "GET",
     "schema": "",
     "summary": "List service area",
@@ -10210,7 +10045,7 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/district/current/service-areas",
+    "path": "/v1/collector/current/service-areas",
     "method": "POST",
     "schema": "AreaInput",
     "summary": "Create service area",
@@ -10218,7 +10053,7 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/district/current/service-areas/{record_id}",
+    "path": "/v1/collector/current/service-areas/{record_id}",
     "method": "GET",
     "schema": "",
     "summary": "Detail service area",
@@ -10226,7 +10061,7 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/district/current/service-areas/{record_id}",
+    "path": "/v1/collector/current/service-areas/{record_id}",
     "method": "PUT",
     "schema": "AreaInputUpdate",
     "summary": "Update service area",
@@ -10234,10 +10069,50 @@ export const operations = [
     "multipart": false
   },
   {
-    "path": "/v1/district/current/service-areas/{record_id}/archival",
+    "path": "/v1/collector/current/service-areas/{record_id}/archival",
     "method": "POST",
     "schema": "Revision",
     "summary": "Archive service area",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/collector/current/customers",
+    "method": "GET",
+    "schema": "",
+    "summary": "List customer",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/collector/current/customers",
+    "method": "POST",
+    "schema": "CustomerInput",
+    "summary": "Create customer",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/collector/current/customers/{record_id}",
+    "method": "GET",
+    "schema": "",
+    "summary": "Detail customer",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/collector/current/customers/{record_id}",
+    "method": "PUT",
+    "schema": "CustomerInputUpdate",
+    "summary": "Update customer",
+    "authenticated": true,
+    "multipart": false
+  },
+  {
+    "path": "/v1/collector/current/customers/{record_id}/archival",
+    "method": "POST",
+    "schema": "Revision",
+    "summary": "Archive customer",
     "authenticated": true,
     "multipart": false
   },
@@ -10358,46 +10233,6 @@ export const operations = [
     "method": "POST",
     "schema": "Revision",
     "summary": "Archive collection",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/district/current/payers",
-    "method": "GET",
-    "schema": "",
-    "summary": "List payer",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/district/current/payers",
-    "method": "POST",
-    "schema": "PayerInput",
-    "summary": "Create payer",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/district/current/payers/{record_id}",
-    "method": "GET",
-    "schema": "",
-    "summary": "Detail payer",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/district/current/payers/{record_id}",
-    "method": "PUT",
-    "schema": "PayerInputUpdate",
-    "summary": "Update payer",
-    "authenticated": true,
-    "multipart": false
-  },
-  {
-    "path": "/v1/district/current/payers/{record_id}/archival",
-    "method": "POST",
-    "schema": "Revision",
-    "summary": "Archive payer",
     "authenticated": true,
     "multipart": false
   },

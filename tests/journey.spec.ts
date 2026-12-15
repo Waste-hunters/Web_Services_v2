@@ -89,7 +89,7 @@ test.describe("Real local API integration", () => {
       });
     await fill(locationForm, "name", "Browser Kigali Branch");
     await fill(locationForm, "country_code", "RW");
-    await fill(locationForm, "district", "Gasabo");
+    await locationForm.locator('[name="district"]').selectOption("Gasabo");
     await fill(locationForm, "sector", "Remera");
     await fill(locationForm, "address", "KG 123 Browser Test Street");
     await fill(locationForm, "contact_phone", "+250788123456");
@@ -164,13 +164,15 @@ test.describe("Real local API integration", () => {
   const portals = [
     ["organization", "/organization/events", "Waste measurements"],
     ["company", "/company/drivers", "Drivers"],
-    ["district", "/district/payers", "Payers and fees"],
+    ["company", "/company/customers", "Customers"],
+    ["company", "/company/billing", "Bills and payments"],
+    ["organization", "/organization/billing", "Collection bills"],
     ["buyer", "/buyer/inquiries", "Negotiations and orders"],
     ["admin", "/admin/users", "Accounts and invitations"],
     ["developer", "/developer/api", "API and integrations"],
   ];
   for (const [portal, path, heading] of portals)
-    test(`${portal} portal loads real scoped API records`, async ({ page }) => {
+    test(`${portal} portal loads real scoped API records at ${path}`, async ({ page }) => {
       const failures: string[] = [];
       page.on("pageerror", (error) => failures.push(error.message));
       page.on("response", (response) => {
@@ -228,62 +230,71 @@ test.describe("Real local API integration", () => {
       .click();
     await expect(row).toContainText("TEST-235A");
   });
-  test("District simulated fee payment is persisted and excluded from the real balance", async ({
+  test("Collector adds and invites a household, and bills are paid, confirmed and tested", async ({
     page,
+    browser,
   }) => {
-    await signIn(page, "district");
-    await page.goto("/district/payers");
-    const payerPanel = page
-      .locator("section")
-      .filter({
-        has: page.getByRole("heading", {
-          name: "Registered payers",
-          exact: true,
-        }),
-      });
-    await payerPanel
-      .getByRole("button", { name: "Add new", exact: true })
-      .click();
+    const failures: string[] = [];
+    page.on("pageerror", (error) => failures.push(error.message));
+    await signIn(page, "company");
+    // A household customer, invited to the app with an emailed sign-in code.
+    await page.goto("/company/customers");
+    await page.getByRole("button", { name: "Add customer", exact: true }).first().click();
     let dialog = page.getByRole("dialog");
-    await fill(dialog, "name", "Browser hotel payer");
-    await dialog.locator('[name="payer_type"]').selectOption("business");
-    await dialog.locator('[name="category"]').selectOption("Hospitality");
+    const household = `Browser household ${Date.now()}`;
+    const householdEmail = `household-${Date.now()}@integration.example`;
+    await fill(dialog, "name", household);
     for (const [name, value] of Object.entries({
-      phone: "+250788123456",
-      zone: "Central",
+      phone: "+250788123457",
+      email: householdEmail,
       sector: "Remera",
-      address: "Local integration hotel address",
-      monthly_fee: "1000",
+      address: "KG 9 Ave 4",
+      monthly_fee: "3000",
     }))
       await fill(dialog, name, value);
-    await dialog
-      .getByRole("button", { name: "Add registered payers", exact: true })
-      .click();
+    await dialog.getByRole("button", { name: "Add customer", exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await payerPanel
-      .getByRole("row")
-      .filter({ hasText: "Browser hotel payer" })
-      .getByRole("button", { name: /More actions/ })
-      .click();
-    await page.getByText("Record payment", { exact: true }).click();
+    const row = page.getByRole("row").filter({ hasText: household });
+    await row.getByRole("button", { name: "Invite to app" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Send invitation" }).click();
+    await expect(row.getByText("App access")).toBeVisible();
+    expect(await latestMessage(page, householdEmail, "")).toMatch(/sign-in code is \d{6}/);
+
+    // The collector records a clearly labelled test payment for the household's bill.
+    await page.goto("/company/billing");
+    const bill = page.getByRole("row").filter({ hasText: household }).first();
+    await bill.getByRole("button", { name: "Record payment" }).click();
     dialog = page.getByRole("dialog");
-    await dialog.locator('[name="method"]').selectOption("Cash");
-    await dialog
-      .getByRole("button", { name: "Record payment", exact: true })
-      .click();
+    await dialog.getByLabel("Test payment").check();
+    await dialog.getByRole("button", { name: "Record test payment" }).click();
     await expect(dialog).toHaveCount(0);
-    const response = await page.request.get(
-      "/api/backend/v1/district/current/payer-balances",
-    );
-    expect(response.ok()).toBe(true);
-    const data = await response.json();
-    const payer = data.data.find(
-      (row: { name: string }) => row.name === "Browser hotel payer",
-    );
-    expect(Number(payer.paid_amount)).toBe(0);
-    expect(Number(payer.balance)).toBe(1000);
-    await expect(
-      page.getByRole("cell", { name: "Simulated", exact: true }),
-    ).toBeVisible();
+    await expect(bill.getByText("Paid (test)")).toBeVisible();
+    const summary = await (await page.request.get("/api/backend/v1/collector/current/billing-summary")).json();
+    expect(Number(summary.data.received_this_month)).toBe(0);
+    expect(Number(summary.data.test_payments_this_month)).toBeGreaterThanOrEqual(3000);
+
+    // The business pays its bill in the organization portal; the collector confirms it.
+    const business = await browser.newPage();
+    await signIn(business, "organization");
+    await business.goto("/organization/billing");
+    const own = business.getByRole("row").filter({ has: business.getByRole("button", { name: "Pay" }) }).first();
+    await own.getByRole("button", { name: "Pay" }).click();
+    const pay = business.getByRole("dialog");
+    await pay.getByLabel("Transaction reference").fill("MP-BROWSER-1");
+    await pay.getByRole("button", { name: "Send payment details" }).click();
+    await expect(pay).toHaveCount(0);
+    await expect(business.getByText("Waiting for confirmation").first()).toBeVisible();
+
+    await page.reload();
+    const waiting = page.locator("section").filter({ has: page.getByRole("heading", { name: "Waiting for your confirmation" }) });
+    await waiting.getByRole("row").filter({ hasText: "MP-BROWSER-1" }).getByRole("button", { name: "Confirm" }).click();
+    await page.getByRole("dialog").getByLabel("Note").fill("Matched on MoMo statement");
+    await page.getByRole("dialog").getByRole("button", { name: "Confirm payment" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    const after = await (await page.request.get("/api/backend/v1/collector/current/billing-summary")).json();
+    expect(Number(after.data.received_this_month)).toBeGreaterThanOrEqual(20000);
+    await business.reload();
+    await expect(business.getByRole("cell").getByText("Confirmed").first()).toBeVisible();
+    expect(failures).toEqual([]);
   });
 });

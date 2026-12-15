@@ -1,6 +1,5 @@
 export type Role =
   | 'admin'
-  | 'district'
   | 'company'
   | 'organization'
   | 'buyer'

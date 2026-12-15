@@ -63,6 +63,9 @@ const labels: Record<string, string> = {
   is_simulated: "Simulated device (sandbox accounts only)",
   otp: "Six-digit verification code",
   registration_number: "Registration number / TIN",
+  business_id: "Wastrica business account (optional)",
+  monthly_fee: "Monthly fee (RWF)",
+  billing_start: "First billed month",
 };
 export function fieldLabel(path: string): string {
   const key = path.split(".").at(-1) || path;
@@ -238,7 +241,9 @@ function Field({
     choices[path.split(".").at(-1)!] ||
     schema.enum?.map((value) => ({
       value: String(value),
-      label: String(value).replaceAll("_", " "),
+      label: String(value)
+        .replaceAll("_", " ")
+        .replace(/^./, (first) => first.toUpperCase()),
     }));
   if (schema.type === "array") {
     const items = Array.isArray(value) ? value : [];

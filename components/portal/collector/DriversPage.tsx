@@ -114,7 +114,7 @@ export function DriversPage() {
         method: "POST",
         body: JSON.stringify({ email: inviteEmail.trim() || null }),
       });
-      toast.success("Invitation sent", `${driver.full_name} gets an email to set up the driver app. The link works for 48 hours.`);
+      toast.success("Invitation sent", `${driver.full_name} gets an email with a sign-in code for the Wastrica app.`);
       setDialog(null);
       reloadAll();
     } catch (error) {
@@ -309,13 +309,13 @@ export function DriversPage() {
               placeholder="driver@example.com"
             />
             <ol className="list-decimal space-y-1 pl-5 text-[12.5px] text-[#5F6F68] dark:text-[#9CB2A8]">
-              <li>We email a link that works for 48 hours.</li>
-              <li>The driver opens it, chooses a password and confirms a code sent to the same email.</li>
-              <li>They sign in to the app and see the pickups you assign them.</li>
+              <li>We create the driver&apos;s app account and email a 6-digit sign-in code that works for 3 days.</li>
+              <li>They open the Wastrica app, enter this email and paste the code. There is no password.</li>
+              <li>They confirm their name and phone, then see the pickups you assign them.</li>
             </ol>
             {pendingInvitation(invites, dialog.driver.id) && (
               <p className="rounded-lg bg-amber-50 p-3 text-[12.5px] text-amber-900">
-                Sending again cancels the earlier link.
+                Sending again replaces the earlier code.
               </p>
             )}
             <div className="flex justify-end gap-2">

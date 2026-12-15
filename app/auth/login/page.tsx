@@ -16,7 +16,6 @@ import {
 const HOME: Record<string, string> = {
   organization: "/organization",
   company: "/company",
-  district: "/district",
   buyer: "/buyer",
   developer: "/developer",
   admin: "/admin",

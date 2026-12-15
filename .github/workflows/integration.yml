@@ -56,7 +56,7 @@ jobs:
         if: steps.access.outputs.available == 'true'
         with:
           repository: Waste-hunters/wastrica-platform-api
-          ref: integration/frontend-platform-modules
+          ref: main
           path: wastrica-platform-api
           token: ${{ secrets.BACKEND_READ_TOKEN }}
           persist-credentials: false

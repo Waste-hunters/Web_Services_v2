@@ -31,7 +31,6 @@ const managers = [...assetAdmins, "org_manager"];
 const collector = "/v1/collector/current";
 const company = "/v1/companies/current";
 const market = "/v1/marketplace/current";
-const district = "/v1/district/current";
 const revision = (
   base: string,
   label = "Change status",
@@ -60,7 +59,6 @@ const reports: Panel = {
     ...managers,
     "collector_admin",
     "buyer_admin",
-    "district_admin",
     "platform_admin",
   ],
   columns: ["report_type", "start_date", "end_date", "status"],
@@ -78,7 +76,7 @@ const reports: Panel = {
     {
       label: "Record manual submission",
       path: "/v1/reports/current/{id}/manual-submissions",
-      roles: [...generatorAdmins, "district_admin", "collector_admin", "buyer_admin"],
+      roles: [...generatorAdmins, "collector_admin", "buyer_admin"],
     },
   ],
 };
@@ -145,7 +143,7 @@ const payments: Panel = {
     {
       label: "Verify manual payment",
       path: "/v1/billing/current/payments/{id}/verification-decisions",
-      roles: [...generatorAdmins, "district_admin", "platform_admin"],
+      roles: [...generatorAdmins, "platform_admin"],
     },
   ],
 };
@@ -306,6 +304,11 @@ export const features: Record<string, Feature> = {
     },
     reports,
   ]),
+  "/organization/billing": feature(
+    "Collection bills",
+    [{ title: "Monthly bills", path: `${company}/invoices`, columns: ["period", "amount", "status"] }],
+    "Monthly bills from your waste collection company.",
+  ),
   "/organization/compliance": feature(
     "Compliance and reports",
     [
@@ -381,6 +384,16 @@ export const features: Record<string, Feature> = {
   "/company/collections": feature("Collection scheduling", [
     collections(`${collector}/collections`, true),
   ]),
+  "/company/customers": feature(
+    "Customers",
+    [{ title: "Customers", path: `${collector}/customers`, columns: ["name", "category", "sector", "monthly_fee", "hold_active"] }],
+    "Households and businesses you collect from and bill each month.",
+  ),
+  "/company/billing": feature(
+    "Bills and payments",
+    [{ title: "Monthly bills", path: `${collector}/invoices`, columns: ["customer_name", "period", "amount", "status"] }],
+    "Monthly bills, payments to confirm and payments received.",
+  ),
   "/company/drivers": feature(
     "Drivers and vehicles",
     [
@@ -412,7 +425,7 @@ export const features: Record<string, Feature> = {
       path: `${collector}/routes`,
       create: `${collector}/routes`,
       edit: true,
-      columns: ["name", "district_id", "sector", "driver_id"],
+      columns: ["name", "district", "sector", "driver_id"],
       actions: [
         {
           label: "Optimize stop order",
@@ -424,79 +437,6 @@ export const features: Record<string, Feature> = {
   ]),
   "/company/reports": feature("Collection reports", [reports]),
   "/company/settings": settings,
-  "/district": {
-    ...feature("District overview", [collections(`${district}/collections`)]),
-    dashboard: true,
-  },
-  "/district/companies": feature("Businesses in this district", [
-    { title: "Registered businesses", path: `${district}/businesses` },
-  ]),
-  "/district/regions": feature(
-    "Service areas and collectors",
-    [
-      {
-        title: "District service areas",
-        path: `${district}/service-areas`,
-        create: `${district}/service-areas`,
-        edit: true,
-      },
-    ],
-    "Each service area names the collection company that serves it. Edit an area to change its collector.",
-  ),
-  "/district/collections": feature("District collections", [
-    {
-      ...collections(`${district}/collections`),
-      actions: [
-        {
-          label: "Link district payer",
-          path: `${district}/collections/{id}/payer-links`,
-        },
-      ],
-    },
-  ]),
-  "/district/payers": feature("Payers and fees", [
-    {
-      title: "Registered payers",
-      path: `${district}/payers`,
-      create: `${district}/payers`,
-      edit: true,
-      columns: ["name", "payer_type", "sector", "monthly_fee", "hold_active"],
-      actions: [
-        { label: "Record payment", path: `${district}/payers/{id}/payments` },
-        {
-          label: "Set collection hold",
-          path: `${district}/payers/{id}/hold-decisions`,
-        },
-      ],
-    },
-    {
-      title: "Current month balances",
-      path: `${district}/payer-balances`,
-      columns: ["name", "period", "monthly_fee", "paid_amount", "balance"],
-    },
-    payments,
-  ]),
-  "/district/smart-bins": feature("District smart bins", [
-    {
-      title: "Bin readings by location",
-      path: `${district}/bins`,
-      columns: ["label", "location_id", "fill_level_pct", "last_reading_at"],
-    },
-  ]),
-  "/district/reports": feature("District reports", [reports]),
-  "/district/notifications": feature("Notifications", [
-    {
-      title: "Your notifications",
-      path: "/v1/notifications/current",
-      actions: [
-        {
-          label: "Mark read",
-          path: "/v1/notifications/current/{id}/acknowledgements",
-        },
-      ],
-    },
-  ]),
-  "/district/settings": settings,
   "/buyer": {
     ...feature("Material marketplace", [
       {
@@ -558,7 +498,7 @@ export const features: Record<string, Feature> = {
       ],
     },
     {
-      title: "District and developer invitations",
+      title: "Developer invitations",
       path: "/v1/platform/account-invitations",
       create: "/v1/platform/account-invitations",
       actions: [
@@ -569,20 +509,17 @@ export const features: Record<string, Feature> = {
       ],
     },
   ]),
-  "/admin/areas": feature("Districts and service areas", [
-    {
-      title: "Districts",
-      path: "/v1/platform/districts",
-      create: "/v1/platform/districts",
-      edit: true,
-    },
-    {
-      title: "Service areas",
-      path: "/v1/platform/service-areas",
-      create: "/v1/platform/service-areas",
-      edit: true,
-    },
-  ]),
+  "/admin/areas": feature(
+    "Service areas",
+    [
+      {
+        title: "Collector service areas",
+        path: "/v1/platform/service-areas",
+        columns: ["name", "district", "sector", "collector_id", "is_active"],
+      },
+    ],
+    "The areas each collection company serves. Collectors manage their own areas.",
+  ),
   "/admin/bins": feature("Platform bins", [
     {
       title: "Bins across businesses",
@@ -698,6 +635,7 @@ export const features: Record<string, Feature> = {
 };
 for (const path of ["/organization/onboarding", "/organization/team"])
   features[path].roles = generatorAdmins;
+features["/organization/billing"].roles = [...generatorAdmins, "org_manager", "org_viewer"];
 for (const path of [
   "/organization/listings",
   "/organization/sell",

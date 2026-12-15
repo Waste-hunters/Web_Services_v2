@@ -1,6 +1,6 @@
 # Wastrica web application
 
-Next.js, React and TypeScript portals for waste generators, collectors, districts, buyers, platform administrators and developers. The application uses the FastAPI backend in `Waste-hunters/wastrica-platform-api`.
+Next.js, React and TypeScript portals for waste generators, collectors, buyers, platform administrators and developers. The application uses the FastAPI backend in `Waste-hunters/wastrica-platform-api`.
 
 ## Run
 
@@ -17,10 +17,21 @@ PowerShell: use `Copy-Item .env.example .env.local` for the copy command. `WASTR
 
 1. Register a generator business (hotel, hospital, factory, supermarket, office or other), buyer, or collector. Enter the business registration and contact information, accept terms, then verify the email OTP.
 2. Sign in. A generator completes business onboarding and adds locations before adding bins per location. Devices are provisioned against a selected bin; their secret is displayed once.
-3. Company administrators invite branch administrators by branch and managers/viewers through the team page. Invitations require the recipient's password and email OTP. Platform administrators invite district and developer administrators; those roles have no public self-registration.
-4. Portals read and write real API records. Financial, stock reservation, authorization and workflow rules are enforced by the backend. API errors appear inline and in toasts.
+3. Company administrators invite branch administrators by branch and managers/viewers through the team page. Invitations require the recipient's password and email OTP. Platform administrators invite developer administrators; that role has no public self-registration.
+4. Collectors add their customers (households and businesses) with a monthly fee, invite households to the Wastrica app (an emailed sign-in code), confirm payments customers send and record money they receive. Businesses on Wastrica see and pay their collection bills under **Collection bills**.
+5. Portals read and write real API records. Financial, stock reservation, authorization and workflow rules are enforced by the backend. API errors appear inline and in toasts.
 
 See [integration details and deployment prerequisites](docs/INTEGRATION.md). The emerald sidebar, shared top bar, dialogs, buttons and public site preserve the established design language. The earlier browser database, seeded identities and successful mock transactions have been removed.
+
+## Deploy on Vercel
+
+1. In Vercel, **Add New → Project** and import `Waste-hunters/Web_Services_v2`. The Next.js preset needs no build settings; production deploys follow `main`.
+2. Environment variables (Production and Preview):
+   - `WASTRICA_API_URL`: the backend's base URL, e.g. `https://api.example.com`, with no path. Use HTTPS: the server proxy sends sign-in passwords to it. If unset it falls back to `http://5.252.53.111:8010`.
+   - `APP_ORIGIN`: optional. Leave it unset on Vercel so each deployment (production and previews) checks requests against its own address, or set it to the production address for Production only.
+3. The backend must allow nothing extra for CORS: browsers only talk to the Vercel site, whose server calls the API.
+
+Without a reachable backend the public pages work, and sign-in and the portals show a connection error.
 
 ## Verify changes
 
