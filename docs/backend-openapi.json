@@ -32440,6 +32440,22 @@
             ],
             "title": "Fill Level Pct"
           },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 85.0,
+                "minimum": -40.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          },
           "model_version": {
             "type": "string",
             "maxLength": 80,
@@ -32506,6 +32522,28 @@
           "weight_kg": {
             "type": "string",
             "title": "Weight Kg"
+          },
+          "fill_level_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fill Level Pct"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
           },
           "edge_waste_type": {
             "$ref": "#/components/schemas/WasteType"

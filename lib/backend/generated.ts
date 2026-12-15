@@ -95,8 +95,8 @@ export type ApiSchemas = {
   "ErrorEnvelope": { "error": ApiSchemas["ErrorContent"] };
   "EventAck": { "event_id": string; "id"?: (string | null); "status": "accepted" | "duplicate" | "conflict" | "rejected"; "classification_status"?: (string | null); "error"?: (string | null) };
   "EventBatch": { "events": Array<ApiSchemas["EventInput"]> };
-  "EventInput": { "event_id": string; "device_id"?: (string | null); "occurred_at": string; "waste_type": ApiSchemas["WasteType"]; "weight_kg": (number | string); "edge_confidence": (number | string); "fill_level_pct"?: (number | null); "model_version": string; "firmware_version": string };
-  "EventView": { "id": string; "event_id": string; "organization_id": string; "device_id": string; "bin_id": string; "occurred_at": string; "received_at": string; "weight_kg": string; "edge_waste_type": ApiSchemas["WasteType"]; "edge_confidence": number; "waste_type": ApiSchemas["WasteType"]; "classification_status": "edge_accepted" | "pending_review" | "needs_review" | "reviewed"; "classification_source": string; "is_simulated": boolean };
+  "EventInput": { "event_id": string; "device_id"?: (string | null); "occurred_at": string; "waste_type": ApiSchemas["WasteType"]; "weight_kg": (number | string); "edge_confidence": (number | string); "fill_level_pct"?: (number | null); "temperature_c"?: (number | string | null); "model_version": string; "firmware_version": string };
+  "EventView": { "id": string; "event_id": string; "organization_id": string; "device_id": string; "bin_id": string; "occurred_at": string; "received_at": string; "weight_kg": string; "fill_level_pct"?: (number | null); "temperature_c"?: (string | null); "edge_waste_type": ApiSchemas["WasteType"]; "edge_confidence": number; "waste_type": ApiSchemas["WasteType"]; "classification_status": "edge_accepted" | "pending_review" | "needs_review" | "reviewed"; "classification_source": string; "is_simulated": boolean };
   "FeedbackCaseView": { "event_id": string; "requested_by": string; "expected_type": string; "reason": string; "status": string; "id": string; "created_at": string; "updated_at": string; "version": number; "is_archived": boolean; "organization_id": string };
   "FeedbackInput": { "event_id": string; "expected_type": ApiSchemas["WasteType"]; "reason": string };
   "FeedbackInputUpdate": { "event_id": string; "expected_type": ApiSchemas["WasteType"]; "reason": string; "expected_version": number };
@@ -4869,6 +4869,22 @@ export const formSchemas = {
         ],
         "title": "Fill Level Pct"
       },
+      "temperature_c": {
+        "anyOf": [
+          {
+            "type": "number",
+            "maximum": 85.0,
+            "minimum": -40.0
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Temperature C"
+      },
       "model_version": {
         "type": "string",
         "maxLength": 80,
@@ -4935,6 +4951,28 @@ export const formSchemas = {
       "weight_kg": {
         "type": "string",
         "title": "Weight Kg"
+      },
+      "fill_level_pct": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Fill Level Pct"
+      },
+      "temperature_c": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Temperature C"
       },
       "edge_waste_type": {
         "$ref": "#/components/schemas/WasteType"
